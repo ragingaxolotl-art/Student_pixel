@@ -3,6 +3,7 @@
   const defaults = {
     sideWidth: 210,
     toolsWidth: 100,
+    toolsHeight: 118,
     frameHeight: 94,
     layerHeight: 180,
     layerWidth: 680,
@@ -14,6 +15,7 @@
   const limits = {
     sideWidth: [170, 420],
     toolsWidth: [54, 198],
+    toolsHeight: [82, 300],
     frameHeight: [94, 280],
     layerHeight: [80, 650],
     layerWidth: [240, 1600],
@@ -25,6 +27,7 @@
   const labels = {
     sideWidth: "Resize side panels width",
     toolsWidth: "Resize tools width",
+    toolsHeight: "Resize tools height",
     frameHeight: "Resize frames height",
     layerHeight: "Resize layers height",
     layerWidth: "Resize layers width",
@@ -41,7 +44,8 @@
     transformHeight: ".transformations-container",
     paletteHeight: ".palettes-list-container",
     fxHeight: ".workspace-options-panel",
-    toolsWidth: "#tool-section"
+    toolsWidth: "#tool-section",
+    toolsHeight: "#tool-section"
   };
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
   ns.WorkspaceSizeController = function () {
@@ -173,22 +177,30 @@
   };
   p.panel = function (key) {
     if (key === "sideWidth") {
-      return document
+      const previewSide = document
         .querySelector(".workspace-preview-panel")
         .closest(".workspace-side");
+      return (
+        previewSide ||
+        document.querySelector(".workspace-side:not(.workspace-side-empty)") ||
+        document.querySelector(".workspace-preview-panel")
+      );
     }
     return document.querySelector(selectors[key]);
   };
   p.direction = function (key) {
     const dock = this.panel(key).closest("[data-dock]");
+    const zone = dock
+      ? dock.dataset.dock
+      : pskl.app.workspaceController.state.tools;
     if (key === "sideWidth") {
-      return dock.dataset.dock === "left" ? 1 : -1;
+      return zone === "right" ? -1 : 1;
     }
     if (key === "toolsWidth") {
       return pskl.app.workspaceController.state.tools === "left" ? 1 : -1;
     }
-    if (["frameHeight", "layerHeight"].includes(key)) {
-      return dock.dataset.dock === "top" ? 1 : -1;
+    if (["frameHeight", "layerHeight", "toolsHeight"].includes(key)) {
+      return zone === "bottom" ? -1 : 1;
     }
     return 1;
   };
@@ -211,8 +223,10 @@
     );
     s.frameHeight = clamp(
       s.frameHeight,
-      94,
-      Math.max(94, Math.min(280, height - 240))
+      document.querySelector(".frames-column").closest(".workspace-side")
+        ? 160
+        : 94,
+      Math.max(160, Math.min(500, height - 180))
     );
     s.layerHeight = clamp(
       s.layerHeight,
@@ -230,6 +244,7 @@
     const vars = {
       "--workspace-side-width": s.sideWidth,
       "--workspace-tools-width": s.toolsWidth,
+      "--workspace-tools-height": s.toolsHeight,
       "--workspace-frame-height": s.frameHeight,
       "--workspace-layer-height": s.layerHeight,
       "--workspace-layer-width": s.layerWidth,
@@ -268,7 +283,8 @@
         ? direction > 0
           ? rect.right
           : rect.left
-        : ["frameHeight", "layerHeight"].includes(key) && direction < 0
+        : ["frameHeight", "layerHeight", "toolsHeight"].includes(key) &&
+            direction < 0
           ? rect.top
           : rect.bottom;
       const box = vertical
@@ -279,14 +295,23 @@
       if (key === "toolsWidth") {
         box[0] = direction > 0 ? rect.right : rect.left - 8;
       }
-      const scroll = panel.closest(".right-panels-scroller"),
+      const scroll = panel.closest(".right-panels-scroller, .workspace-stack"),
         view = scroll && scroll.getBoundingClientRect();
       b.hidden =
         !(this.drag && this.drag.key === key) &&
-        ((key !== "sideWidth" && !!panel.closest(".workspace-collapsed")) ||
+        (((key === "toolsWidth" || key === "toolsHeight") &&
+          ["top", "bottom"].includes(
+            pskl.app.workspaceController.state.tools
+          ) !==
+            (key === "toolsHeight")) ||
+          (key === "layerWidth" && !!panel.closest(".workspace-side")) ||
+          (key !== "sideWidth" && !!panel.closest(".workspace-collapsed")) ||
           !rect.width ||
           !rect.height ||
-          (view && (edge - 4 < view.top || edge + 4 > view.bottom)));
+          (view &&
+            (vertical
+              ? rect.bottom < view.top || rect.top > view.bottom
+              : edge < view.top - 1 || edge > view.bottom + 1)));
       Object.assign(b.style, {
         left: box[0] + "px",
         top: box[1] + "px",

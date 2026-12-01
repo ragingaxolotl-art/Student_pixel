@@ -48,6 +48,9 @@
         if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
           return;
         }
+        if (this.container.closest(".workspace-side")) {
+          return;
+        }
         if (scroller.scrollWidth > scroller.clientWidth) {
           var unit =
             event.deltaMode === 1
@@ -204,7 +207,13 @@
       var scroller = this.previewListScroller;
       var tileBounds = selectedTile.getBoundingClientRect();
       var scrollBounds = scroller.getBoundingClientRect();
-      if (tileBounds.left < scrollBounds.left + 8) {
+      if (this.container.closest(".workspace-side")) {
+        if (tileBounds.top < scrollBounds.top + 8) {
+          scroller.scrollTop -= scrollBounds.top + 8 - tileBounds.top;
+        } else if (tileBounds.bottom > scrollBounds.bottom - 8) {
+          scroller.scrollTop += tileBounds.bottom - scrollBounds.bottom + 8;
+        }
+      } else if (tileBounds.left < scrollBounds.left + 8) {
         scroller.scrollLeft -= scrollBounds.left + 8 - tileBounds.left;
       } else if (tileBounds.right > scrollBounds.right - 8) {
         scroller.scrollLeft += tileBounds.right - scrollBounds.right + 8;
@@ -264,7 +273,7 @@
       update: this.onUpdate_.bind(this),
       stop: this.onSortableStop_.bind(this),
       items: ".preview-tile",
-      axis: "x",
+      axis: this.container.closest(".workspace-side") ? "y" : "x",
       tolerance: "pointer"
     });
     $(this.previewList).disableSelection();

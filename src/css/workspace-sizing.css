@@ -192,3 +192,14 @@ button.workspace-resize[hidden] {
 .workspace-resize:focus-visible {
   outline: 1px solid gold;
 }
+
+.workspace-sized .workspace-side .layer-item,
+.workspace-sized .workspace-side .layer-row {
+  min-width: 0;
+}
+.workspace-sized .workspace-stack #tool-section {
+  height: var(--workspace-tools-height, 118px);
+}
+.workspace-sized .workspace-stack .palettes-list-container {
+  flex: 1 1 180px;
+}

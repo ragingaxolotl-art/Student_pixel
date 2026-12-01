@@ -5,11 +5,24 @@ The top tabs offer **Normal Piskel** (the original layout and tool set) and
 The original editor is compiled from the pinned upstream source described in
 [vendor/README.md](vendor/README.md).
 
-Each editor has its own working project and undo history. Switching tabs keeps
-both editors mounted, with their drawing, layers, settings and unfinished work
-intact. The last selected tab is remembered in this browser. Browser saves,
-backups and preferences for Normal Piskel use separate storage names. Download
-and import a `.piskel` file to open artwork in another editor or device.
+Normal Piskel is the default on a first visit; the last selected view is remembered.
+
+Both tabs share the **same current drawing**. Switching carries every frame and
+layer, project name, animation speed, selected cel and drawing colors. Groups,
+partial transparency, saved effects, masks, rigging, joint paths, tiles, particles
+and embedded assets remain editable. The original tools and layout stay in Normal
+Piskel; the common project format and renderer preserve our extra data there.
+
+Edits made in either view appear in the other when you switch. Switching without
+editing retains the existing undo history. Incoming edits from the other view
+form an undoable step; switching into a fresh editor does not add an empty-canvas
+undo step. The chosen download version also follows the drawing.
+
+Finish an open studio/import dialog or apply/cancel an unfinished layer preview
+before switching. A naming popup stays visible until downloaded or cancelled.
+The last selected tab is remembered. Browser save libraries and UI preferences
+remain separate, while downloaded `.piskel` files in both views preserve the whole
+project. Save a file before refreshing or closing the page as usual.
 
 When downloading a **GIF** or **.piskel project** in either editor:
 

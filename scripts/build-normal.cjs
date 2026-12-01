@@ -23,11 +23,19 @@ async function main() {
   const src = path.join(staging, 'src');
   const read = (p) => fs.readFileSync(path.join(src, p), 'utf8');
   const write = (p, text) => fs.writeFileSync(path.join(src, p), text);
-  for (const file of ['js/utils/DownloadNaming.js', 'js/utils/VersionedDownloads.js', 'css/editor-versions.css']) {
+  for (const file of ['js/utils/DownloadNaming.js', 'js/utils/VersionedDownloads.js', 'js/utils/SharedProjectState.js', 'css/editor-versions.css']) {
+    fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
+  }
+  // The classic tools/UI share lossless project serialization and compositing,
+  // so groups, FX and studio metadata survive editing in either view.
+  const commonCore = ["js/model/Piskel.js", "js/model/Layer.js", "js/utils/FrameUtils.js", "js/utils/LayerUtils.js", "js/controller/piskel/PiskelController.js", "js/utils/serialization/Serializer.js", "js/utils/serialization/Deserializer.js", "js/utils/serialization/arraybuffer/ArrayBufferSerializer.js", "js/utils/serialization/arraybuffer/ArrayBufferDeserializer.js"];
+  const extras = ["js/utils/NormalMapUtils.js", "js/utils/SpriteEffectsUtils.js", "js/utils/LayerBlendUtils.js", "js/utils/LayerEffectDefinitions.js", "js/utils/LayerPixelOps.js", "js/utils/LayerEffects.js", "js/utils/LayerGroupUtils.js", "js/utils/LayerGroupRendering.js", "js/utils/LayerMaskUtils.js"];
+  for (const file of commonCore.concat(extras)) {
     fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
   }
   write('piskel-script-list.js', read('piskel-script-list.js').replace(
-    '"js/app.js"', '"js/app.js", "js/utils/DownloadNaming.js", "js/utils/VersionedDownloads.js", "js/normal-integration.js"'
+    '"js/app.js"', extras.map(file => JSON.stringify(file)).join(', ') +
+    ', "js/app.js", "js/utils/DownloadNaming.js", "js/utils/VersionedDownloads.js", "js/utils/SharedProjectState.js", "js/normal-integration.js"'
   ));
   write('piskel-style-list.js', read('piskel-style-list.js').replace(
     '"css/widgets-wizard.css"', '"css/widgets-wizard.css", "css/editor-versions.css"'
@@ -43,6 +51,17 @@ async function main() {
   }
   write('js/normal-integration.js', `
 (function () {
+  const originalDown = pskl.controller.DrawingController.prototype.onMousedown_;
+  pskl.controller.DrawingController.prototype.onMousedown_ = function (event) {
+    const layer = this.piskelController.getCurrentLayer();
+    const group = pskl.utils.LayerGroupUtils;
+    if ((layer.isLocked() || group.hidden(this.piskelController.getLayers(), layer) || group.isGroup(layer)) &&
+        event.button !== Constants.MIDDLE_BUTTON && !event.altKey && this.currentToolBehavior.toolId !== 'tool-colorpicker') {
+      $.publish(Events.SHOW_NOTIFICATION, [{content:'Select an unlocked, visible artwork layer before drawing.'}]);
+      return;
+    }
+    return originalDown.call(this, event);
+  };
   // Stock preferences are independent and tolerate blocked/full browser storage.
   pskl.UserSettings.readFromLocalStorage_ = function (key) {
     try { var raw = localStorage.getItem('NORMAL_PISKEL_' + key); return raw === null ? undefined : JSON.parse(raw); }

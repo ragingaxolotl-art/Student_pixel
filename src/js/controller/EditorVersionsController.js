@@ -8,9 +8,11 @@
     let frame = null;
     let active = "custom";
     let previousFocus = null;
+    let switching = false;
+    let normalReady = null;
     const buttons = Array.from(tabs.querySelectorAll("[role=tab]"));
-    function select(mode, focus) {
-      if (mode === active) {
+    async function select(mode, focus) {
+      if (switching || mode === active) {
         return;
       }
       const currentWindow =
@@ -27,8 +29,109 @@
         frame.className = "normal-editor-frame";
         frame.id = "normal-piskel-editor";
         frame.src = "normal/index.html";
-        // Keep the frame mounted: changing tabs must never reload its artwork.
+        normalReady = new Promise((resolve, reject) => {
+          const timeout = window.setTimeout(
+            () =>
+              reject(
+                new Error(
+                  "Normal Piskel did not finish loading. Please try again."
+                )
+              ),
+            20000
+          );
+          frame.addEventListener(
+            "load",
+            () => {
+              const done = () => {
+                window.clearTimeout(timeout);
+                resolve();
+              };
+              if (
+                frame.contentWindow.pskl &&
+                frame.contentWindow.pskl.editorReady
+              ) {
+                done();
+              } else {
+                frame.contentWindow.addEventListener(
+                  "piskel-editor-ready",
+                  done,
+                  { once: true }
+                );
+              }
+            },
+            { once: true }
+          );
+          frame.addEventListener(
+            "error",
+            () => {
+              window.clearTimeout(timeout);
+              reject(new Error("Could not load Normal Piskel."));
+            },
+            { once: true }
+          );
+        });
+        frame.hidden = true;
         document.body.appendChild(frame);
+      }
+      const source = currentWindow.pskl.app;
+      if (
+        source.dialogsController.currentDialog_ ||
+        (source.layersListController &&
+          source.layersListController.pendingLayer)
+      ) {
+        currentWindow.$.publish(currentWindow.Events.SHOW_NOTIFICATION, [
+          {
+            content:
+              "Close the open dialog, or apply/cancel the layer preview, before switching editors."
+          }
+        ]);
+        return;
+      }
+      switching = true;
+      tabs.setAttribute("aria-busy", "true");
+      buttons.forEach((button) => {
+        button.disabled = true;
+      });
+      try {
+        if (mode === "normal") {
+          await normalReady;
+        }
+        if (
+          currentWindow.pskl.utils.DownloadNaming.isOpen() ||
+          source.dialogsController.currentDialog_ ||
+          (source.layersListController &&
+            source.layersListController.pendingLayer)
+        ) {
+          return;
+        }
+        const destination = mode === "normal" ? frame.contentWindow : window;
+        if (source.selectionManager.currentSelection) {
+          source.selectionManager.commit();
+        }
+        const state = currentWindow.pskl.utils.SharedProjectState.capture();
+        destination.pskl.utils.SharedProjectState.apply(state);
+      } catch (error) {
+        if (
+          frame &&
+          !(frame.contentWindow.pskl && frame.contentWindow.pskl.editorReady)
+        ) {
+          frame.remove();
+          frame = null;
+          normalReady = null;
+        }
+        $.publish(Events.SHOW_NOTIFICATION, [
+          {
+            content: "Could not switch editors: " + error.message,
+            hideDelay: 8000
+          }
+        ]);
+        return;
+      } finally {
+        switching = false;
+        tabs.removeAttribute("aria-busy");
+        buttons.forEach((button) => {
+          button.disabled = false;
+        });
       }
       if (mode === "normal") {
         previousFocus = document.activeElement;
@@ -118,9 +221,10 @@
     let preferred = new URL(window.location.href).searchParams.get("editor");
     if (!preferred) {
       try {
-        preferred = localStorage.getItem("STUDENT_PIXEL_EDITOR_MODE");
+        preferred =
+          localStorage.getItem("STUDENT_PIXEL_EDITOR_MODE") || "normal";
       } catch (_error) {
-        preferred = "custom";
+        preferred = "normal";
       }
     }
     if (preferred === "normal") {

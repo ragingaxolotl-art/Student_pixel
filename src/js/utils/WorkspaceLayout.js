@@ -16,7 +16,9 @@
     };
   };
   var allowed = function (id) {
-    return rows.indexOf(id) !== -1 ? ["top", "bottom"] : ["left", "right"];
+    return sides.concat(rows, ["tools", "preview"]).indexOf(id) !== -1
+      ? zones.slice()
+      : [];
   };
   var normalize = function (value) {
     var result = defaults();

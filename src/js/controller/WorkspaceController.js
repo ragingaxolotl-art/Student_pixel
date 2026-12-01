@@ -99,7 +99,7 @@
     this.help.id = "workspace-drag-help";
     this.help.textContent =
       "Drag this handle to a highlighted edge. Click for placement options. " +
-      "Arrow keys move the panel. Escape cancels. Layout saves in this browser.";
+      "Left/Right dock; Up/Down reorder; Alt+arrows choose any edge. Escape cancels. Layout saves in this browser.";
     this.root.classList.add("workspace-enabled");
     this.render();
     new MutationObserver(
@@ -219,7 +219,11 @@
     var visibleSides = ["left", "right"];
     visibleSides.forEach(
       function (side) {
-        var effective = compact ? state.preview : side;
+        var effective = compact
+          ? ["left", "right"].indexOf(state.preview) !== -1
+            ? state.preview
+            : "right"
+          : side;
         var ids = compact
           ? effective === side
             ? state.left.concat(state.right)
@@ -249,6 +253,10 @@
         dock.root.classList.toggle("workspace-side-empty", !occupied);
       }.bind(this)
     );
+    // The Preview can also live in a horizontal dock; coordinates stay accessible.
+    if (["top", "bottom"].indexOf(state.preview) !== -1) {
+      this.root.append(this.coords);
+    }
     // Remove stale children after crossing columns, including an empty preview
     // slot. append/insertBefore retains the panel's event handlers and data.
     visibleSides.forEach(
@@ -263,14 +271,36 @@
       function (zone) {
         place(
           this.docks[zone],
-          state[zone].map(
-            function (id) {
-              return this.panels[id];
-            }.bind(this)
-          )
+          (state.tools === zone ? ["tools"] : [])
+            .concat(state.preview === zone ? ["preview"] : [], state[zone])
+            .map(
+              function (id) {
+                return this.panels[id];
+              }.bind(this)
+            )
         );
       }.bind(this)
     );
+    Object.keys(this.panels).forEach(
+      function (id) {
+        this.panels[id].dataset.dockZone =
+          this.panels[id].closest("[data-dock]")?.dataset.dock || state.tools;
+      }.bind(this)
+    );
+    var toolsHorizontal = ["top", "bottom"].indexOf(state.tools) !== -1;
+    if (!toolsHorizontal && this.panels.tools.parentNode !== this.root) {
+      this.root.prepend(this.panels.tools);
+    }
+    this.panels.tools.dataset.dockZone = state.tools;
+    if (pskl.app.framesListController.sortableInitialized) {
+      const verticalFrames =
+        ["left", "right"].indexOf(this.panels.frames.dataset.dockZone) !== -1;
+      $(pskl.app.framesListController.previewList).sortable(
+        "option",
+        "axis",
+        verticalFrames ? "y" : "x"
+      );
+    }
     var toolsWidth =
       state.collapsed.indexOf("tools") !== -1
         ? "54px"
@@ -327,23 +357,30 @@
     }
   };
   proto.onHandleKey = function (id, event) {
-    var zone = { ArrowLeft: "left", ArrowRight: "right" }[event.key];
-    if (zone && Layout.allowed(id).indexOf(zone) !== -1) {
-      event.preventDefault();
-      event.stopPropagation();
-      this.move(id, zone);
-    } else if (
-      (event.key === "ArrowUp" || event.key === "ArrowDown") &&
-      id !== "preview" &&
-      id !== "tools"
+    var zone = {
+      ArrowLeft: "left",
+      ArrowRight: "right",
+      ArrowUp: "top",
+      ArrowDown: "bottom"
+    }[event.key];
+    if (!zone) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    if (
+      event.altKey ||
+      event.key === "ArrowLeft" ||
+      event.key === "ArrowRight" ||
+      id === "tools" ||
+      id === "preview"
     ) {
-      event.preventDefault();
-      event.stopPropagation();
+      this.move(id, zone);
+    } else {
       var direction = event.key === "ArrowUp" ? -1 : 1;
-      var current = Layout.zone(this.state, id);
-      var items = this.state[current];
+      var items = this.state[Layout.zone(this.state, id)];
       if (
-        Layout.allowed(id)[0] === "top" &&
+        ["frames", "layers"].indexOf(id) !== -1 &&
         ((direction < 0 && items.indexOf(id) === 0) ||
           (direction > 0 && items.indexOf(id) === items.length - 1))
       ) {
@@ -468,43 +505,51 @@
   proto.dragZones = function (id) {
     var root = this.root.getBoundingClientRect();
     var center = this.center.getBoundingClientRect();
-    return Layout.allowed(id).map(
-      function (zone) {
-        if (zone === "left" || zone === "right") {
-          var isLeft = zone === "left";
-          var offset =
-            this.state.tools === zone
-              ? this.panels.tools.getBoundingClientRect().width
-              : 0;
+    var rowSize = function (zone) {
+      return Math.min(
+        120,
+        center.height / 3,
+        Math.max(88, this.docks[zone].getBoundingClientRect().height)
+      );
+    }.bind(this);
+    return ["top", "bottom", "left", "right"]
+      .filter(function (zone) {
+        return Layout.allowed(id).indexOf(zone) !== -1;
+      })
+      .map(
+        function (zone) {
+          if (zone === "left" || zone === "right") {
+            var isLeft = zone === "left";
+            var offset =
+              this.state.tools === zone
+                ? this.panels.tools.getBoundingClientRect().width
+                : 0;
+            return {
+              zone: zone,
+              x: isLeft ? root.left + offset : root.right - 50 - offset - 210,
+              y: root.top + rowSize("top"),
+              width: 210,
+              height: root.height - rowSize("top") - rowSize("bottom")
+            };
+          }
+          var size = rowSize(zone);
+          var bleedLeft =
+            parseFloat(
+              this.center.style.getPropertyValue("--workspace-bleed-left")
+            ) || 0;
+          var bleedRight =
+            parseFloat(
+              this.center.style.getPropertyValue("--workspace-bleed-right")
+            ) || 0;
           return {
             zone: zone,
-            x: isLeft ? root.left + offset : root.right - 50 - offset - 210,
-            y: root.top,
-            width: 210,
-            height: root.height
+            x: center.left - bleedLeft,
+            y: zone === "top" ? center.top : center.bottom - size,
+            width: center.width + bleedLeft + bleedRight,
+            height: size
           };
-        }
-        var size = Math.min(
-          center.height / 2,
-          Math.max(88, this.docks[zone].getBoundingClientRect().height)
-        );
-        var bleedLeft =
-          parseFloat(
-            this.center.style.getPropertyValue("--workspace-bleed-left")
-          ) || 0;
-        var bleedRight =
-          parseFloat(
-            this.center.style.getPropertyValue("--workspace-bleed-right")
-          ) || 0;
-        return {
-          zone: zone,
-          x: center.left - bleedLeft,
-          y: zone === "top" ? center.top : center.bottom - size,
-          width: center.width + bleedLeft + bleedRight,
-          height: size
-        };
-      }.bind(this)
-    );
+        }.bind(this)
+      );
   };
   proto.dragMove = function (event) {
     var drag = this.drag;
@@ -549,9 +594,9 @@
     drag.line.hidden = true;
     if (target && drag.id !== "preview" && drag.id !== "tools") {
       var dock = this.docks[target.zone];
-      var parent = dock.scroll || dock;
+      var parent = dock.root ? dock.scroll : dock;
       // Auto-scroll a tall side panel stack while dragging near its edges.
-      if (dock.scroll) {
+      if (parent.scrollHeight > parent.clientHeight) {
         var scrollRect = parent.getBoundingClientRect();
         if (event.clientY > scrollRect.bottom - 30) {
           parent.scrollTop += 18;

@@ -18,7 +18,7 @@ test('every panel resizes, layer height grows without growing frames, and sizes 
   await page.setViewportSize({width:1440,height:1000});
   await openEditor(page);
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
-  await expect(page.locator('.workspace-resize')).toHaveCount(9);
+  await expect(page.locator('.workspace-resize')).toHaveCount(10);
   const layers = await height(page,'.layers-column'), frames = await height(page,'.frames-column');
   await drag(page,'layerHeight',0,-60);
   expect(await height(page,'.layers-column')).toBe(layers+60);

@@ -13,19 +13,22 @@ describe("Workspace layout", function () {
     expect(next.right).toEqual(["studios", "options", "gradient"]);
     expect(original).toEqual(layout.defaults());
   });
-  it("keeps wide rows out of sidebars and the preview out of horizontal rows", function () {
+  it("allows every panel on all four edges and rejects unknown panels", function () {
     var state = layout.defaults();
-    expect(layout.move(state, "layers", "left")).toEqual(state);
-    expect(layout.move(state, "preview", "bottom")).toEqual(state);
+    ["tools", "preview", "frames", "layers", "transform", "palettes", "studios", "options", "gradient"].forEach(function (id) {
+      ["left", "right", "top", "bottom"].forEach(function (zone) {
+        expect(layout.zone(layout.move(state, id, zone), id)).toBe(zone);
+      });
+    });
     expect(layout.move(state, "unknown", "right")).toEqual(state);
   });
   it("repairs duplicates, wrong positions and missing panels", function () {
     var state = layout.normalize({version:1, tools:"top", preview:"left", left:["palettes","layers","palettes"], right:["palettes","unknown"], top:["layers"]});
-    expect(state.left).toEqual(["palettes", "studios"]);
+    expect(state.left).toEqual(["palettes", "studios", "layers"]);
     expect(state.right).toEqual(["transform", "options", "gradient"]);
-    expect(state.top).toEqual(["layers"]);
+    expect(state.top).toEqual([]);
     expect(state.bottom).toEqual(["frames"]);
-    expect(state.tools).toBe("left");
+    expect(state.tools).toBe("top");
     expect(state.preview).toBe("left");
   });
   it("ignores unknown preference versions and invalid arrays", function () {

@@ -9,4 +9,6 @@ no user artwork or dependencies. SHA256:
 `scripts/build-normal.cjs` verifies the archive and compiles it with the existing
 build plugins. It adds our shared GIF/project naming dialog, isolates browser
 saves/backups/preferences, and routes standalone access through the editor tabs.
-Classic layout, tools, rendering and project format remain upstream Piskel.
+Classic layout and tools remain upstream Piskel. The build overlays the shared
+project model, lossless serializers, group/effect compositor and protection for
+hidden/locked/group layers, so switching views cannot strip enhanced project data.

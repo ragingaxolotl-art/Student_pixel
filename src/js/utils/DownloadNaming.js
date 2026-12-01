@@ -30,6 +30,12 @@
   }
 
   ns.DownloadNaming = {
+    getVersion: (piskel) => versions.get(piskel) || null,
+    rememberVersion: (piskel, version) => {
+      if (version) {
+        versions.set(piskel, version);
+      }
+    },
     isUnnamed,
     filename,
     isOpen: () => !!pending,
