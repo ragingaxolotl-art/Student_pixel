@@ -84,13 +84,22 @@
         if (event.button !== 0) {
           return;
         }
+        const collapsed =
+          key === "frameHeight" &&
+          this.panel(key).classList.contains("workspace-collapsed");
         this.drag = {
           key,
           x: event.clientX,
           y: event.clientY,
-          value: this.actual[key],
+          collapsed,
+          expanded: false,
+          direction: this.direction(key),
+          value: collapsed
+            ? this.panel(key).getBoundingClientRect().height
+            : this.actual[key],
           before: { ...this.sizes }
         };
+        button.focus({ preventScroll: true });
         button.setPointerCapture(event.pointerId);
         button.classList.add("dragging");
         event.preventDefault();
@@ -103,7 +112,19 @@
           delta = key.includes("Width")
             ? event.clientX - d.x
             : event.clientY - d.y;
-        this.sizes[key] = d.value + Math.round(delta * this.direction(key));
+        if (d.collapsed && !d.expanded) {
+          if (delta * d.direction < 4) {
+            return;
+          }
+          const workspace = pskl.app.workspaceController;
+          workspace.state = pskl.utils.WorkspaceLayout.collapse(
+            workspace.state,
+            "frames",
+            false
+          );
+          d.expanded = true;
+        }
+        this.sizes[key] = d.value + Math.round(delta * d.direction);
         this.layout_();
         this.sizes[key] = this.actual[key];
       });
@@ -112,8 +133,22 @@
           if (!this.drag) {
             return;
           }
+          const d = this.drag;
           if (event.type !== "pointerup") {
-            this.sizes = this.drag.before;
+            this.sizes = d.before;
+          }
+          if (d.expanded) {
+            const workspace = pskl.app.workspaceController;
+            workspace.commit(
+              pskl.utils.WorkspaceLayout.collapse(
+                workspace.state,
+                "frames",
+                event.type !== "pointerup"
+              ),
+              event.type === "pointerup"
+                ? "Frames opened and resized"
+                : "Frames resize cancelled"
+            );
           }
           this.drag = null;
           button.classList.remove("dragging");
@@ -123,12 +158,29 @@
       );
       button.addEventListener("dblclick", () => this.reset(key));
       button.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && this.drag && this.drag.key === key) {
+          button.dispatchEvent(new Event("pointercancel"));
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
         const delta = (
           key.includes("Width")
             ? { ArrowLeft: -1, ArrowRight: 1 }
             : { ArrowUp: -1, ArrowDown: 1 }
         )[event.key];
         if (delta !== undefined) {
+          if (
+            key === "frameHeight" &&
+            this.panel(key).classList.contains("workspace-collapsed")
+          ) {
+            if (delta * this.direction(key) <= 0) {
+              event.preventDefault();
+              event.stopPropagation();
+              return;
+            }
+            pskl.app.workspaceController.setCollapsed("frames", false);
+          }
           this.sizes[key] =
             this.actual[key] +
             delta * this.direction(key) * (event.shiftKey ? 1 : 10);
@@ -305,7 +357,9 @@
           ) !==
             (key === "toolsHeight")) ||
           (key === "layerWidth" && !!panel.closest(".workspace-side")) ||
-          (key !== "sideWidth" && !!panel.closest(".workspace-collapsed")) ||
+          (key !== "sideWidth" &&
+            key !== "frameHeight" &&
+            !!panel.closest(".workspace-collapsed")) ||
           !rect.width ||
           !rect.height ||
           (view &&
@@ -318,9 +372,23 @@
         width: box[2] + "px",
         height: box[3] + "px"
       });
-      b.setAttribute("aria-valuemin", limits[key][0]);
+      const collapsedFrames =
+        key === "frameHeight" &&
+        panel.classList.contains("workspace-collapsed");
+      if (key === "frameHeight") {
+        b.title = collapsedFrames
+          ? "Drag outward to open and resize Frames"
+          : labels[key] + " · drag or use arrow keys · double-click to reset";
+      }
+      b.setAttribute(
+        "aria-valuemin",
+        collapsedFrames ? Math.round(rect.height) : limits[key][0]
+      );
       b.setAttribute("aria-valuemax", limits[key][1]);
-      b.setAttribute("aria-valuenow", Math.round(this.actual[key]));
+      b.setAttribute(
+        "aria-valuenow",
+        Math.round(collapsedFrames ? rect.height : this.actual[key])
+      );
     });
   };
   p.reset = function (key) {
