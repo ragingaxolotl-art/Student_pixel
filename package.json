@@ -19,7 +19,7 @@
   "main": "./dest/prod/index.html",
   "scripts": {
     "prepare": "husky",
-    "build": "npm run build:sprites && vite build && node scripts/partials.js",
+    "build": "npm run build:sprites && vite build && node scripts/partials.js && node scripts/build-normal.cjs",
     "build:sprites": "node scripts/sprite.js",
     "lint": "biome check src/",
     "lint:fix": "biome check --write src/",

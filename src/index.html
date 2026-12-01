@@ -8,7 +8,7 @@
   <meta name="author" content="Julian Descottes">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-<body>
+<body class="has-editor-tabs">
   <div
     id="loading-mask"
     style="
@@ -22,6 +22,7 @@
     color:white;">
       <span style="top:45%">Loading Piskel ...</span>
   </div>
+  @@include('templates/editor-versions.html', {})
   @@include('templates/debug-header.html', {})
 
   <!-- the comment below indicates the beginning of markup reused by the editor integrated in piskelapp.com -->

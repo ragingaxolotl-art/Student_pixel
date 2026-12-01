@@ -1,0 +1,143 @@
+.editor-version-tabs {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 32px;
+  z-index: 30000;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 8px;
+  background: #202020;
+  border-bottom: 1px solid #555;
+  box-sizing: border-box;
+}
+.editor-version-tabs button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 0 14px;
+  color: #bbb;
+  background: transparent;
+  font:
+    12px Arial,
+    sans-serif;
+  cursor: pointer;
+}
+.editor-version-tabs button:hover {
+  background: #333;
+  color: white;
+}
+.editor-version-tabs button[aria-selected="true"] {
+  border-bottom-color: gold;
+  color: gold;
+  background: #080808;
+}
+.editor-version-tabs button:focus-visible {
+  outline: 1px solid gold;
+  outline-offset: -4px;
+}
+body.has-editor-tabs > .fake-piskelapp-header {
+  margin-top: 32px;
+}
+body.has-editor-tabs #main-wrapper {
+  margin-top: 72px;
+}
+.normal-editor-frame {
+  position: fixed;
+  inset: 32px 0 0;
+  width: 100%;
+  height: calc(100% - 32px);
+  border: 0;
+  z-index: 29000;
+  background: #222;
+}
+.normal-editor-frame[hidden] {
+  display: none;
+}
+body.normal-editor-active
+  > :not(.editor-version-tabs):not(.normal-editor-frame) {
+  visibility: hidden;
+}
+.download-name-dialog {
+  width: 340px;
+  max-width: calc(100vw - 48px);
+  box-sizing: border-box;
+  padding: 20px;
+  color: #eee;
+  background: #292929;
+  border: 1px solid #666;
+  border-radius: 4px;
+  box-shadow: 0 8px 40px #000b;
+  font:
+    13px Arial,
+    sans-serif;
+}
+.download-name-dialog::backdrop {
+  background: #000a;
+}
+.download-name-dialog h2 {
+  margin: 0 0 16px;
+  color: gold;
+  font:
+    bold 17px Arial,
+    sans-serif;
+}
+.download-name-dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 12px 0;
+}
+.download-name-dialog [hidden] {
+  display: none;
+}
+.download-name-dialog input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 5px 8px;
+  border: 1px solid #777;
+  border-radius: 2px;
+  color: white;
+  background: #151515;
+  font:
+    14px Arial,
+    sans-serif;
+  user-select: text;
+}
+.download-name-dialog input:focus {
+  outline: 1px solid gold;
+}
+.download-project-name {
+  overflow-wrap: anywhere;
+  font-weight: bold;
+}
+.download-filename-label {
+  margin: 16px 0 4px;
+  color: #aaa;
+  font-size: 11px;
+}
+.download-filename {
+  display: block;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.download-name-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+.download-name-actions button {
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid #777;
+  border-radius: 2px;
+  cursor: pointer;
+  color: #eee;
+  background: #444;
+}
+.download-name-actions .button-primary {
+  border-color: gold;
+  color: black;
+  background: gold;
+}

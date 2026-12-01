@@ -1,5 +1,5 @@
 import test, {expect, Page} from '@playwright/test';
-import {openEditor, downloadPiskelFile, importPiskelFile} from './editor-helpers';
+import {openEditor, downloadPiskelFile, importPiskelFile, completeDownloadPrompt} from './editor-helpers';
 const state=(page:Page)=>page.evaluate(()=>window.pskl.app.dialogsController.currentDialog_.controller.config);
 const action=(page:Page,id:string)=>page.locator(`[data-tile-action="${id}"]`).click();
 async function open(page:Page) {
@@ -215,7 +215,7 @@ test('studio and main project saves retain rigging and layered tiles together ac
  await page.getByRole('button',{name:'Select tile layer Details',exact:true}).click();await page.getByLabel('Tile paint color',{exact:true}).fill('#00ff00');await cell(page,2,2,16,16);
  await map(page);await cell(page,3,4);await action(page,'save');const tiles=await state(page);
  expect(await page.evaluate(()=>window.pskl.app.piskelController.getPiskel().toolState.rigStudio)).toEqual(rig);
- const downloading=page.waitForEvent('download');await action(page,'download-project');const download=await downloading;expect(download.suggestedFilename()).toMatch(/\.piskel$/);
+ const downloading=page.waitForEvent('download');await action(page,'download-project');await completeDownloadPrompt(page);const download=await downloading;expect(download.suggestedFilename()).toMatch(/\.piskel$/);
  const fs=await import('node:fs/promises'),path=await import('node:path');const disk=(await download.path())!,file=path.join(path.dirname(disk),'studio-whole-project.piskel');await fs.copyFile(disk,file);
  await page.close();const fresh=await context.newPage();await openEditor(fresh);await importPiskelFile(fresh,file);
  const combined=()=>fresh.evaluate(()=>{const p=window.pskl.app.piskelController.getPiskel();return {rig:p.toolState.rigStudio,tiles:p.toolState.tileStudio};});

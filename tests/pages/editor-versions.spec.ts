@@ -1,0 +1,184 @@
+import {test, expect, type Page, type Frame} from '@playwright/test';
+import fs from 'node:fs/promises';
+import {parseGIF, decompressFrames} from 'gifuct-js';
+import {openEditor} from './editor-helpers';
+
+async function editor(page: Page, mode: string): Promise<Page | Frame> {
+  await openEditor(page);
+  if (mode === 'custom') return page;
+  await page.getByRole('tab', {name: 'Normal Piskel', exact: true}).click();
+  await expect(page.locator('#normal-piskel-editor')).toBeVisible();
+  const frame = (await (await page.locator('#normal-piskel-editor').elementHandle())!.contentFrame())!;
+  await expect(frame.locator('#drawing-canvas-container .drawing-canvas')).toBeVisible();
+  await expect(frame.locator('#loading-mask')).toBeHidden();
+  return frame;
+}
+async function seed(root: Page | Frame, name = 'New Piskel') {
+  await root.evaluate((name) => {
+    const s = window.pskl, c = s.app.piskelController;
+    c.getPiskel().setDescriptor(new s.model.piskel.Descriptor(name, 'My sprite description'));
+    c.getCurrentFrame().setPixel(3, 4, '#ff0000');
+  }, name);
+}
+async function request(root: Page | Frame, extension: string) {
+  await root.locator(`[data-setting="${extension === 'gif' ? 'export' : 'save'}"]`).click();
+  if (extension === 'gif') {
+    await root.locator('[data-tab-id="gif"]').click();
+    await root.locator('.gif-download-button').click();
+  } else await root.locator('[data-test-id="save-file-download-button"]').click();
+  const dialog = root.locator('.download-name-dialog');
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+for (const mode of ['custom', 'normal']) {
+  for (const extension of ['piskel', 'gif']) {
+    test(`${mode}: unnamed ${extension} asks for name and version; named export asks only for version`, async ({page}) => {
+      const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+      const root = await editor(page, mode); await seed(root);
+      const modal = await request(root, extension);
+      await expect(modal.getByLabel('Name', {exact: true})).toBeFocused();
+      await modal.getByLabel('Name', {exact: true}).fill('Knight');
+      await modal.getByLabel('Version', {exact: true}).fill('2.1');
+      await expect(modal.locator('output')).toHaveText(`Knight-v2.1.${extension}`);
+      const waiting = page.waitForEvent('download');
+      await modal.getByRole('button', {name: 'Download', exact: true}).click();
+      const file = await waiting;
+      expect(file.suggestedFilename()).toBe(`Knight-v2.1.${extension}`);
+      const bytes = await fs.readFile((await file.path())!);
+      if (extension === 'piskel') {
+        const saved = JSON.parse(bytes.toString());
+        expect(saved.piskel.name).toBe('Knight');
+        expect(saved.piskel.description).toBe('My sprite description');
+        expect(saved.piskel.layers).toHaveLength(1);
+        expect(await root.evaluate(async (saved) => {
+          const s = window.pskl;
+          const p = await new Promise<any>((resolve, reject) => s.utils.serialization.Deserializer.deserialize(saved, resolve, reject));
+          return p.getLayers()[0].getFrameAt(0).getPixel(3, 4);
+        }, saved)).toBe(0xff0000ff);
+      } else {
+        const gif = parseGIF(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+        expect(gif.lsd.width).toBe(32); expect(gif.lsd.height).toBe(32);
+        const frames = decompressFrames(gif, true);
+        expect(frames).toHaveLength(1);
+        expect(Array.from(frames[0].patch.slice((4 * 32 + 3) * 4, (4 * 32 + 3) * 4 + 4))).toEqual([255, 0, 0, 255]);
+      }
+      expect(await root.evaluate(() => window.pskl.app.piskelController.getPiskel().getDescriptor().name)).toBe('Knight');
+      if (extension === 'piskel') await root.locator('[data-setting="save"]').click();
+      await root.locator(extension === 'gif' ? '.gif-download-button' : '[data-test-id="save-file-download-button"]').click();
+      const next = root.locator('.download-name-dialog');
+      await expect(next.getByLabel('Name', {exact: true})).toBeHidden();
+      await expect(next.getByLabel('Version', {exact: true})).toBeFocused();
+      await expect(next.getByLabel('Version', {exact: true})).toHaveValue('2.1');
+      await next.getByLabel('Version', {exact: true}).fill('v3');
+      const second = page.waitForEvent('download');
+      await next.getByRole('button', {name: 'Download', exact: true}).click();
+      expect((await second).suggestedFilename()).toBe(`Knight-v3.${extension}`);
+      expect(errors).toEqual([]);
+    });
+  }
+  test(`${mode}: cancel and required fields leave artwork and name intact`, async ({page}) => {
+    const root = await editor(page, mode); await seed(root);
+    const before = await root.evaluate(() => window.pskl.utils.serialization.Serializer.serialize(window.pskl.app.piskelController.getPiskel()));
+    let count = 0; page.on('download', () => count++);
+    const modal = await request(root, 'piskel');
+    await modal.getByRole('button', {name: 'Download', exact: true}).click();
+    await expect(modal).toBeVisible();
+    await modal.getByLabel('Name', {exact: true}).fill('Uncommitted name');
+    await modal.getByLabel('Version', {exact: true}).fill(' ');
+    await modal.getByRole('button', {name: 'Download', exact: true}).click();
+    await expect(modal).toBeVisible();
+    await modal.getByRole('button', {name: 'Cancel', exact: true}).click();
+    await expect(modal).toHaveCount(0);
+    expect(await root.evaluate(() => window.pskl.utils.serialization.Serializer.serialize(window.pskl.app.piskelController.getPiskel()))).toBe(before);
+    await root.locator('[data-test-id="save-file-download-button"]').click();
+    await page.keyboard.press('Escape');
+    await expect(root.locator('.download-name-dialog')).toHaveCount(0);
+    expect(count).toBe(0);
+    await expect(root.locator('[data-test-id="save-file-download-button"]')).toBeEnabled();
+    const gifModal = await request(root, 'gif');
+    await gifModal.getByLabel('Name', {exact: true}).fill('Cancelled GIF');
+    await gifModal.getByRole('button', {name: 'Cancel', exact: true}).click();
+    expect(count).toBe(0);
+    expect(await root.evaluate(() => window.pskl.utils.serialization.Serializer.serialize(window.pskl.app.piskelController.getPiskel()))).toBe(before);
+  });
+  test(`${mode}: unsafe filename characters and typed extensions are handled`, async ({page}) => {
+    const root = await editor(page, mode); await seed(root);
+    const modal = await request(root, 'piskel');
+    await modal.getByLabel('Name', {exact: true}).fill('鸟 / 100% blue.gif');
+    await modal.getByLabel('Version', {exact: true}).fill('2/3');
+    await expect(modal.locator('output')).toHaveText('鸟 - 100% blue-v2-3.piskel');
+    const pending = page.waitForEvent('download');
+    await modal.getByRole('button', {name: 'Download', exact: true}).click();
+    expect((await pending).suggestedFilename()).toBe('鸟 - 100% blue-v2-3.piskel');
+  });
+}
+test('switching keeps separate artwork, layers, history and custom studio data without reloads', async ({page}) => {
+  await openEditor(page); await seed(page, 'Our artwork');
+  const before = await page.evaluate(() => {
+    const s = window.pskl, p = s.app.piskelController.getPiskel();
+    p.toolState.tabSwitchTest = {keep: true};
+    (window as any).originalProject = p;
+    return s.utils.serialization.Serializer.serialize(p);
+  });
+  await page.getByRole('tab', {name: 'Normal Piskel', exact: true}).click();
+  const normal = (await (await page.locator('#normal-piskel-editor').elementHandle())!.contentFrame())!;
+  await expect(normal.locator('#drawing-canvas-container .drawing-canvas')).toBeVisible();
+  await seed(normal, 'Original artwork');
+  await expect(normal.locator('.workspace-enabled')).toHaveCount(0);
+  await expect(normal.locator('[data-open-puppet]')).toHaveCount(0);
+  await normal.evaluate(() => { (window as any).originalProject = window.pskl.app.piskelController.getPiskel(); });
+  await page.getByRole('tab', {name: 'Normal Piskel', exact: true}).focus();
+  await page.keyboard.press('e');
+  await expect(normal.locator('[data-tool-id="tool-eraser"]')).toHaveClass(/selected/);
+  await page.getByRole('tab', {name: 'Our version', exact: true}).click();
+  await expect(page.locator('[data-tool-id="tool-pen"]')).toHaveClass(/selected/);
+  await expect(page.locator('.workspace-enabled')).toBeVisible();
+  expect(await page.evaluate(() => window.pskl.app.piskelController.getPiskel() === (window as any).originalProject)).toBe(true);
+  expect(await page.evaluate(() => window.pskl.utils.serialization.Serializer.serialize(window.pskl.app.piskelController.getPiskel()))).toBe(before);
+  await page.getByRole('tab', {name: 'Normal Piskel', exact: true}).click();
+  expect(await normal.evaluate(() => window.pskl.app.piskelController.getPiskel() === (window as any).originalProject)).toBe(true);
+  expect(await normal.evaluate(() => window.pskl.app.piskelController.getPiskel().getDescriptor().name)).toBe('Original artwork');
+  await page.screenshot({path: test.info().outputPath('normal-piskel-tab.png')});
+});
+test('tabs support keyboard navigation, saved preference and a direct normal link', async ({page}) => {
+  await openEditor(page);
+  await page.getByRole('tab', {name: 'Our version', exact: true}).focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('tab', {name: 'Normal Piskel', exact: true})).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#normal-piskel-editor')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('tab', {name: 'Normal Piskel', exact: true})).toHaveAttribute('aria-selected', 'true');
+  await page.goto('./normal/index.html');
+  await expect(page).toHaveURL(/\?editor=normal$/);
+  await expect(page.getByRole('tab', {name: 'Normal Piskel', exact: true})).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', {name: 'Our version', exact: true}).click();
+  await page.screenshot({path: test.info().outputPath('our-version-tab.png')});
+});
+test('a normal-editor naming form stays visible until applied or cancelled', async ({page}) => {
+  const root = await editor(page, 'normal');
+  const modal = await request(root, 'piskel');
+  await page.getByRole('tab', {name: 'Our version', exact: true}).click();
+  await expect(page.getByRole('tab', {name: 'Normal Piskel', exact: true})).toHaveAttribute('aria-selected', 'true');
+  await expect(modal).toBeVisible();
+  await modal.getByRole('button', {name: 'Cancel', exact: true}).click();
+  await page.getByRole('tab', {name: 'Our version', exact: true}).click();
+  await expect(page.locator('.workspace-sized')).toBeVisible();
+});
+test('normal editor uses separate storage and downloads even when preferences cannot be saved', async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('keep-existing-artwork', 'keep');
+    Storage.prototype.setItem = function () { throw new DOMException('Storage full', 'QuotaExceededError'); };
+  });
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+  const root = await editor(page, 'normal'); await seed(root, 'Normal artwork');
+  expect(await root.evaluate(() => window.pskl.database.PiskelDatabase.DB_NAME)).toBe('NormalPiskelDatabase');
+  expect(await root.evaluate(() => window.pskl.database.BackupDatabase.DB_NAME)).toBe('NormalPiskelSessionsDatabase');
+  const modal = await request(root, 'piskel');
+  await expect(modal.getByLabel('Name', {exact: true})).toBeHidden();
+  await modal.getByLabel('Version', {exact: true}).fill('4');
+  const pending = page.waitForEvent('download');
+  await modal.getByRole('button', {name: 'Download', exact: true}).click();
+  expect((await pending).suggestedFilename()).toBe('Normal artwork-v4.piskel');
+  expect(await page.evaluate(() => localStorage.getItem('keep-existing-artwork'))).toBe('keep');
+  expect(errors).toEqual([]);
+});

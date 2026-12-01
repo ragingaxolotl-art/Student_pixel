@@ -1,3 +1,4 @@
+import {completeDownloadPrompt} from './editor-helpers';
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 
@@ -46,7 +47,7 @@ test('full browser storage keeps existing data and still starts the canvas, tool
   await page.waitForFunction(()=>!window.pskl.app.dialogsController.currentDialog_);
   await page.locator('[data-setting="save"]').click();
   const downloading=page.waitForEvent('download');
-  await page.locator('[data-test-id="save-file-download-button"]').click();
+  await page.locator('[data-test-id="save-file-download-button"]').click();await completeDownloadPrompt(page);
   const downloaded=await downloading;
   const saved=JSON.parse(await fs.readFile((await downloaded.path())!,'utf8'));
   expect(saved.piskel.layers).toHaveLength(3);

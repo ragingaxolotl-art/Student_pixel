@@ -325,20 +325,16 @@
     }
     if (id === "download-project") {
       this.persist();
-      const project = this.controller.getPiskel();
-      const name = (project.getDescriptor().name || "Student Pixel").replace(
-        /[\\/:*?"<>|]/g,
-        "-"
-      );
-      u.FileUtils.downloadAsFile(
-        new Blob([u.serialization.Serializer.serialize(project)], {
-          type: "application/json"
-        }),
-        name + ".piskel"
-      );
-      this.say(
-        "Downloaded the whole project: artwork, rigging, tiles, maps and drawing layers."
-      );
+      pskl.app.storageService
+        .saveToFileDownload(this.controller.getPiskel())
+        .then((saved) => {
+          if (saved) {
+            this.say(
+              "Downloaded the whole project: artwork, rigging, tiles, maps and drawing layers."
+            );
+          }
+        })
+        .catch(() => this.say("Project download failed. Please try again."));
       return;
     }
     if (id === "save") {

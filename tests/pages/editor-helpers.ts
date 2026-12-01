@@ -23,10 +23,19 @@ export async function importPiskelFile(page: Page, file: string) {
   await page.locator('.import-mode-replace-button').click();
   await expect(page.locator('#dialog-container-wrapper')).not.toHaveClass(/\bshow\b/);
 }
+export async function completeDownloadPrompt(page: Page) {
+  const dialog = page.locator('.download-name-dialog');
+  await expect(dialog).toBeVisible();
+  const name = dialog.getByLabel('Name', {exact: true});
+  if (await name.isVisible()) await name.fill('Test sprite');
+  await dialog.getByLabel('Version', {exact: true}).fill('1');
+  await dialog.getByRole('button', {name: 'Download', exact: true}).click();
+}
 export async function downloadPiskelFile(page: Page) {
   await page.locator('[data-setting="save"]').click();
   const downloading = page.waitForEvent('download');
   await page.locator('[data-test-id="save-file-download-button"]').click();
+  await completeDownloadPrompt(page);
   const downloaded = await downloading;
   const target = path.join(path.dirname((await downloaded.path())!), 'sprite.piskel');
   await fs.copyFile((await downloaded.path())!, target);

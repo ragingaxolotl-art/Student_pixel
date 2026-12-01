@@ -1,0 +1,79 @@
+// Offline, pinned original Piskel build with the same download naming adapter.
+// The archive contains upstream source and license, not a precompiled editor.
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const AdmZip = require('adm-zip');
+const { execFileSync } = require('node:child_process');
+const { build } = require('vite');
+const concatScripts = require('../vite-plugins/concat-scripts');
+const htmlInclude = require('../vite-plugins/html-include');
+
+async function main() {
+  const root = path.resolve(__dirname, '..');
+  const archive = fs.readFileSync(path.join(root, 'vendor/piskel-original.zip'));
+  const hash = crypto.createHash('sha256').update(archive).digest('hex');
+  if (hash !== '12190bcc16f107daf6eb877eabdb524626bcc9206934c520b2b0eb03995c93b7') {
+    throw new Error('Original Piskel source archive checksum mismatch');
+  }
+  const staging = path.join(root, '.normal-build');
+  fs.rmSync(staging, { recursive: true, force: true });
+  fs.mkdirSync(staging, { recursive: true });
+  new AdmZip(archive).extractAllTo(staging, true);
+  const src = path.join(staging, 'src');
+  const read = (p) => fs.readFileSync(path.join(src, p), 'utf8');
+  const write = (p, text) => fs.writeFileSync(path.join(src, p), text);
+  for (const file of ['js/utils/DownloadNaming.js', 'js/utils/VersionedDownloads.js', 'css/editor-versions.css']) {
+    fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
+  }
+  write('piskel-script-list.js', read('piskel-script-list.js').replace(
+    '"js/app.js"', '"js/app.js", "js/utils/DownloadNaming.js", "js/utils/VersionedDownloads.js", "js/normal-integration.js"'
+  ));
+  write('piskel-style-list.js', read('piskel-style-list.js').replace(
+    '"css/widgets-wizard.css"', '"css/widgets-wizard.css", "css/editor-versions.css"'
+  ));
+  // Keep browser saves and backups separate from the enhanced editor's data.
+  for (const file of ['js/database/PiskelDatabase.js', 'js/database/BackupDatabase.js']) {
+    write(file, read(file).replace(/PiskelDatabase/g, 'NormalPiskelDatabase').replace(/PiskelSessionsDatabase/g, 'NormalPiskelSessionsDatabase'));
+  }
+  // The public constructor names must stay compatible with upstream callers.
+  write('js/database/PiskelDatabase.js', read('js/database/PiskelDatabase.js').replace(/ns.NormalPiskelDatabase/g, 'ns.PiskelDatabase'));
+  for (const file of ['js/service/storage/LocalStorageService.js', 'js/database/migrate/MigrateLocalStorageToIndexedDb.js']) {
+    write(file, read(file).replace(/"piskel\./g, '"normal-piskel.'));
+  }
+  write('js/normal-integration.js', `
+(function () {
+  // Stock preferences are independent and tolerate blocked/full browser storage.
+  pskl.UserSettings.readFromLocalStorage_ = function (key) {
+    try { var raw = localStorage.getItem('NORMAL_PISKEL_' + key); return raw === null ? undefined : JSON.parse(raw); }
+    catch (_) { return undefined; }
+  };
+  pskl.UserSettings.writeToLocalStorage_ = function (key, value) {
+    try { localStorage.setItem('NORMAL_PISKEL_' + key, JSON.stringify(value)); } catch (_) {}
+  };
+})();
+`);
+  write('index.html', read('index.html').replace('<head>', `<head>
+  <script>if(window.top===window.self){window.location.replace('../?editor=normal');}</script>`));
+  write('templates/debug-header.html', read('templates/debug-header.html').replace('href="index.html"', 'href="../?editor=normal"'));
+  execFileSync(process.execPath, [path.join(root, 'scripts/sprite.js')], {env: {...process.env, PISKEL_SOURCE_ROOT: staging}, stdio: 'inherit'});
+  await build({
+    configFile: false,
+    root: staging,
+    logLevel: 'warn',
+    plugins: [
+      { name: 'normal-entry', resolveId: (id) => id === 'virtual:normal' ? '\0normal' : null, load: (id) => id === '\0normal' ? '// normal editor' : null },
+      htmlInclude({ rootDir: staging }),
+      concatScripts({ rootDir: staging })
+    ],
+    build: {
+      outDir: path.join(root, 'dest/prod/normal'),
+      emptyOutDir: true,
+      minify: false,
+      rollupOptions: { input: 'virtual:normal', output: { entryFileNames: '_entry.js' } }
+    }
+  });
+  fs.copyFileSync(path.join(staging, 'LICENSE'), path.join(root, 'dest/prod/normal/LICENSE.txt'));
+  console.log('Built Normal Piskel from upstream e394f4fd with shared versioned downloads.');
+}
+main().catch((error) => { console.error(error); process.exitCode = 1; });

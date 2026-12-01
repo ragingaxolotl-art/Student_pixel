@@ -12,3 +12,5 @@ src/css/icons.css
 *.piskel
 *.glb
 *.zip
+
+.normal-build/

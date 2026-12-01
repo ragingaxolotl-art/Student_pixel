@@ -31,4 +31,4 @@ http.createServer((req, res) => {
     if (req.method === 'HEAD' || !stat.size) { res.end(); return; }
     fs.createReadStream(file, {start, end}).on('error', () => res.destroy()).pipe(res);
   });
-}).listen(8772, '127.0.0.1', () => console.log('Student_pixel: http://127.0.0.1:8772/Student_pixel/'));
+}).listen(Number(process.env.PORT || 8772), '127.0.0.1', () => console.log(`Student_pixel: http://127.0.0.1:${process.env.PORT || 8772}/Student_pixel/`));

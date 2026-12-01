@@ -1,6 +1,7 @@
 describe("Storage Service test suite", function () {
   var storageService = null;
   var piskel = {};
+  var downloadName = {name: "Test", version: "1", filename: "Test-v1.piskel"};
 
   beforeEach(function () {
     pskl.app.desktopStorageService = {
@@ -16,6 +17,8 @@ describe("Storage Service test suite", function () {
       registerShortcut: function () {}
     };
 
+    spyOn(pskl.utils.DownloadNaming, "request").and.returnValue(Promise.resolve(downloadName));
+    spyOn(pskl.utils.DownloadNaming, "apply");
     storageService = new pskl.service.storage.StorageService();
     storageService.init();
   });
@@ -25,7 +28,7 @@ describe("Storage Service test suite", function () {
     storageService[methodName](piskel)
       .then(
         function () {
-          expect(service.save).toHaveBeenCalledWith(piskel, undefined);
+          expect(service.save).toHaveBeenCalledWith(piskel, methodName === "saveToFileDownload" ? downloadName.filename : undefined);
         },
         function (err) {
           expect(false).toBe(
@@ -50,7 +53,7 @@ describe("Storage Service test suite", function () {
           );
         },
         function () {
-          expect(service.save).toHaveBeenCalledWith(piskel, undefined);
+          expect(service.save).toHaveBeenCalledWith(piskel, methodName === "saveToFileDownload" ? downloadName.filename : undefined);
         }
       )
       .then(function () {

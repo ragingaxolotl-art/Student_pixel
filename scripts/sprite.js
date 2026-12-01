@@ -13,7 +13,7 @@ const glob = require('path');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = process.env.PISKEL_SOURCE_ROOT || path.resolve(__dirname, '..');
 const ICONS_DIR = path.resolve(ROOT, 'src/img/icons');
 const OUTPUT_IMAGE = path.resolve(ROOT, 'src/img/icons.png');
 const OUTPUT_RETINA = path.resolve(ROOT, 'src/img/icons@2x.png');

@@ -4,6 +4,8 @@ A browser pixel-art editor based on [Piskel](https://github.com/piskelapp/piskel
 
 **Website:** https://ragingaxolotl-art.github.io/Student_pixel/
 
+Use the top **Normal Piskel** and **Our version** tabs to switch between the original editor and the enhanced bottom-layout editor. Each keeps its own artwork and undo history while the page stays open; your last selected tab is remembered. GIF and `.piskel` downloads in either tab ask for a version, and also a name if the project is unnamed. The popup previews names such as `Knight-v2.gif`. Cancel leaves the project untouched. See [editor tabs and downloads](EDITOR-VERSIONS.md).
+
 Drag the three-line handle on a panel to a highlighted edge to arrange your workspace. Preview, Transform, Palettes, and layer options can use either side; Preview stays pinned while the other panels scroll. Frames and Layers can sit above or below the canvas and be reordered. Tools can use the left or right edge. Click a handle for placement buttons and **Reset layout**, or focus it and use arrow keys. Escape cancels a drag. Layout preferences save in this browser; narrow windows share one side column and restore the wider arrangement when there is room again.
 
 Each panel header has a chevron to collapse or expand it. The header stays accessible; sizes and unfinished settings are retained, and collapse states save with the workspace. Tools collapses to a narrow full-height rail. **Reset layout** reopens all panels. The toolbar extends to the bottom; Frames and Layers stay between the sidebars.

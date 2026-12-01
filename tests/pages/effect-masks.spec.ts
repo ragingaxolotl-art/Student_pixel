@@ -1,3 +1,4 @@
+import {completeDownloadPrompt} from './editor-helpers';
 import {test,expect,Page} from '@playwright/test';
 import fs from 'node:fs/promises';
 async function open(page:Page,baseURL:string|undefined){await page.goto(baseURL!);await expect(page.locator('.workspace-enabled')).toBeVisible();await expect(page.locator('#loading-mask')).toBeHidden();}
@@ -38,7 +39,7 @@ test('Create & paint mask selects a paintable source inside its group and suppor
  const b=(await page.locator('#drawing-canvas-container').boundingBox())!,size=Math.min(b.width,b.height),x=b.x+(b.width-size)/2+6.5*size/16,y=b.y+(b.height-size)/2+6.5*size/16;
  await page.mouse.click(x,y);expect(await page.evaluate(()=>window.pskl.app.piskelController.getCurrentFrame().getPixel(6,6)>>>24)).toBe(128);
  const image=await pixels(page);expect(image[(6*16+6)*4]).toBeGreaterThan(48);expect(image[(6*16+6)*4]).toBeLessThan(64);
- await page.locator('[data-setting="save"]').click();const pending=page.waitForEvent('download');await page.locator('[data-test-id="save-file-download-button"]').click();const file=await pending,data=JSON.parse(await fs.readFile((await file.path())!,'utf8'));expect(data.piskel.layers).toHaveLength(5);
+ await page.locator('[data-setting="save"]').click();const pending=page.waitForEvent('download');await page.locator('[data-test-id="save-file-download-button"]').click();await completeDownloadPrompt(page);const file=await pending,data=JSON.parse(await fs.readFile((await file.path())!,'utf8'));expect(data.piskel.layers).toHaveLength(5);
  await page.evaluate(async data=>{const s=window.pskl,p=await new Promise<any>((resolve,reject)=>s.utils.serialization.Deserializer.deserialize(data,resolve,reject));s.app.piskelController.setPiskel(p);},data);expect(await pixels(page)).toEqual(image);
  await page.screenshot({path:test.info().outputPath('painted-group-mask.png')});
 });

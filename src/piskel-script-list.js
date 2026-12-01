@@ -305,5 +305,8 @@ exports.scripts = [
   "js/controller/AssetLibraryController.js",
 
   // Application controller and initialization
-  "js/app.js"
+  "js/app.js",
+  "js/utils/DownloadNaming.js",
+  "js/utils/VersionedDownloads.js",
+  "js/controller/EditorVersionsController.js"
 ];

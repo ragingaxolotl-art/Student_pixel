@@ -52,5 +52,6 @@ exports.styles = [
   "css/widgets-tabs.css",
   "css/widgets-wizard.css",
   "css/workspace.css",
-  "css/workspace-sizing.css"
+  "css/workspace-sizing.css",
+  "css/editor-versions.css"
 ];
