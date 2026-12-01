@@ -60,6 +60,40 @@
       secondaryColorPicker.get(0)
     );
 
+    [colorPicker, secondaryColorPicker].forEach(function (picker) {
+      var container = picker.spectrum("container");
+      var text = container.find(".sp-input");
+      var commitText = function () {
+        var parsed = window.tinycolor(text.val());
+        if (!parsed.ok) {
+          return false;
+        }
+        picker.spectrum("set", parsed);
+        picker.trigger("change");
+        return true;
+      };
+      text.on("keydown.piskel-color-commit", function (event) {
+        if (event.keyCode === 13 && commitText()) {
+          picker.spectrum("hide");
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      });
+      // Spectrum hides on document mousedown, before the text field blurs.
+      // Commit typed text in capture phase so clicking away retains the color.
+      document.addEventListener(
+        "mousedown",
+        function (event) {
+          if (
+            !container.hasClass("sp-hidden") &&
+            !container.get(0).contains(event.target)
+          ) {
+            commitText();
+          }
+        },
+        true
+      );
+    });
     var swapColorsIcon = document.querySelector(".swap-colors-button");
     swapColorsIcon.addEventListener("click", this.swapColors.bind(this));
   };
