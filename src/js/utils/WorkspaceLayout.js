@@ -7,6 +7,7 @@
     return {
       version: 1,
       tools: "left",
+      toolsStacked: false,
       preview: "right",
       left: [],
       right: sides.slice(),
@@ -35,6 +36,9 @@
         result[id] = value[id];
       }
     });
+    result.toolsStacked =
+      value.toolsStacked === true &&
+      ["left", "right"].indexOf(result.tools) !== -1;
     var seen = [];
     zones.forEach(function (zone) {
       result[zone] = [];
@@ -100,6 +104,9 @@
       }
       if (id === "tools" || id === "preview") {
         next[id] = zone;
+        if (id === "tools" && ["top", "bottom"].indexOf(zone) !== -1) {
+          next.toolsStacked = false;
+        }
       } else {
         zones.forEach(function (name) {
           next[name] = next[name].filter(function (item) {

@@ -15,7 +15,7 @@
   const limits = {
     sideWidth: [170, 420],
     toolsWidth: [54, 198],
-    toolsHeight: [82, 300],
+    toolsHeight: [82, 600],
     frameHeight: [94, 280],
     layerHeight: [80, 650],
     layerWidth: [240, 1600],
@@ -309,7 +309,10 @@
     Object.entries(vars).forEach(([key, value]) =>
       this.root.style.setProperty(key, value + "px")
     );
-    this.root.classList.toggle("workspace-narrow-tools", s.toolsWidth < 96);
+    this.root.classList.toggle(
+      "workspace-narrow-tools",
+      s.toolsWidth < 96 && !pskl.app.workspaceController.state.toolsStacked
+    );
     const preview = pskl.app.previewController;
     if (
       preview.viewportWidth !== s.sideWidth - 10 ||
@@ -352,9 +355,9 @@
       b.hidden =
         !(this.drag && this.drag.key === key) &&
         (((key === "toolsWidth" || key === "toolsHeight") &&
-          ["top", "bottom"].includes(
+          (["top", "bottom"].includes(
             pskl.app.workspaceController.state.tools
-          ) !==
+          ) || pskl.app.workspaceController.state.toolsStacked) !==
             (key === "toolsHeight")) ||
           (key === "layerWidth" && !!panel.closest(".workspace-side")) ||
           (key !== "sideWidth" &&

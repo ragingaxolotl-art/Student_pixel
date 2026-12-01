@@ -203,3 +203,18 @@ button.workspace-resize[hidden] {
 .workspace-sized .workspace-stack .palettes-list-container {
   flex: 1 1 180px;
 }
+
+.workspace-stacked-tools .workspace-side #tool-section {
+  position: relative;
+  inset: auto !important;
+  width: 100% !important;
+  height: var(--workspace-tools-height, 360px);
+  flex: 0 0 auto;
+}
+.workspace-stacked-tools .workspace-side #tool-section .vertical-centerer {
+  margin: 0;
+  width: 100%;
+}
+.workspace-stacked-tools .workspace-side #tool-section .workspace-panel-name {
+  display: block;
+}

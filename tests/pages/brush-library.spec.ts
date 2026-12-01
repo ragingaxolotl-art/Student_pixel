@@ -50,6 +50,7 @@ test('a real brush stroke supports undo, redo, opacity and erasing',async({page}
  const read=()=>page.evaluate(()=>Array.from(window.pskl.app.piskelController.getCurrentFrame().pixels) as number[]);
  const painted=await read();expect(painted.some(p=>p!==0)).toBe(true);expect(painted.filter(p=>p!==0).every(p=>(p>>>24)===128)).toBe(true);
  await page.keyboard.press(process.platform==='darwin'?'Meta+z':'Control+z');await expect.poll(async()=>(await read()).every(p=>p===0)).toBe(true);
+ await page.waitForFunction(()=>window.pskl.app.historyService.isLoadStateAllowed_(window.pskl.app.historyService.currentIndex+1));
  await page.keyboard.press(process.platform==='darwin'?'Meta+y':'Control+y');await expect.poll(read).toEqual(painted);
  await clickTool(page,'tool-eraser');await page.mouse.click(point.x,point.y);await page.mouse.move(0,100);await expect.poll(async()=>(await read()).every(p=>p===0)).toBe(true);
 });

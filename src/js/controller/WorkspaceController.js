@@ -216,12 +216,14 @@
       }.bind(this)
     );
     var compact = window.innerWidth < 1000;
+    var previewSide =
+      compact && state.toolsStacked ? state.tools : state.preview;
     var visibleSides = ["left", "right"];
     visibleSides.forEach(
       function (side) {
         var effective = compact
-          ? ["left", "right"].indexOf(state.preview) !== -1
-            ? state.preview
+          ? ["left", "right"].indexOf(previewSide) !== -1
+            ? previewSide
             : "right"
           : side;
         var ids = compact
@@ -230,10 +232,18 @@
             : []
           : state[side];
         var dock = this.docks[side];
-        var pinned = side === state.preview;
-        if (pinned) {
-          place(dock.pin, [this.panels.preview]);
-          place(dock.footer, [this.coords]);
+        var pinned = side === previewSide;
+        var stackedTools = state.toolsStacked && side === state.tools;
+        if (pinned || stackedTools) {
+          place(
+            dock.pin,
+            (stackedTools ? [this.panels.tools] : []).concat(
+              pinned ? [this.panels.preview] : []
+            )
+          );
+          if (pinned) {
+            place(dock.footer, [this.coords]);
+          }
         }
         place(
           dock.scroll,
@@ -245,6 +255,7 @@
         );
         var occupied =
           pinned ||
+          stackedTools ||
           ids.some(
             function (id) {
               return !this.panels[id].hidden;
@@ -261,7 +272,10 @@
     // slot. append/insertBefore retains the panel's event handlers and data.
     visibleSides.forEach(
       function (side) {
-        if (side !== state.preview) {
+        if (
+          side !== previewSide &&
+          !(state.toolsStacked && side === state.tools)
+        ) {
           this.docks[side].pin.replaceChildren();
           this.docks[side].footer.replaceChildren();
         }
@@ -288,7 +302,12 @@
       }.bind(this)
     );
     var toolsHorizontal = ["top", "bottom"].indexOf(state.tools) !== -1;
-    if (!toolsHorizontal && this.panels.tools.parentNode !== this.root) {
+    this.root.classList.toggle("workspace-stacked-tools", !!state.toolsStacked);
+    if (
+      !toolsHorizontal &&
+      !state.toolsStacked &&
+      this.panels.tools.parentNode !== this.root
+    ) {
       this.root.prepend(this.panels.tools);
     }
     this.panels.tools.dataset.dockZone = state.tools;
@@ -306,9 +325,12 @@
         ? "54px"
         : this.root.style.getPropertyValue("--workspace-tools-width") ||
           "100px";
-    this.column.style.left = state.tools === "left" ? toolsWidth : "0";
+    this.column.style.left =
+      state.tools === "left" && !state.toolsStacked ? toolsWidth : "0";
     this.column.style.right =
-      state.tools === "right" ? "calc(50px + " + toolsWidth + ")" : "50px";
+      state.tools === "right" && !state.toolsStacked
+        ? "calc(50px + " + toolsWidth + ")"
+        : "50px";
     var rect = this.root.getBoundingClientRect();
     var tools = this.panels.tools;
     tools.style.left = state.tools === "left" ? "0" : "auto";
@@ -420,6 +442,38 @@
         );
       }.bind(this)
     );
+    if (id !== "tools") {
+      add(
+        "Dock below Tools",
+        function () {
+          var side =
+            ["left", "right"].indexOf(this.state.tools) !== -1
+              ? this.state.tools
+              : "left";
+          var next = Layout.move(this.state, id, side);
+          next.tools = side;
+          next.toolsStacked = true;
+          if (!this.state.toolsStacked && pskl.app.workspaceSizeController) {
+            pskl.app.workspaceSizeController.sizes.toolsHeight = Math.min(
+              360,
+              this.root.clientHeight * 0.55
+            );
+            pskl.app.workspaceSizeController.save();
+          }
+          this.commit(next, names[id] + " docked below Tools");
+        }.bind(this)
+      );
+    } else if (this.state.toolsStacked) {
+      add(
+        "Use full-height Tools column",
+        function () {
+          this.commit(
+            Object.assign({}, this.state, { toolsStacked: false }),
+            "Tools column restored"
+          );
+        }.bind(this)
+      );
+    }
     add(
       this.state.collapsed.indexOf(id) !== -1
         ? "Expand panel"
