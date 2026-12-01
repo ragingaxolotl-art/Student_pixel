@@ -63,6 +63,20 @@
     [colorPicker, secondaryColorPicker].forEach(function (picker) {
       var container = picker.spectrum("container");
       var text = container.find(".sp-input");
+      // A new hue or color-plane choice should paint, even when the swatch
+      // started transparent. The alpha slider and transparent chip keep their
+      // explicit transparency behavior.
+      var prepareColorChoice = function (event) {
+        if (!$(event.target).closest(".sp-color, .sp-hue").length) {
+          return;
+        }
+        var selected = picker.spectrum("get");
+        if (selected && selected.getAlpha() === 0) {
+          picker.spectrum("set", selected.setAlpha(1));
+        }
+      };
+      container.get(0).addEventListener("mousedown", prepareColorChoice, true);
+      container.get(0).addEventListener("touchstart", prepareColorChoice, true);
       var commitText = function () {
         var parsed = window.tinycolor(text.val());
         if (!parsed.ok) {

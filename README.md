@@ -14,7 +14,7 @@ Each panel header has a chevron to collapse or expand it. The header stays acces
 
 Resize panels with the small gold grips: tool and side-column widths, frame and layer heights, layer width, Preview, Transform, Palettes, and layer options. Sizes save independently of placement. The handles follow panels moved to another edge. Layer and visibility clicks keep the workspace still. Drag a layer's three-line handle onto a group's middle to nest it, or to a row edge to reorder. Shift-click **+** below Layers to duplicate a layer or a whole nested group.
 
-Primary and secondary tool colors commit typed values with Enter or by clicking outside the picker. Reopening retains the selected color and opacity.
+Primary and secondary tool colors commit typed values with Enter or by clicking outside the picker. Reopening retains the selected color and opacity. Choosing a hue or color-plane point from a transparent swatch restores visible color; the alpha slider and transparent chip still set transparency.
 
 Select **Rectangle** or **Ellipse** for title-bar Outline and Fill colors and border width. Fill starts transparent. Choosing a fill color fills the shape automatically; transparent turns it off. Set Outline transparent for a fill-only shape. See [shape options](SHAPE-OPTIONS.md).
 
