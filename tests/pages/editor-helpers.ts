@@ -10,8 +10,17 @@ export async function openEditor(page: Page) {
 }
 export const openEditorWithSettledCanvas = openEditor;
 const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
-export const undo = (page: Page) => page.keyboard.press(modifier + '+z');
-export const redo = (page: Page) => page.keyboard.press(modifier + '+y');
+async function historyKey(page: Page, key: string) {
+  // The editor throttles history loads. Preserve real key events while waiting
+  // for its existing command interval, including intentional no-op commands.
+  await page.waitForFunction(() => {
+    const service = window.pskl.app.historyService;
+    return Date.now() - service.lastLoadState > window.pskl.service.HistoryService.LOAD_STATE_INTERVAL;
+  });
+  await page.keyboard.press(modifier + '+' + key);
+}
+export const undo = (page: Page) => historyKey(page, 'z');
+export const redo = (page: Page) => historyKey(page, 'y');
 export const clickTool = (page: Page, id: string) => page.locator(`[data-tool-id="${id}"]`).click();
 export async function importPiskelFile(page: Page, file: string) {
   await page.locator('[data-setting="import"]').click();
