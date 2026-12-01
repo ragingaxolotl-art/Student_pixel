@@ -5,11 +5,44 @@
     this.dynamicPalettes = [];
     // Exposed for tests.
     this.localStorageGlobal = window.localStorage;
+    this.cachedPalettes_ = null;
+    this.fallbackStarted_ = false;
   };
 
   ns.PaletteService.prototype.getPalettes = function () {
-    var palettesString = this.localStorageGlobal.getItem("piskel.palettes");
-    var palettes = JSON.parse(palettesString) || [];
+    var palettesString = this.readLegacy_();
+    if (
+      !this.fallbackStarted_ &&
+      this.localStorageGlobal === window.localStorage
+    ) {
+      this.fallbackStarted_ = true;
+      this.fallback_("readonly")
+        .then(
+          function (record) {
+            if (
+              record &&
+              record.legacy === this.readLegacy_() &&
+              this.cachedPalettes_ === null
+            ) {
+              this.cachedPalettes_ = record.palettes;
+              $.publish(Events.PALETTE_LIST_UPDATED);
+              if (record.selected) {
+                pskl.UserSettings.set(
+                  pskl.UserSettings.SELECTED_PALETTE,
+                  record.selected
+                );
+              }
+            }
+          }.bind(this)
+        )
+        .catch(function () {});
+    }
+    var palettes;
+    try {
+      palettes = this.cachedPalettes_ || JSON.parse(palettesString) || [];
+    } catch (_error) {
+      palettes = [];
+    }
     palettes = palettes.map(function (palette) {
       return pskl.model.Palette.fromObject(palette);
     });
@@ -32,7 +65,10 @@
       palettes.push(palette);
     }
 
-    this.savePalettes_(palettes);
+    var saved = this.savePalettes_(palettes, palette.id);
+    if (!saved) {
+      return;
+    }
 
     $.publish(Events.SHOW_NOTIFICATION, [
       { content: "Palette " + palette.name + " successfully saved !" }
@@ -53,17 +89,78 @@
     this.savePalettes_(filteredPalettes);
   };
 
-  ns.PaletteService.prototype.savePalettes_ = function (palettes) {
+  ns.PaletteService.prototype.savePalettes_ = function (palettes, selected) {
     palettes = palettes.filter(
       function (palette) {
         return this.dynamicPalettes.indexOf(palette) === -1;
       }.bind(this)
     );
-    this.localStorageGlobal.setItem(
-      "piskel.palettes",
-      JSON.stringify(palettes)
-    );
+    var saved = true;
+    try {
+      this.localStorageGlobal.setItem(
+        "piskel.palettes",
+        JSON.stringify(palettes)
+      );
+      this.cachedPalettes_ = null;
+    } catch (_error) {
+      saved = false;
+      this.cachedPalettes_ = palettes;
+      this.fallback_("readwrite", {
+        legacy: this.readLegacy_(),
+        palettes: palettes,
+        selected: selected || null
+      })
+        .then(function () {
+          $.publish(Events.SHOW_NOTIFICATION, [
+            { content: "Palette saved in browser database.", hideDelay: 4000 }
+          ]);
+        })
+        .catch(function () {
+          $.publish(Events.SHOW_NOTIFICATION, [
+            {
+              content:
+                "Palette is available for this session. Browser storage is unavailable; export the palette to keep a copy.",
+              hideDelay: 10000
+            }
+          ]);
+        });
+    }
     $.publish(Events.PALETTE_LIST_UPDATED);
+    return saved;
+  };
+
+  ns.PaletteService.prototype.readLegacy_ = function () {
+    try {
+      return this.localStorageGlobal.getItem("piskel.palettes");
+    } catch (_error) {
+      return null;
+    }
+  };
+  ns.PaletteService.prototype.fallback_ = function (mode, value) {
+    return new Promise(function (resolve, reject) {
+      var request = window.indexedDB.open("PiskelPaletteFallback", 1);
+      request.onupgradeneeded = function () {
+        request.result.createObjectStore("palettes");
+      };
+      request.onerror = function () {
+        reject(request.error);
+      };
+      request.onsuccess = function () {
+        var db = request.result;
+        var tx = db.transaction("palettes", mode),
+          store = tx.objectStore("palettes");
+        var op = value ? store.put(value, "library") : store.get("library");
+        tx.oncomplete = function () {
+          db.close();
+          resolve(op.result);
+        };
+        tx.onabort = function () {
+          db.close();
+          reject(tx.error);
+        };
+        tx.onerror = function () {};
+      };
+    });
   };
 
   ns.PaletteService.prototype.findPaletteInArray_ = function (

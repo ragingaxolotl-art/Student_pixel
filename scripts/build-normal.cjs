@@ -28,7 +28,7 @@ async function main() {
   }
   // The classic tools/UI share lossless project serialization and compositing,
   // so groups, FX and studio metadata survive editing in either view.
-  const commonCore = ["js/model/Piskel.js", "js/model/Layer.js", "js/utils/FrameUtils.js", "js/utils/LayerUtils.js", "js/controller/piskel/PiskelController.js", "js/utils/serialization/Serializer.js", "js/utils/serialization/Deserializer.js", "js/utils/serialization/arraybuffer/ArrayBufferSerializer.js", "js/utils/serialization/arraybuffer/ArrayBufferDeserializer.js"];
+  const commonCore = ["js/service/palette/PaletteService.js","js/model/Piskel.js", "js/model/Layer.js", "js/utils/FrameUtils.js", "js/utils/LayerUtils.js", "js/controller/piskel/PiskelController.js", "js/utils/serialization/Serializer.js", "js/utils/serialization/Deserializer.js", "js/utils/serialization/arraybuffer/ArrayBufferSerializer.js", "js/utils/serialization/arraybuffer/ArrayBufferDeserializer.js"];
   const extras = ["js/utils/NormalMapUtils.js", "js/utils/SpriteEffectsUtils.js", "js/utils/LayerBlendUtils.js", "js/utils/LayerEffectDefinitions.js", "js/utils/LayerPixelOps.js", "js/utils/LayerEffects.js", "js/utils/LayerGroupUtils.js", "js/utils/LayerGroupRendering.js", "js/utils/LayerMaskUtils.js"];
   for (const file of commonCore.concat(extras)) {
     fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
