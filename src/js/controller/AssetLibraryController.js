@@ -745,7 +745,7 @@
     const handle = this.q(".asset-drag"),
       root = this.root;
     try {
-      const s = JSON.parse(localStorage.getItem("asset-library-window"));
+      const s = pskl.utils.PreferenceStorage.read("asset-library-window");
       if (s) {
         if (Number.isFinite(s.x) && Number.isFinite(s.y)) {
           root.style.right = "auto";
@@ -784,10 +784,12 @@
         handle.onpointermove = null;
         const b = root.getBoundingClientRect();
         try {
-          localStorage.setItem(
-            "asset-library-window",
-            JSON.stringify({ width: b.width, height: b.height, x: b.x, y: b.y })
-          );
+          pskl.utils.PreferenceStorage.write("asset-library-window", {
+            width: b.width,
+            height: b.height,
+            x: b.x,
+            y: b.y
+          });
         } catch (_) {}
       };
     });
@@ -795,10 +797,12 @@
       if (!root.hidden) {
         const b = root.getBoundingClientRect();
         try {
-          localStorage.setItem(
-            "asset-library-window",
-            JSON.stringify({ width: b.width, height: b.height, x: b.x, y: b.y })
-          );
+          pskl.utils.PreferenceStorage.write("asset-library-window", {
+            width: b.width,
+            height: b.height,
+            x: b.x,
+            y: b.y
+          });
         } catch (_) {}
       }
     }).observe(root);

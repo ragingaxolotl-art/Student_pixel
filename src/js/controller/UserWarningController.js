@@ -16,7 +16,7 @@
 
   ns.UserWarningController.prototype.init = function () {
     $.subscribe(
-      Events.USER_SETTINGS_CHANGED,
+      pskl.utils.PreferenceStorage.event,
       this.onPreferenceStorageChanged_.bind(this)
     );
     this.onPreferenceStorageChanged_();
@@ -35,16 +35,32 @@
   };
 
   ns.UserWarningController.prototype.onPreferenceStorageChanged_ = function () {
-    if (pskl.UserSettings.storageError_ && !this.storageWarningShown_) {
-      this.storageWarningShown_ = true;
-      $.publish(Events.SHOW_NOTIFICATION, [
-        {
-          content:
-            "This browser couldn’t read or save some preferences. " +
-            "Editing still works. Save a .piskel file to keep a copy of your work."
-        }
-      ]);
+    var status = pskl.utils.PreferenceStorage.status();
+    var noticeKey =
+      status === "session" || status === "unreadable" ? status : "saved";
+    if (!status || (this.storageNotices_ && this.storageNotices_[noticeKey])) {
+      return;
     }
+    this.storageNotices_ = this.storageNotices_ || {};
+    this.storageNotices_[noticeKey] = true;
+    var messages = {
+      quota:
+        "Browser storage is full; preferences and panel layouts are saved in the browser database.",
+      fallback:
+        "Standard browser storage is unavailable; preferences and panel layouts are saved in the browser database.",
+      restored:
+        "Saved preferences and panel layouts restored from the browser database.",
+      unreadable:
+        "Some saved preferences could not be read. Available saved settings or defaults are being used; existing saved data has not been removed.",
+      session:
+        "Preferences and panel layouts last for this visit only: both browser storage methods are unavailable. Existing saved data has not been removed."
+    };
+    $.publish(Events.SHOW_NOTIFICATION, [
+      {
+        content: messages[status],
+        hideDelay: noticeKey === "saved" ? 4000 : 10000
+      }
+    ]);
   };
 
   ns.UserWarningController.prototype.destroy = function () {

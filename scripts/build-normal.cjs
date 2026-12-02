@@ -23,17 +23,19 @@ async function main() {
   const src = path.join(staging, 'src');
   const read = (p) => fs.readFileSync(path.join(src, p), 'utf8');
   const write = (p, text) => fs.writeFileSync(path.join(src, p), text);
-  for (const file of ['js/utils/DownloadNaming.js', 'js/utils/VersionedDownloads.js', 'js/utils/SharedProjectState.js', 'css/editor-versions.css']) {
+  for (const file of ['piskel-boot.js', 'js/utils/PreferenceStorage.js', 'js/utils/DownloadNaming.js', 'js/utils/VersionedDownloads.js', 'js/utils/SharedProjectState.js', 'css/editor-versions.css']) {
     fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
   }
   // The classic tools/UI share lossless project serialization and compositing,
   // so groups, FX and studio metadata survive editing in either view.
-  const commonCore = ["js/lib/spectrum/spectrum.js","js/controller/PaletteController.js","js/service/palette/PaletteService.js","js/model/Piskel.js", "js/model/Layer.js", "js/utils/FrameUtils.js", "js/utils/LayerUtils.js", "js/controller/piskel/PiskelController.js", "js/utils/serialization/Serializer.js", "js/utils/serialization/Deserializer.js", "js/utils/serialization/arraybuffer/ArrayBufferSerializer.js", "js/utils/serialization/arraybuffer/ArrayBufferDeserializer.js"];
+  const commonCore = ["js/utils/UserSettings.js","js/controller/UserWarningController.js","js/lib/spectrum/spectrum.js","js/controller/PaletteController.js","js/service/palette/PaletteService.js","js/model/Piskel.js", "js/model/Layer.js", "js/utils/FrameUtils.js", "js/utils/LayerUtils.js", "js/controller/piskel/PiskelController.js", "js/utils/serialization/Serializer.js", "js/utils/serialization/Deserializer.js", "js/utils/serialization/arraybuffer/ArrayBufferSerializer.js", "js/utils/serialization/arraybuffer/ArrayBufferDeserializer.js"];
   const extras = ["js/utils/NormalMapUtils.js", "js/utils/SpriteEffectsUtils.js", "js/utils/LayerBlendUtils.js", "js/utils/LayerEffectDefinitions.js", "js/utils/LayerPixelOps.js", "js/utils/LayerEffects.js", "js/utils/LayerGroupUtils.js", "js/utils/LayerGroupRendering.js", "js/utils/LayerMaskUtils.js"];
   for (const file of commonCore.concat(extras)) {
     fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
   }
   write('piskel-script-list.js', read('piskel-script-list.js').replace(
+    '"js/utils/UserSettings.js"', '"js/utils/PreferenceStorage.js", "js/utils/UserSettings.js"'
+  ).replace(
     '"js/app.js"', extras.map(file => JSON.stringify(file)).join(', ') +
     ', "js/app.js", "js/utils/DownloadNaming.js", "js/utils/VersionedDownloads.js", "js/utils/SharedProjectState.js", "js/normal-integration.js"'
   ));
@@ -62,14 +64,8 @@ async function main() {
     }
     return originalDown.call(this, event);
   };
-  // Stock preferences are independent and tolerate blocked/full browser storage.
-  pskl.UserSettings.readFromLocalStorage_ = function (key) {
-    try { var raw = localStorage.getItem('NORMAL_PISKEL_' + key); return raw === null ? undefined : JSON.parse(raw); }
-    catch (_) { return undefined; }
-  };
-  pskl.UserSettings.writeToLocalStorage_ = function (key, value) {
-    try { localStorage.setItem('NORMAL_PISKEL_' + key, JSON.stringify(value)); } catch (_) {}
-  };
+  // Keep classic preferences independent, using the same safe fallback.
+  pskl.UserSettings.storagePrefix_ = 'NORMAL_PISKEL_';
 })();
 `);
   write('index.html', read('index.html').replace('<head>', `<head>

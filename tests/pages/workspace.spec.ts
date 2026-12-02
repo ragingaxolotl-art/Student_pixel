@@ -160,7 +160,11 @@ test('damaged preferences and blocked storage leave the editor usable', async ({
   expect(await side(page, 'frames')).toBe('bottom');
   await dock(page, 'Palettes', 'left');
   expect(await side(page, 'palettes')).toBe('left');
-  await expect(page.getByRole('status').filter({ hasText: 'Browser storage is unavailable' })).toContainText('lasts for this visit');
+  await expect(page.getByRole('status').filter({ hasText: 'Layout saved in browser database' })).toBeVisible();
   await page.getByRole('button', { name: 'Add layer', exact: true }).click();
   await expect(page.locator('.layer-item')).toHaveCount(2);
+  await page.reload();
+  await expect(page.locator('.workspace-enabled')).toBeVisible();
+  expect(await side(page, 'palettes')).toBe('left');
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe('{broken');
 });

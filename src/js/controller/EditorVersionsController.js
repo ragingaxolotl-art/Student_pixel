@@ -168,7 +168,10 @@
       url.searchParams.set("editor", mode);
       window.history.replaceState(null, "", url);
       try {
-        localStorage.setItem("STUDENT_PIXEL_EDITOR_MODE", mode);
+        pskl.utils.PreferenceStorage.writeText(
+          "STUDENT_PIXEL_EDITOR_MODE",
+          mode
+        );
       } catch (_error) {
         // A full preference store must not prevent switching editors.
       }
@@ -222,7 +225,8 @@
     if (!preferred) {
       try {
         preferred =
-          localStorage.getItem("STUDENT_PIXEL_EDITOR_MODE") || "normal";
+          pskl.utils.PreferenceStorage.readText("STUDENT_PIXEL_EDITOR_MODE") ||
+          "normal";
       } catch (_error) {
         preferred = "normal";
       }

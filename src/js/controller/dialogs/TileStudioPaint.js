@@ -37,7 +37,7 @@
     }
     try {
       const saved =
-        JSON.parse(localStorage.getItem("tile-studio-paint-options")) || {};
+        pskl.utils.PreferenceStorage.read("tile-studio-paint-options") || {};
       fields.forEach((key) => {
         if (saved[key] === undefined) {
           return;
@@ -66,10 +66,7 @@
         saved[key] = f.type === "checkbox" ? f.checked : f.value;
       });
       try {
-        localStorage.setItem(
-          "tile-studio-paint-options",
-          JSON.stringify(saved)
-        );
+        pskl.utils.PreferenceStorage.write("tile-studio-paint-options", saved);
       } catch (_) {}
     });
   };

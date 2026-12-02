@@ -50,6 +50,7 @@ exports.scripts = [
   "js/utils/StringUtils.js",
   "js/utils/Template.js",
   "js/utils/TooltipFormatter.js",
+  "js/utils/PreferenceStorage.js",
   "js/utils/UserSettings.js",
   "js/utils/Uuid.js",
   "js/utils/WorkerUtils.js",

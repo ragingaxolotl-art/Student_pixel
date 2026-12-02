@@ -10,7 +10,7 @@
     window.piskelReadyCallbacks = [];
   }
 
-  window._onPiskelReady = function () {
+  var startEditor = function () {
     var loadingMask = document.getElementById("loading-mask");
     loadingMask.style.opacity = 0;
     window.setTimeout(function () {
@@ -22,6 +22,10 @@
     for (var i = 0; i < window.piskelReadyCallbacks.length; i++) {
       window.piskelReadyCallbacks[i]();
     }
+  };
+
+  window._onPiskelReady = function () {
+    pskl.utils.PreferenceStorage.ready().then(startEditor);
   };
 
   var loadScript = function (src, callback) {

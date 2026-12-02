@@ -866,14 +866,14 @@
       };
     });
     try {
-      localStorage.setItem(this.layoutKey(), JSON.stringify(data));
+      pskl.utils.PreferenceStorage.write(this.layoutKey(), data);
     } catch (_) {}
   };
   p.applyLayout = function () {
     this.loadingLayout = true;
     let data = {};
     try {
-      data = JSON.parse(localStorage.getItem(this.layoutKey())) || {};
+      data = pskl.utils.PreferenceStorage.read(this.layoutKey()) || {};
     } catch (_) {}
     this.wrapper.querySelectorAll("[data-tile-panel]").forEach((el) => {
       const saved = data[el.dataset.tilePanel];

@@ -287,22 +287,19 @@
     var save = function () {
       var rect = container.getBoundingClientRect();
       try {
-        localStorage.setItem(
-          "piskel.particleStudioWindow",
-          JSON.stringify({
-            left: rect.left,
-            top: rect.top,
-            width: rect.width,
-            height: rect.height
-          })
-        );
+        pskl.utils.PreferenceStorage.write("piskel.particleStudioWindow", {
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height
+        });
       } catch (_) {
         /* preferences are optional */
       }
     };
     try {
-      var stored = JSON.parse(
-        localStorage.getItem("piskel.particleStudioWindow")
+      var stored = pskl.utils.PreferenceStorage.read(
+        "piskel.particleStudioWindow"
       );
       if (
         stored &&

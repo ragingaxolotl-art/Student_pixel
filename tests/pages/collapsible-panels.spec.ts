@@ -74,5 +74,5 @@ test('placement menus and reset reopen panels, and collapse works when preferenc
  await page.getByRole('button',{name:'Move Layers panel',exact:true}).click();await page.getByRole('button',{name:'Expand panel',exact:true}).click();await expect(panel(page,'layers')).not.toHaveClass(/workspace-collapsed/);
  await toggle(page,'Tools');await page.getByRole('button',{name:'Expand Tools panel',exact:true}).press('Space');await expect(panel(page,'tools')).not.toHaveClass(/workspace-collapsed/);
  await toggle(page,'Frames');await page.getByRole('button',{name:'Move Frames panel',exact:true}).click();await page.getByRole('button',{name:'Reset layout',exact:true}).click();
- await expect(page.locator('.workspace-collapsed')).toHaveCount(0);await expect(page.getByRole('status').filter({hasText:'Browser storage is unavailable'})).toBeVisible();
+ await expect(page.locator('.workspace-collapsed')).toHaveCount(0);await expect(page.getByRole('status').filter({hasText:'Layout saved in browser database'})).toBeVisible();
 });

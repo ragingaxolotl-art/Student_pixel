@@ -35,7 +35,7 @@
     this.state = Layout.defaults();
     try {
       this.state = Layout.normalize(
-        JSON.parse(localStorage.getItem(Layout.storageKey))
+        pskl.utils.PreferenceStorage.read(Layout.storageKey)
       );
     } catch (_error) {
       // A damaged preference or blocked storage must never prevent editing.
@@ -352,14 +352,21 @@
   proto.commit = function (next, message) {
     this.state = next;
     this.render();
-    try {
-      localStorage.setItem(Layout.storageKey, JSON.stringify(next));
-      this.status.textContent = message + ". Layout saved.";
-    } catch (_error) {
-      this.status.textContent =
-        message +
-        ". Browser storage is unavailable; layout lasts for this visit.";
-    }
+    this.status.textContent = message + ". Saving layout…";
+    pskl.utils.PreferenceStorage.write(Layout.storageKey, next).then(
+      function (where) {
+        if (this.state !== next) {
+          return;
+        }
+        this.status.textContent =
+          message +
+          (where === "session"
+            ? ". Browser storage is unavailable; layout lasts for this visit."
+            : where === "database"
+              ? ". Layout saved in browser database."
+              : ". Layout saved.");
+      }.bind(this)
+    );
   };
   proto.move = function (id, zone, before) {
     this.commit(

@@ -16,7 +16,7 @@
         key + (name.startsWith("Tile") ? "-" + this.stage : "");
       let saved = {};
       try {
-        saved = JSON.parse(localStorage.getItem(panelKey())) || {};
+        saved = pskl.utils.PreferenceStorage.read(panelKey()) || {};
       } catch (_) {}
       const specs = name.startsWith("Tile")
         ? [
@@ -49,7 +49,7 @@
       const panels = [];
       const persist = () => {
         try {
-          localStorage.setItem(panelKey(), JSON.stringify(saved));
+          pskl.utils.PreferenceStorage.write(panelKey(), saved);
         } catch (_) {}
       };
       const place = (el, box) => {
@@ -124,7 +124,7 @@
         this.reloadStudioPanels = () => {
           saved = {};
           try {
-            saved = JSON.parse(localStorage.getItem(panelKey())) || {};
+            saved = pskl.utils.PreferenceStorage.read(panelKey()) || {};
           } catch (_) {}
           panels.forEach(({ el, original }, i) => {
             delete el.dataset.studioFloating;
