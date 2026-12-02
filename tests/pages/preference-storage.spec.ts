@@ -130,7 +130,14 @@ for(const mode of ['custom','normal'])test(`${mode}: palette recovery preserves 
  await root.locator('.create-palette-button').click();await root.locator('[name="palette-name"]').fill('Preserved palette');await root.locator('[name="palette-name"]').dispatchEvent('input');
  await root.locator('.create-palette-actions [data-action="submit"]').click();
  await expect.poll(()=>root.evaluate(()=>window.pskl.app.paletteService.getPalettes().some((p:any)=>p.name==='Preserved palette'))).toBe(true);
- await expect(root.locator('#user-message')).toContainText('Palette saved in browser database');
+ await expect.poll(()=>root.evaluate(()=>new Promise<boolean>((resolve,reject)=>{
+  const request=indexedDB.open('PiskelPaletteFallback',1);
+  request.onerror=()=>reject(request.error);
+  request.onsuccess=()=>{const db=request.result;const tx=db.transaction('palettes');const get=tx.objectStore('palettes').get('library');
+   tx.oncomplete=()=>{db.close();resolve(!!get.result?.palettes.some((p:any)=>p.name==='Preserved palette'));};
+   tx.onabort=()=>{db.close();reject(tx.error);};
+  };
+ }))).toBe(true);
  await root.locator('.palettes-list-select').selectOption('__current-colors');
  const key=(mode==='normal'?'NORMAL_PISKEL_':'')+'SELECTED_PALETTE';
  await expect.poll(()=>stored(root,key)).toBe(JSON.stringify('__current-colors'));
