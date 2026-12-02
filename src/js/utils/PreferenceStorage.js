@@ -87,6 +87,9 @@
         return { raw: null, readable: false };
       }
     },
+    hasSavedCopy: function (key) {
+      return Object.prototype.hasOwnProperty.call(this.records_, key);
+    },
     readText: function (key) {
       return this.read(key, true);
     },

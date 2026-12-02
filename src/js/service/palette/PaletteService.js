@@ -26,7 +26,16 @@
             ) {
               this.cachedPalettes_ = record.palettes;
               $.publish(Events.PALETTE_LIST_UPDATED);
-              if (record.selected) {
+              // Old palette records supplied selection while preferences had
+              // no fallback. An independently saved preference is newer and
+              // must not be replaced when palette data arrives asynchronously.
+              var selectionKey =
+                (pskl.UserSettings.storagePrefix_ || "") +
+                pskl.UserSettings.SELECTED_PALETTE;
+              if (
+                record.selected &&
+                !pskl.utils.PreferenceStorage.hasSavedCopy(selectionKey)
+              ) {
                 pskl.UserSettings.set(
                   pskl.UserSettings.SELECTED_PALETTE,
                   record.selected

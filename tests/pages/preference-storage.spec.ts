@@ -1,11 +1,16 @@
 import {test,expect,Page} from '@playwright/test';
 import {openEditor} from './editor-helpers';
+async function normalFrame(page:Page) {
+ await expect(page.locator('#normal-piskel-editor')).toBeVisible();
+ const root=(await(await page.locator('#normal-piskel-editor').elementHandle())!.contentFrame())!;
+ await expect(root.locator('#drawing-canvas-container .drawing-canvas')).toBeVisible();
+ await expect(root.locator('#loading-mask')).toBeHidden();return root;
+}
 async function rootFor(page:Page,mode='custom') {
  await openEditor(page);
  if(mode==='custom')return page;
  await page.getByRole('tab',{name:'Normal Piskel',exact:true}).click();
- const root=(await(await page.locator('#normal-piskel-editor').elementHandle())!.contentFrame())!;
- await expect(root.locator('#loading-mask')).toBeHidden();return root;
+ return normalFrame(page);
 }
 async function setup(page:Page,both=false,allowWrites=false) {
  await page.addInitScript(({both,allowWrites})=>{
@@ -18,7 +23,7 @@ async function setup(page:Page,both=false,allowWrites=false) {
   }
   (window as any).allowPreferenceWrites=allowWrites;
   Storage.prototype.setItem=function(key,value){
-   if(this===localStorage && !(window as any).allowPreferenceWrites && (/^[A-Z_]+$/.test(key)||key==='student-pixel.workspace.v1'||/studio/i.test(key)||key==='asset-library-window'))throw new DOMException('Full','QuotaExceededError');
+   if(this===localStorage && !(window as any).allowPreferenceWrites && (/^[A-Z_]+$/.test(key)||key==='student-pixel.workspace.v1'||/studio/i.test(key)||key==='asset-library-window'||key==='piskel.palettes'&&(window as any).blockPaletteWrites))throw new DOMException('Full','QuotaExceededError');
    return originalSet.call(this,key,value);
   };
   if(both){const open=indexedDB.open.bind(indexedDB);indexedDB.open=function(name,version){if(name==='PiskelPreferenceFallback')throw new DOMException('Blocked','SecurityError');return version===undefined?open(name):open(name,version);};}
@@ -36,7 +41,7 @@ for(const mode of ['custom','normal'])test(`${mode}: full preference storage res
  expect(await root.evaluate(()=>localStorage.getItem('PEN_SIZE'))).toBe('2');
  expect(await root.evaluate(()=>localStorage.getItem('NORMAL_PISKEL_PEN_SIZE'))).toBe('3');
  expect(await root.evaluate(()=>localStorage.getItem('piskel.existing-artwork'))).toBe('unchanged-artwork');
- await page.reload();if(mode==='normal')root=(await(await page.locator('#normal-piskel-editor').elementHandle())!.contentFrame())!;
+ await page.reload();if(mode==='normal')root=await normalFrame(page);
  await expect.poll(()=>root.evaluate(()=>window.pskl?.UserSettings.get('PEN_SIZE'))).toBe(4);
  await expect(root.locator('.pen-size-option[data-size="4"]')).toHaveClass(/selected/);
  expect(await root.evaluate(()=>localStorage.getItem('piskel.palettes'))).toBe('[]');expect(errors).toEqual([]);
@@ -117,4 +122,20 @@ test('Asset Library window restores its position without touching saved artwork'
  await page.reload();await expect(page.locator('.workspace-enabled')).toBeVisible();await page.getByRole('button',{name:'Asset Library',exact:true}).click();
  const after=(await page.locator('#asset-library').boundingBox())!;expect(after.x).toBeCloseTo(before.x,1);expect(after.y).toBeCloseTo(before.y,1);
  expect(await page.evaluate(()=>localStorage.getItem('piskel.existing-artwork'))).toBe('unchanged-artwork');
+});
+
+for(const mode of ['custom','normal'])test(`${mode}: palette recovery preserves a newer selected-palette preference`,async({page})=>{
+ await setup(page);let root:any=await rootFor(page,mode);
+ await root.evaluate(()=>{(window as any).blockPaletteWrites=true;});
+ await root.locator('.create-palette-button').click();await root.locator('[name="palette-name"]').fill('Preserved palette');await root.locator('[name="palette-name"]').dispatchEvent('input');
+ await root.locator('.create-palette-actions [data-action="submit"]').click();
+ await expect.poll(()=>root.evaluate(()=>window.pskl.app.paletteService.getPalettes().some((p:any)=>p.name==='Preserved palette'))).toBe(true);
+ await expect(root.locator('#user-message')).toContainText('Palette saved in browser database');
+ await root.locator('.palettes-list-select').selectOption('__current-colors');
+ const key=(mode==='normal'?'NORMAL_PISKEL_':'')+'SELECTED_PALETTE';
+ await expect.poll(()=>stored(root,key)).toBe(JSON.stringify('__current-colors'));
+ await page.reload();if(mode==='normal')root=await normalFrame(page);
+ await expect.poll(()=>root.evaluate(()=>window.pskl?.app.paletteService.getPalettes().some((p:any)=>p.name==='Preserved palette'))).toBe(true);
+ await expect(root.locator('.palettes-list-select')).toHaveValue('__current-colors');
+ expect(await root.evaluate(()=>localStorage.getItem('piskel.palettes'))).toBe('[]');
 });
