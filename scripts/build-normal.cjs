@@ -23,7 +23,7 @@ async function main() {
   const src = path.join(staging, 'src');
   const read = (p) => fs.readFileSync(path.join(src, p), 'utf8');
   const write = (p, text) => fs.writeFileSync(path.join(src, p), text);
-  for (const file of ['piskel-boot.js', 'js/utils/PreferenceStorage.js', 'js/utils/DownloadNaming.js', 'js/utils/VersionedDownloads.js', 'js/utils/SharedProjectState.js', 'css/editor-versions.css']) {
+  for (const file of ['piskel-boot.js', 'js/utils/PreferenceStorage.js', 'js/utils/DownloadNaming.js', 'js/utils/VersionedDownloads.js', 'js/utils/SharedProjectState.js', 'js/service/FileDropperService.js', 'css/editor-versions.css']) {
     fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
   }
   // The classic tools/UI share lossless project serialization and compositing,

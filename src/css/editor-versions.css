@@ -11,6 +11,12 @@
   border-bottom: 1px solid #555;
   box-sizing: border-box;
 }
+.editor-mode-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  flex-shrink: 0;
+}
 .editor-version-tabs button {
   border: 0;
   border-bottom: 3px solid transparent;
@@ -140,4 +146,71 @@ body.normal-editor-active
   border-color: gold;
   color: black;
   background: gold;
+}
+
+.project-file-picker {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 460px));
+  height: 31px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+}
+.project-file-picker button {
+  flex-shrink: 0;
+  padding: 0 8px;
+  height: 28px;
+  border-bottom: 0;
+}
+.project-file-picker button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.project-file-picker select {
+  flex: 0 1 420px;
+  min-width: 80px;
+  height: 26px;
+  color: #eee;
+  background: #111;
+  border: 1px solid #666;
+  font:
+    12px Arial,
+    sans-serif;
+  text-overflow: ellipsis;
+}
+.project-file-picker select:focus-visible {
+  outline: 1px solid gold;
+}
+.project-file-picker [data-project-files-status] {
+  flex-shrink: 0;
+  color: #bbb;
+  font:
+    11px Arial,
+    sans-serif;
+}
+@media (max-width: 650px) {
+  .editor-version-tabs {
+    padding: 0 2px;
+  }
+  .editor-version-tabs [role="tab"] {
+    padding: 0 5px;
+  }
+  .project-file-picker {
+    position: static;
+    transform: none;
+    width: auto;
+    flex: 1;
+    margin-left: auto;
+    gap: 1px;
+  }
+  .project-file-picker button {
+    padding: 0 3px;
+  }
+  .project-file-picker [data-project-files-status] {
+    display: none;
+  }
 }

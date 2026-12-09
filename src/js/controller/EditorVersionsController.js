@@ -11,8 +11,13 @@
     let switching = false;
     let normalReady = null;
     const buttons = Array.from(tabs.querySelectorAll("[role=tab]"));
+    pskl.projectFileQueue = new pskl.controller.ProjectFileQueueController(
+      tabs.querySelector(".project-file-picker"),
+      () => (active === "normal" && frame ? frame.contentWindow : window),
+      () => switching
+    );
     async function select(mode, focus) {
-      if (switching || mode === active) {
+      if (switching || pskl.projectFileQueue.busy || mode === active) {
         return;
       }
       const currentWindow =
@@ -110,6 +115,7 @@
         }
         const state = currentWindow.pskl.utils.SharedProjectState.capture();
         destination.pskl.utils.SharedProjectState.apply(state);
+        pskl.projectFileQueue.editorSelected(destination);
       } catch (error) {
         if (
           frame &&

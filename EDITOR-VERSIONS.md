@@ -49,3 +49,22 @@ cannot be left hidden behind another editor.
 `npm run build` builds both editors offline. `npm run test:pages` includes actual
 GIF decoding, project-file round trips, naming, cancellation, filename safety,
 keyboard navigation and project retention in both tabs.
+
+Drop one or several **.piskel** files anywhere in either editor, or use **Add files**
+in the top bar. Each opens as a separate editable project. Use the arrows to cycle
+(the ends wrap around), or choose directly from the dropdown above the project
+title. The same list is available in both editor views.
+
+Classroom filenames such as `New Piskel-20261209-110630 - First Last.piskel`
+show **First Last** first, followed by the original artwork filename. Versioned
+filenames such as `Knight-v2_First Last.piskel` also show the student suffix.
+Full first and last names, spaces, accents and other Unicode text stay intact.
+Files without a student suffix keep their filename. File contents and project
+names are not renamed by browsing.
+
+Edits, frames, layers and project metadata stay in memory while cycling. Any
+existing drawing is retained as a separate “current drawing” entry when files
+are first added. More drops append to the list; invalid files are reported and
+skipped. Download edits before closing or refreshing the page. Undo starts with
+the selected file so it cannot restore another student's drawing. Finish open
+dialogs or layer previews before changing files.

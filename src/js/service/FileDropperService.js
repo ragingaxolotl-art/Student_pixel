@@ -25,6 +25,21 @@
     event.preventDefault();
     event.stopPropagation();
 
+    var queue = window.parent.pskl && window.parent.pskl.projectFileQueue;
+    var projectFiles = Array.from(event.dataTransfer.files).filter(
+      function (file) {
+        return /\.piskel$/i.test(file.name);
+      }
+    );
+    if (queue && projectFiles.length) {
+      queue.addFiles(Array.from(event.dataTransfer.files));
+      return;
+    }
+    // Text/URL drops must not create frames or replace a drawing.
+    if (!event.dataTransfer.files.length) {
+      return;
+    }
+
     this.dropPosition_ = {
       x: event.clientX,
       y: event.clientY

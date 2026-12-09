@@ -1,21 +1,68 @@
-<nav class="editor-version-tabs" role="tablist" aria-label="Editor version">
-  <button
-    type="button"
-    role="tab"
-    aria-selected="false"
-    tabindex="-1"
-    data-editor-version="normal"
-    aria-controls="normal-piskel-editor"
+<nav class="editor-version-tabs" aria-label="Editors and Piskel files">
+  <div class="editor-mode-tabs" role="tablist" aria-label="Editor version">
+    <button
+      type="button"
+      role="tab"
+      aria-selected="false"
+      tabindex="-1"
+      data-editor-version="normal"
+      aria-controls="normal-piskel-editor"
+    >
+      Normal Piskel
+    </button>
+    <button
+      type="button"
+      role="tab"
+      aria-selected="true"
+      data-editor-version="custom"
+      aria-controls="main-wrapper"
+    >
+      Our version
+    </button>
+  </div>
+  <div
+    class="project-file-picker"
+    role="group"
+    aria-label="Dropped Piskel files"
   >
-    Normal Piskel
-  </button>
-  <button
-    type="button"
-    role="tab"
-    aria-selected="true"
-    data-editor-version="custom"
-    aria-controls="main-wrapper"
-  >
-    Our version
-  </button>
+    <button
+      type="button"
+      data-project-files-add
+      title="Add .piskel files, or drop them anywhere in either editor"
+    >
+      Add files
+    </button>
+    <input
+      type="file"
+      data-project-files-input
+      accept=".piskel"
+      multiple
+      hidden
+      aria-label="Add Piskel files"
+    >
+    <button
+      type="button"
+      data-project-files-previous
+      aria-label="Previous Piskel file"
+      disabled
+    >
+      ◀
+    </button>
+    <select
+      data-project-files-select
+      aria-label="Piskel file and student"
+      disabled
+    >
+      <option>Drop .piskel files here</option>
+    </select>
+    <button
+      type="button"
+      data-project-files-next
+      aria-label="Next Piskel file"
+      disabled
+    >
+      ▶
+    </button>
+    <span data-project-files-status role="status" aria-live="polite"></span>
+  </div>
 </nav>

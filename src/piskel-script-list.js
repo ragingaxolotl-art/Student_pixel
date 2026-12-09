@@ -310,5 +310,6 @@ exports.scripts = [
   "js/utils/DownloadNaming.js",
   "js/utils/VersionedDownloads.js",
   "js/utils/SharedProjectState.js",
+  "js/controller/ProjectFileQueueController.js",
   "js/controller/EditorVersionsController.js"
 ];
