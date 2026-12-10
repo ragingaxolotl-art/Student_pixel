@@ -33,20 +33,35 @@ async function main() {
   for (const file of commonCore.concat(extras)) {
     fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
   }
+  const ditherFiles = ['js/utils/DitherPatterns.js', 'js/utils/DitherPaintUtils.js',
+    'js/controller/DitherOptionsController.js', 'js/controller/DitherGradientController.js',
+    'js/controller/NormalDitherController.js', 'css/dither-options.css', 'css/paint-options.css',
+    'css/normal-dither.css', 'templates/dither-options.html', 'templates/dither-gradient.html'];
+  for (const file of ditherFiles) {
+    fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
+  }
+  // Lessons retain the original brush; only the regular Normal editor opts in.
+  const ditherTool = 'js/tools/drawing/DitheringTool.js';
+  write(ditherTool, read(ditherTool) + '\nif (new URLSearchParams(location.search).get("lesson") !== "2.2") {\n' +
+    fs.readFileSync(path.join(root, 'src', ditherTool), 'utf8') + '\n}\n');
   write('piskel-script-list.js', read('piskel-script-list.js').replace(
-    '"js/utils/UserSettings.js"', '"js/utils/PreferenceStorage.js", "js/utils/PaletteHelperUtils.js", "js/utils/UserSettings.js"'
+    '"js/utils/UserSettings.js"', '"js/utils/PreferenceStorage.js", "js/utils/PaletteHelperUtils.js", "js/utils/DitherPatterns.js", "js/utils/DitherPaintUtils.js", "js/utils/UserSettings.js"'
   ).replace(
     '"js/app.js"', extras.map(file => JSON.stringify(file)).join(', ') +
-    ', "js/controller/PaletteHelperController.js", "js/app.js", "js/utils/DownloadNaming.js", "js/utils/VersionedDownloads.js", "js/utils/SharedProjectState.js", "js/normal-integration.js", "js/controller/LessonController.js"'
+    ', "js/controller/PaletteHelperController.js", "js/controller/DitherGradientController.js", "js/controller/DitherOptionsController.js", "js/controller/NormalDitherController.js", "js/app.js", "js/utils/DownloadNaming.js", "js/utils/VersionedDownloads.js", "js/utils/SharedProjectState.js", "js/normal-integration.js", "js/controller/LessonController.js"'
   ));
   write('piskel-style-list.js', read('piskel-style-list.js').replace(
-    '"css/widgets-wizard.css"', '"css/widgets-wizard.css", "css/editor-versions.css", "css/lesson.css", "css/palette-helper.css"'
+    '"css/widgets-wizard.css"', '"css/widgets-wizard.css", "css/editor-versions.css", "css/dither-options.css", "css/paint-options.css", "css/normal-dither.css", "css/lesson.css", "css/palette-helper.css"'
   ));
   const appInit = read('js/app.js');
   const paletteInit = 'this.palettesListController.init();';
   if (!appInit.includes(paletteInit)) throw new Error('Original palette initialization not found');
   write('js/app.js', appInit.replace(paletteInit, paletteInit +
     '\n      this.paletteHelperController = new pskl.controller.PaletteHelperController();\n      this.paletteHelperController.init();'));
+  const penInit = 'this.penSizeController.init();';
+  if (!appInit.includes(penInit)) throw new Error('Original pen-size initialization not found');
+  write('js/app.js', read('js/app.js').replace(penInit, penInit +
+    '\n      if (new URLSearchParams(location.search).get("lesson") !== "2.2") {\n        this.normalDitherController = new pskl.controller.NormalDitherController();\n        this.normalDitherController.init();\n      }'));
   // Keep browser saves and backups separate from the enhanced editor's data.
   for (const file of ['js/database/PiskelDatabase.js', 'js/database/BackupDatabase.js']) {
     write(file, read(file).replace(/PiskelDatabase/g, 'NormalPiskelDatabase').replace(/PiskelSessionsDatabase/g, 'NormalPiskelSessionsDatabase'));
@@ -86,6 +101,10 @@ async function main() {
     } else if(window.top===window.self){window.location.replace('../?editor=normal');}
   </script>`));
   write('templates/debug-header.html', read('templates/debug-header.html').replace('href="index.html"', 'href="../?editor=normal"'));
+  write('templates/debug-header.html', read('templates/debug-header.html').replace(
+    '<span class="piskel-name"></span>', '<span class="piskel-name"></span>\n' +
+    "@@include('dither-options.html', {})\n@@include('dither-gradient.html', {})"
+  ));
   execFileSync(process.execPath, [path.join(root, 'scripts/sprite.js')], {env: {...process.env, PISKEL_SOURCE_ROOT: staging}, stdio: 'inherit'});
   await build({
     configFile: false,

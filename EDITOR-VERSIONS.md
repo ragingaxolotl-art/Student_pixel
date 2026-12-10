@@ -71,3 +71,12 @@ are first added. More drops append to the list; invalid files are reported and
 skipped. Download edits before closing or refreshing the page. Undo starts with
 the selected file so it cannot restore another student's drawing. Finish open
 dialogs or layer previews before changing files.
+
+Normal Piskel now shares the full dither pattern library, previews, density,
+scale, foreground/background choices, favorites, pen/bucket modes and gradient
+engine. Select the existing dither icon or press T to show the controls beside
+the title. Normal-only Size and Opacity controls affect the dither brush.
+Gradient settings open in a movable, resizable window; drag its title, use
+arrows to move, or Alt+arrows to resize. Position and size save in this browser.
+Normal dithering preferences are independent of Our version. Lesson 2.2 keeps
+its regular dither brush and its existing lesson toolbar.
