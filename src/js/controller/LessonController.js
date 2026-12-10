@@ -161,7 +161,9 @@
       status.textContent = "Loading the vase project…";
       try {
         if (!template) {
-          const response = await fetch("lessons/vase-lighting.piskel");
+          const response = await fetch("lessons/vase-lighting.piskel", {
+            cache: "no-cache"
+          });
           if (!response.ok) {
             throw new Error("Starter file unavailable");
           }

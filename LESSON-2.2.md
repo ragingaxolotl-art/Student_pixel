@@ -36,4 +36,6 @@ The regular site retains its existing editors and controls. This is a focused
 student interface, not an account access restriction: someone can still visit
 the regular site's address separately.
 
-The uploaded starter is retained byte-for-byte in `lessons/vase-lighting.piskel`.
+The current starter is the supplied `Vase Lighting-v1.piskel`, retained
+byte-for-byte in `lessons/vase-lighting.piskel`. Opening the lesson or Reset
+loads this revised version. Existing browser backups are preserved.
