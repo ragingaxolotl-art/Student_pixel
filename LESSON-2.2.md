@@ -3,7 +3,7 @@
 Student link: https://ragingaxolotl-art.github.io/Student_pixel/?lesson=2.2
 
 The link opens Normal Piskel directly with the supplied 128 × 128 vase and all
-three editable layers. The lesson toolbar offers **Reset project**, **Gradient**,
+three editable layers. The lesson toolbar offers **Reset project**,
 **Browser backups**, and **Save as GIF**. Editor switching, new-project links,
 import/resize/export drawers, and enhanced studios stay hidden. File drops
 cannot replace the project.
@@ -26,11 +26,8 @@ are local to this device/browser and use the lesson's own database; they do not
 appear on other devices or in a private browsing session. Download a GIF for
 submission or an image copy outside the browser.
 
-**Gradient** reuses the main editor's dither-gradient engine and controls:
-direction, matrix, multiple color stops, opacity, connected-region fill, and
-right-click reversal. The original dither icon and T shortcut also select it.
-Choose a drawing tool or Close settings to dismiss the panel. Painting supports
-Undo/Redo.
+The original dither brush and its T shortcut keep their normal Piskel behavior.
+Palette Helper is a separate utility beside the eyedropper.
 
 Reset asks for confirmation, then restores the unchanged starter and resets
 undo history. It does not delete saved browser backups. Opening the lesson

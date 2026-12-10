@@ -78,41 +78,40 @@ test('browser backup keeps every editable layer across reload and restores throu
   expect(await artwork(page)).toEqual(saved);
 });
 
-test('gradient controls paint bounded colors and support undo/redo without changing other layers', async ({page}) => {
-  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+test('Palette Helper opens beside the eyedropper, supplies paint colors, and leaves the original dither brush available', async ({page}) => {
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
   await openLesson(page);
-  await page.evaluate(() => {
-    const s=window.pskl,c=s.app.piskelController;
-    c.createLayer();
-    const f=c.getCurrentFrame();
-    for(let y=10;y<20;y++)for(let x=10;x<20;x++)f.setPixel(x,y,'#ff0000');
-    s.app.historyService.saveState({type:s.service.HistoryService.SNAPSHOT});
-  });
+  await expect(page.locator('.lesson-actions button')).toHaveText(['Reset project','Browser backups','Save as GIF']);
+  await expect(page.getByRole('button',{name:'Gradient',exact:true})).toHaveCount(0);
+  await expect(page.locator('#dither-gradient-panel')).toHaveCount(0);
   const before=await artwork(page);
-  await page.getByRole('button',{name:'Gradient',exact:true}).click();
-  await expect(page.getByLabel('Gradient direction',{exact:true})).toBeVisible();
-  await page.getByLabel('Gradient direction',{exact:true}).selectOption('0');
-  await page.getByLabel('Gradient stop 1 color',{exact:true}).fill('#ff0000');
-  await page.getByLabel('Gradient stop 2 color',{exact:true}).fill('#0000ff');
-  await page.getByRole('button',{name:'+ Color stop',exact:true}).click();
-  await expect(page.getByLabel('Gradient stop 3 opacity',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Remove gradient stop 2',exact:true}).click();
-  const point=await page.evaluate(()=>window.pskl.app.drawingController.getScreenCoordinates(10.5,10.5));
+  const launcher=page.locator('[data-tool-id="tool-colorpicker"] + .palette-helper-entry button');
+  await expect(launcher).toHaveAccessibleName('Palette Helper');
+  await expect(launcher.locator('img')).toHaveAttribute('src','img/icons/palette-helper.svg');
+  await launcher.click();
+  const helper=page.getByRole('region',{name:'Palette Helper',exact:true});
+  await expect(helper).toBeVisible();
+  await helper.getByLabel('Base color',{exact:true}).fill('#e04040');
+  await helper.getByLabel('Colors per ramp',{exact:true}).fill('5');
+  await helper.locator('[data-ramp="shade"] .ph-strip button').nth(2).click();
+  expect(await page.evaluate(()=>window.pskl.app.selectedColorsService.getPrimaryColor())).toBe('#e04040');
+  expect(await artwork(page)).toEqual(before);
+  await page.screenshot({path:test.info().outputPath('lesson-palette-helper.png')});
+  await helper.getByRole('button',{name:'Close Palette Helper',exact:true}).click();
+  await page.locator('[data-tool-id="tool-pen"]').click();
+  const point=await page.evaluate(()=>window.pskl.app.drawingController.getScreenCoordinates(3,4));
   await page.mouse.click(point.x,point.y);
+  expect(await page.evaluate(()=>window.pskl.app.piskelController.getCurrentFrame().getPixel(3,4))).toBe(0xff4040e0);
   const after=await artwork(page);
-  expect(after.layers.slice(0,3)).toEqual(before.layers.slice(0,3));
-  const pixels=after.layers[3].frames[0];
-  expect(pixels[10*128+10]).toBe(0xff0000ff);
-  expect(pixels[10*128+19]).toBe(0xffff0000);
-  expect(pixels[10*128+9]).toBe(0);
   await page.evaluate(()=>window.pskl.app.historyService.undo());
   expect((await artwork(page)).layers).toEqual(before.layers);
   await page.waitForFunction(()=>Date.now()-window.pskl.app.historyService.lastLoadState>50);
   await page.evaluate(()=>window.pskl.app.historyService.redo());
   expect((await artwork(page)).layers).toEqual(after.layers);
-  await page.screenshot({path:test.info().outputPath('lesson-gradient.png')});
-  await page.locator('[data-tool-id="tool-pen"]').click();
-  await expect(page.locator('#dither-gradient-panel')).toBeHidden();
+  await page.locator('[data-tool-id="tool-dithering"]').click();
+  expect(await page.evaluate(()=>window.pskl.app.toolController.currentSelectedTool.toolId)).toBe('tool-dithering');
+  await expect(page.locator('#dither-gradient-panel')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

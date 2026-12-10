@@ -98,44 +98,12 @@
       '<div class="lesson-title"><strong>Lesson 2.2</strong><span>Vase Lighting · Normal Piskel</span></div>' +
       '<p class="lesson-status" role="status">Loading the vase project…</p>' +
       '<div class="lesson-actions"><button type="button" data-lesson-reset>Reset project</button>' +
-      '<button type="button" data-dither-gradient aria-expanded="false">Gradient</button>' +
       '<button type="button" data-lesson-backups disabled>Browser backups</button>' +
       '<button type="button" class="button-primary" data-lesson-save disabled>Save as GIF</button></div>';
     const reset = header.querySelector("[data-lesson-reset]");
     const save = header.querySelector("[data-lesson-save]");
     const status = header.querySelector(".lesson-status");
     const backups = header.querySelector("[data-lesson-backups]");
-    const gradientButton = header.querySelector("[data-dither-gradient]");
-    const host = {
-      root: header,
-      settings: pskl.utils.DitherPaintUtils.settings(
-        pskl.UserSettings.get(pskl.UserSettings.DITHER_SETTINGS)
-      ),
-      save_: function () {
-        this.settings = pskl.utils.DitherPaintUtils.settings(this.settings);
-        pskl.UserSettings.set(pskl.UserSettings.DITHER_SETTINGS, this.settings);
-        gradient.render();
-      }
-    };
-    const gradient = new pskl.controller.DitherGradientController(host);
-    gradient.init();
-    gradient.render();
-    gradientButton.addEventListener("click", () => {
-      $.publish(Events.SELECT_TOOL, ["tool-dithering"]);
-      gradient.render();
-    });
-    // The classic dither icon and T shortcut also reveal the shared gradient.
-    $.subscribe(Events.TOOL_SELECTED, (_event, tool) => {
-      if (tool.toolId === "tool-dithering") {
-        host.settings.fill = "gradient";
-        host.settings.paint = "bucket";
-        gradient.open = true;
-        host.save_();
-      } else {
-        gradient.open = false;
-        gradient.render();
-      }
-    });
     backups.addEventListener("click", () =>
       app.dialogsController.showDialog("browse-backups")
     );
@@ -152,11 +120,7 @@
         return;
       }
       busy = true;
-      reset.disabled =
-        save.disabled =
-        backups.disabled =
-        gradientButton.disabled =
-          true;
+      reset.disabled = save.disabled = backups.disabled = true;
       workspace.inert = true;
       status.textContent = "Loading the vase project…";
       try {
@@ -200,7 +164,7 @@
         $.publish(Events.PISKEL_SAVED);
         workspace.inert = false;
         save.disabled = false;
-        backups.disabled = gradientButton.disabled = false;
+        backups.disabled = false;
         status.textContent =
           "Save a GIF to submit. Browser backups keep editable work on this device.";
         pskl.lessonReady = true;
