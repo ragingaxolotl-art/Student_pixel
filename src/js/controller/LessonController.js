@@ -4,10 +4,7 @@
     return;
   }
 
-  // Lesson sessions must never add to the regular editor's project library
-  // or recovery history. These constants are set before app.init().
-  pskl.database.PiskelDatabase.DB_NAME = "Lesson22PiskelDatabase";
-  pskl.database.BackupDatabase.DB_NAME = "Lesson22PiskelSessionsDatabase";
+  // The normal build gives the lesson its own browser backup database.
   pskl.UserSettings.storagePrefix_ = "LESSON_22_PISKEL_";
 
   // Disallow project replacement through settings, shortcuts and file drops.
@@ -16,8 +13,61 @@
   const dialogs = pskl.controller.dialogs.DialogsController.prototype;
   const showDialog = dialogs.showDialog;
   dialogs.showDialog = function (id) {
-    if (["cheatsheet", "create-palette", "unsupported-browser"].includes(id)) {
-      return showDialog.apply(this, arguments);
+    if (
+      [
+        "cheatsheet",
+        "create-palette",
+        "unsupported-browser",
+        "browse-backups"
+      ].includes(id)
+    ) {
+      const result = showDialog.apply(this, arguments);
+      if (
+        id === "browse-backups" &&
+        this.currentDialog_?.id === "browse-backups" &&
+        !document.querySelector("[data-lesson-backup-now]")
+      ) {
+        const bar = document.createElement("div");
+        bar.className = "lesson-backup-actions";
+        bar.innerHTML =
+          '<button type="button" data-lesson-backup-now>Back up now</button><p role="status">Automatic backups run every minute on this browser.</p>';
+        document.querySelector(".backups-wizard-container").before(bar);
+        const button = bar.querySelector("button");
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          const service = pskl.app.backupService;
+          const previousHash = service.lastHash;
+          try {
+            if (pskl.app.selectionManager.currentSelection) {
+              pskl.app.selectionManager.commit();
+            }
+            const serialized = pskl.utils.serialization.Serializer.serialize(
+              pskl.app.piskelController.getPiskel()
+            );
+            service.lastHash = null;
+            await service.backup();
+            const snapshots = await service.getSnapshotsBySessionId(
+              pskl.app.sessionId
+            );
+            if (
+              !snapshots.some((snapshot) => snapshot.serialized === serialized)
+            ) {
+              throw new Error("Backup not stored");
+            }
+            bar.querySelector("p").textContent =
+              "Editable project backed up in this browser.";
+            const wizard = pskl.app.dialogsController.currentDialog_.controller;
+            wizard.steps.SELECT_SESSION.instance.update();
+          } catch (_error) {
+            service.lastHash = previousHash;
+            bar.querySelector("p").textContent =
+              "Browser backup failed. Please download a GIF to keep an image of your work.";
+          } finally {
+            button.disabled = false;
+          }
+        });
+      }
+      return result;
     }
   };
   for (const type of ["drop", "dragover"]) {
@@ -42,19 +92,64 @@
       '<div class="lesson-title"><strong>Lesson 2.2</strong><span>Vase Lighting · Normal Piskel</span></div>' +
       '<p class="lesson-status" role="status">Loading the vase project…</p>' +
       '<div class="lesson-actions"><button type="button" data-lesson-reset>Reset project</button>' +
-      '<button type="button" class="button-primary" data-lesson-save disabled>Save .piskel</button></div>';
+      '<button type="button" data-dither-gradient aria-expanded="false">Gradient</button>' +
+      '<button type="button" data-lesson-backups disabled>Browser backups</button>' +
+      '<button type="button" class="button-primary" data-lesson-save disabled>Save as GIF</button></div>';
     const reset = header.querySelector("[data-lesson-reset]");
     const save = header.querySelector("[data-lesson-save]");
     const status = header.querySelector(".lesson-status");
+    const backups = header.querySelector("[data-lesson-backups]");
+    const gradientButton = header.querySelector("[data-dither-gradient]");
+    const host = {
+      root: header,
+      settings: pskl.utils.DitherPaintUtils.settings(
+        pskl.UserSettings.get(pskl.UserSettings.DITHER_SETTINGS)
+      ),
+      save_: function () {
+        this.settings = pskl.utils.DitherPaintUtils.settings(this.settings);
+        pskl.UserSettings.set(pskl.UserSettings.DITHER_SETTINGS, this.settings);
+        gradient.render();
+      }
+    };
+    const gradient = new pskl.controller.DitherGradientController(host);
+    gradient.init();
+    gradient.render();
+    gradientButton.addEventListener("click", () => {
+      $.publish(Events.SELECT_TOOL, ["tool-dithering"]);
+      gradient.render();
+    });
+    // The classic dither icon and T shortcut also reveal the shared gradient.
+    $.subscribe(Events.TOOL_SELECTED, (_event, tool) => {
+      if (tool.toolId === "tool-dithering") {
+        host.settings.fill = "gradient";
+        host.settings.paint = "bucket";
+        gradient.open = true;
+        host.save_();
+      } else {
+        gradient.open = false;
+        gradient.render();
+      }
+    });
+    backups.addEventListener("click", () =>
+      app.dialogsController.showDialog("browse-backups")
+    );
     let template = null;
     let busy = false;
+    const gif = new pskl.controller.settings.exportimage.GifExportController(
+      controller,
+      { getExportZoom: () => 1 }
+    );
 
     async function restore() {
       if (busy || pskl.utils.DownloadNaming.isOpen()) {
         return;
       }
       busy = true;
-      reset.disabled = save.disabled = true;
+      reset.disabled =
+        save.disabled =
+        backups.disabled =
+        gradientButton.disabled =
+          true;
       workspace.inert = true;
       status.textContent = "Loading the vase project…";
       try {
@@ -96,8 +191,9 @@
         $.publish(Events.PISKEL_SAVED);
         workspace.inert = false;
         save.disabled = false;
+        backups.disabled = gradientButton.disabled = false;
         status.textContent =
-          "Save a .piskel file before closing. Reset restores the starter.";
+          "Save a GIF to submit. Browser backups keep editable work on this device.";
         pskl.lessonReady = true;
       } catch (_error) {
         status.textContent =
@@ -116,17 +212,13 @@
       if (app.selectionManager.currentSelection) {
         app.selectionManager.commit();
       }
-      app.storageService
-        .saveToFileDownload(controller.getPiskel())
-        .catch(() => {
-          status.textContent = "Save failed. Please try Save .piskel again.";
-        });
+      gif.onDownloadButtonClick_();
     }
     reset.addEventListener("click", () => {
       if (
         !pskl.lessonReady ||
         window.confirm(
-          "Reset Lesson 2.2 to the original vase? Your current changes will be removed. Save a .piskel file first if you want to keep them."
+          "Reset Lesson 2.2 to the original vase? Your current changes will be removed. Use Browser backups first to keep an editable copy, or Save as GIF to keep an image."
         )
       ) {
         restore();

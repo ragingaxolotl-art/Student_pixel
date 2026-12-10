@@ -1,5 +1,6 @@
 import {test, expect} from '@playwright/test';
 import fs from 'node:fs/promises';
+import {parseGIF, decompressFrames} from 'gifuct-js';
 
 async function openLesson(page: any) {
   await page.goto('./?lesson=2.2&editor=custom');
@@ -37,32 +38,121 @@ test('Lesson 2.2 opens only Normal Piskel and preserves the complete vase starte
   expect(await page.evaluate(() => [window.pskl.database.PiskelDatabase.DB_NAME, window.pskl.database.BackupDatabase.DB_NAME])).toEqual(['Lesson22PiskelDatabase','Lesson22PiskelSessionsDatabase']);
   await page.screenshot({path:test.info().outputPath('lesson-2-2.png')});
   await page.setViewportSize({width:768,height:800});
-  await expect(page.getByRole('button',{name:'Save .piskel',exact:true})).toBeInViewport();
+  await expect(page.getByRole('button',{name:'Save as GIF',exact:true})).toBeInViewport();
   await expect(page.getByRole('button',{name:'Reset project',exact:true})).toBeInViewport();
   expect(errors).toEqual([]);
 });
 
-test('students can draw, save all layers as .piskel, and use the save shortcut', async ({page}) => {
+test('browser backup keeps every editable layer across reload and restores through the backup browser', async ({page}) => {
+  await openLesson(page);
+  await page.waitForFunction(() => window.pskl.app.backupService.backupDatabase.db);
+  expect(await page.evaluate(() => window.pskl.app.backupService.backupDatabase.db.name)).toBe('Lesson22PiskelSessionsDatabase');
+  await page.evaluate(() => {
+    const s=window.pskl;
+    s.app.piskelController.getCurrentFrame().setPixel(3,4,'#ff0000');
+    s.app.historyService.saveState({type:s.service.HistoryService.SNAPSHOT});
+  });
+  const saved=await artwork(page);
+  await page.getByRole('button',{name:'Browser backups',exact:true}).click();
+  await page.getByRole('button',{name:'Back up now',exact:true}).click();
+  await expect(page.locator('.lesson-backup-actions [role=status]')).toHaveText('Editable project backed up in this browser.');
+  await expect(page.locator('.session-item')).toHaveCount(1);
+  await page.reload();
+  await page.waitForFunction(() => window.pskl?.lessonReady);
+  expect(await artwork(page)).not.toEqual(saved);
+  await page.getByRole('button',{name:'Browser backups',exact:true}).click();
+  await page.getByRole('button',{name:'View',exact:true}).click();
+  page.once('dialog',d=>d.accept());
+  await page.getByRole('button',{name:'Load',exact:true}).click();
+  await expect(page.locator('#dialog-container-wrapper')).not.toHaveClass(/\bshow\b/);
+  expect(await artwork(page)).toEqual(saved);
+});
+
+test('gradient controls paint bounded colors and support undo/redo without changing other layers', async ({page}) => {
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  await openLesson(page);
+  await page.evaluate(() => {
+    const s=window.pskl,c=s.app.piskelController;
+    c.createLayer();
+    const f=c.getCurrentFrame();
+    for(let y=10;y<20;y++)for(let x=10;x<20;x++)f.setPixel(x,y,'#ff0000');
+    s.app.historyService.saveState({type:s.service.HistoryService.SNAPSHOT});
+  });
+  const before=await artwork(page);
+  await page.getByRole('button',{name:'Gradient',exact:true}).click();
+  await expect(page.getByLabel('Gradient direction',{exact:true})).toBeVisible();
+  await page.getByLabel('Gradient direction',{exact:true}).selectOption('0');
+  await page.getByLabel('Gradient stop 1 color',{exact:true}).fill('#ff0000');
+  await page.getByLabel('Gradient stop 2 color',{exact:true}).fill('#0000ff');
+  await page.getByRole('button',{name:'+ Color stop',exact:true}).click();
+  await expect(page.getByLabel('Gradient stop 3 opacity',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Remove gradient stop 2',exact:true}).click();
+  const point=await page.evaluate(()=>window.pskl.app.drawingController.getScreenCoordinates(10.5,10.5));
+  await page.mouse.click(point.x,point.y);
+  const after=await artwork(page);
+  expect(after.layers.slice(0,3)).toEqual(before.layers.slice(0,3));
+  const pixels=after.layers[3].frames[0];
+  expect(pixels[10*128+10]).toBe(0xff0000ff);
+  expect(pixels[10*128+19]).toBe(0xffff0000);
+  expect(pixels[10*128+9]).toBe(0);
+  await page.evaluate(()=>window.pskl.app.historyService.undo());
+  expect((await artwork(page)).layers).toEqual(before.layers);
+  await page.waitForFunction(()=>Date.now()-window.pskl.app.historyService.lastLoadState>50);
+  await page.evaluate(()=>window.pskl.app.historyService.redo());
+  expect((await artwork(page)).layers).toEqual(after.layers);
+  await page.screenshot({path:test.info().outputPath('lesson-gradient.png')});
+  await page.locator('[data-tool-id="tool-pen"]').click();
+  await expect(page.locator('#dither-gradient-panel')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('a failed browser backup reports failure and can be retried', async ({page}) => {
+  await openLesson(page);
+  await page.waitForFunction(() => window.pskl.app.backupService.backupDatabase.db);
+  await page.evaluate(() => {
+    const db=window.pskl.app.backupService.backupDatabase;
+    db.originalCreate=db.createSnapshot;
+    db.createSnapshot=()=>Promise.reject(new Error('Storage unavailable'));
+  });
+  await page.getByRole('button',{name:'Browser backups',exact:true}).click();
+  await page.getByRole('button',{name:'Back up now',exact:true}).click();
+  await expect(page.locator('.lesson-backup-actions [role=status]')).toContainText('Browser backup failed.');
+  await page.evaluate(() => {
+    const db=window.pskl.app.backupService.backupDatabase;
+    db.createSnapshot=db.originalCreate;
+  });
+  await page.getByRole('button',{name:'Back up now',exact:true}).click();
+  await expect(page.locator('.lesson-backup-actions [role=status]')).toHaveText('Editable project backed up in this browser.');
+});
+
+test('students can draw, save an exact composited GIF, and use the save shortcut', async ({page}) => {
   await openLesson(page);
   const before = await artwork(page);
   await page.locator('[data-tool-id="tool-pen"]').click();
   const box = (await page.locator('#drawing-canvas-container .drawing-canvas').boundingBox())!;
   await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
-  const edited = await artwork(page);
-  expect(edited).not.toEqual(before);
-  await page.getByRole('button',{name:'Save .piskel',exact:true}).click();
+  expect(await artwork(page)).not.toEqual(before);
+  const expected = await page.evaluate(() => {
+    const canvas=window.pskl.app.piskelController.renderFrameAt(0,true);
+    return Array.from(canvas.getContext('2d').getImageData(0,0,128,128).data);
+  });
+  await page.getByRole('button',{name:'Save as GIF',exact:true}).click();
   await page.getByLabel('Version',{exact:true}).fill('2.2');
   const downloading = page.waitForEvent('download');
   await page.getByRole('button',{name:'Download',exact:true}).click();
   const file = await downloading;
-  expect(file.suggestedFilename()).toBe('Vase Lighting-v2.2.piskel');
-  const data = JSON.parse(await fs.readFile((await file.path())!,'utf8'));
-  const decoded = await page.evaluate(async (data) => {
-    const s = window.pskl;
-    const p: any = await new Promise((resolve,reject) => s.utils.serialization.Deserializer.deserialize(data,resolve,reject));
-    return {width:p.getWidth(),height:p.getHeight(),fps:p.fps, layers:p.getLayers().map((l:any) => ({name:l.getName(),opacity:l.getOpacity(), frames:l.getFrames().map((f:any) => Array.from(f.getPixels()))}))};
-  },data);
-  expect(edited).toMatchObject(decoded);
+  expect(file.suggestedFilename()).toBe('Vase Lighting-v2.2.gif');
+  const bytes=await fs.readFile((await file.path())!);
+  const gif=parseGIF(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+  expect([gif.lsd.width,gif.lsd.height]).toEqual([128,128]);
+  const frames=decompressFrames(gif,true);
+  expect(frames).toHaveLength(1);
+  const pixels=Array.from(frames[0].patch);
+  // Transparent RGB values are immaterial; all visible pixels must match.
+  for(let i=0;i<expected.length;i+=4) {
+    if(!expected[i+3]) for(let channel=0;channel<3;channel++) {pixels[i+channel]=0;expected[i+channel]=0;}
+  }
+  expect(pixels).toEqual(expected);
   await page.locator('#drawing-canvas-container').click();
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+s' : 'Control+s');
   await expect(page.locator('.download-name-dialog')).toBeVisible();
@@ -84,7 +174,7 @@ test('reset cancellation keeps edits; confirmation restores every layer and clea
   expect(await artwork(page)).toEqual(edited);
   page.once('dialog',d => d.accept());
   await page.getByRole('button',{name:'Reset project',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Save .piskel',exact:true})).toBeEnabled();
+  await expect(page.getByRole('button',{name:'Save as GIF',exact:true})).toBeEnabled();
   expect(await artwork(page)).toEqual(starter);
   expect(await page.evaluate(() => window.pskl.app.historyService.stateQueue.length)).toBe(1);
   await page.evaluate(() => window.pskl.app.historyService.undo());
@@ -94,8 +184,8 @@ test('reset cancellation keeps edits; confirmation restores every layer and clea
 test('lesson blocks project replacement, can retry load failure, and leaves the normal site unchanged', async ({page}) => {
   await page.route('**/lessons/vase-lighting.piskel',route => route.fulfill({status:503,body:'Unavailable'}));
   await page.goto('./?lesson=2.2');
-  await expect(page.getByRole('status')).toHaveText('Could not load the vase. Choose Reset project to retry.');
-  await expect(page.getByRole('button',{name:'Save .piskel',exact:true})).toBeDisabled();
+  await expect(page.locator('.lesson-status')).toHaveText('Could not load the vase. Choose Reset project to retry.');
+  await expect(page.getByRole('button',{name:'Save as GIF',exact:true})).toBeDisabled();
   await page.unroute('**/lessons/vase-lighting.piskel');
   await page.getByRole('button',{name:'Reset project',exact:true}).click();
   await page.waitForFunction(() => window.pskl?.lessonReady);

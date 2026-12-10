@@ -33,11 +33,23 @@ async function main() {
   for (const file of commonCore.concat(extras)) {
     fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
   }
+  // Share the current gradient implementation with lessons without changing
+  // the ordinary classic editor's tools or layout.
+  const lessonExtras = ['js/utils/DitherPatterns.js', 'js/utils/DitherPaintUtils.js', 'js/controller/DitherGradientController.js'];
+  for (const file of lessonExtras) {
+    fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
+  }
+  write('js/lesson-gradient-tool.js', `(function () {
+    if (new URLSearchParams(location.search).get('lesson') !== '2.2') return;
+    ${fs.readFileSync(path.join(root, 'src/js/tools/drawing/DitheringTool.js'), 'utf8')}
+  })();`);
+  fs.copyFileSync(path.join(root, 'src/templates/dither-gradient.html'), path.join(src, 'templates/dither-gradient.html'));
   write('piskel-script-list.js', read('piskel-script-list.js').replace(
     '"js/utils/UserSettings.js"', '"js/utils/PreferenceStorage.js", "js/utils/UserSettings.js"'
   ).replace(
     '"js/app.js"', extras.map(file => JSON.stringify(file)).join(', ') +
-    ', "js/app.js", "js/utils/DownloadNaming.js", "js/utils/VersionedDownloads.js", "js/utils/SharedProjectState.js", "js/normal-integration.js", "js/controller/LessonController.js"'
+    ', "js/app.js", "js/utils/DownloadNaming.js", "js/utils/VersionedDownloads.js", "js/utils/SharedProjectState.js", "js/normal-integration.js", ' +
+    lessonExtras.map(file => JSON.stringify(file)).join(', ') + ', "js/lesson-gradient-tool.js", "js/controller/LessonController.js"'
   ));
   write('piskel-style-list.js', read('piskel-style-list.js').replace(
     '"css/widgets-wizard.css"', '"css/widgets-wizard.css", "css/editor-versions.css", "css/lesson.css"'
@@ -45,7 +57,12 @@ async function main() {
   // Keep browser saves and backups separate from the enhanced editor's data.
   for (const file of ['js/database/PiskelDatabase.js', 'js/database/BackupDatabase.js']) {
     write(file, read(file).replace(/PiskelDatabase/g, 'NormalPiskelDatabase').replace(/PiskelSessionsDatabase/g, 'NormalPiskelSessionsDatabase'));
+    write(file, read(file).replace(/var DB_NAME = "([^"]+)";/, (_, name) =>
+      `var DB_NAME = new URLSearchParams(location.search).get('lesson') === '2.2' ? '${name.replace('Normal', 'Lesson22')}' : '${name}';`));
   }
+  write('js/controller/dialogs/backups/steps/SelectSession.js', read('js/controller/dialogs/backups/steps/SelectSession.js').replace(
+    'session.id === pskl.app.sessionId', "session.id === pskl.app.sessionId && new URLSearchParams(location.search).get('lesson') !== '2.2'"
+  ));
   // The public constructor names must stay compatible with upstream callers.
   write('js/database/PiskelDatabase.js', read('js/database/PiskelDatabase.js').replace(/ns.NormalPiskelDatabase/g, 'ns.PiskelDatabase'));
   for (const file of ['js/service/storage/LocalStorageService.js', 'js/database/migrate/MigrateLocalStorageToIndexedDb.js']) {
@@ -75,6 +92,9 @@ async function main() {
       document.title = 'Lesson 2.2 · Vase Lighting';
     } else if(window.top===window.self){window.location.replace('../?editor=normal');}
   </script>`));
+  write('index.html', read('index.html').replace(
+    "@@include('templates/palettes-list.html', {})", "@@include('templates/palettes-list.html', {})\n@@include('templates/dither-gradient.html', {})"
+  ));
   write('templates/debug-header.html', read('templates/debug-header.html').replace('href="index.html"', 'href="../?editor=normal"'));
   execFileSync(process.execPath, [path.join(root, 'scripts/sprite.js')], {env: {...process.env, PISKEL_SOURCE_ROOT: staging}, stdio: 'inherit'});
   await build({

@@ -2,21 +2,36 @@
 
 Student link: https://ragingaxolotl-art.github.io/Student_pixel/?lesson=2.2
 
-The link opens the original Normal Piskel editor directly, with the supplied
-128 × 128 Vase Lighting project and all three editable layers. It shows normal
-drawing tools and two project actions: **Reset project** and **Save .piskel**.
-There is no editor switch, new-project link, project browser, import, resize,
-export drawer, or enhanced studio in this view. File drops cannot replace it.
+The link opens Normal Piskel directly with the supplied 128 × 128 vase and all
+three editable layers. The lesson toolbar offers **Reset project**, **Gradient**,
+**Browser backups**, and **Save as GIF**. Editor switching, new-project links,
+import/resize/export drawers, and enhanced studios stay hidden. File drops
+cannot replace the project.
 
-Reset asks for confirmation, then restores the unchanged starter and resets undo
-history. Save downloads the whole editable project using the usual version
-prompt; Ctrl/Cmd+S also opens this download. Download before closing or refreshing;
-opening the lesson again starts from the original vase. Files can be reopened in
-the regular site or Piskel. Lesson browser libraries/backups are separate.
+**Save as GIF** downloads a 128 × 128 GIF of the composited artwork (all frames
+for animation) through the usual name/version flow. Ctrl/Cmd+S does the same.
+A GIF is an image export; editable layers stay in browser backups.
 
-The regular site keeps its existing editor tabs and controls. This is a focused
+**Browser backups** opens Piskel's recovery browser. **Back up now** stores the
+complete editable project immediately and confirms only after reading it back.
+Automatic backups also run every minute. Select **View**, then **Load**, to
+restore a saved snapshot, including after reopening the lesson. These backups
+are local to this device/browser and use the lesson's own database; they do not
+appear on other devices or in a private browsing session. Download a GIF for
+submission or an image copy outside the browser.
+
+**Gradient** reuses the main editor's dither-gradient engine and controls:
+direction, matrix, multiple color stops, opacity, connected-region fill, and
+right-click reversal. The original dither icon and T shortcut also select it.
+Choose a drawing tool or Close settings to dismiss the panel. Painting supports
+Undo/Redo.
+
+Reset asks for confirmation, then restores the unchanged starter and resets
+undo history. It does not delete saved browser backups. Opening the lesson
+again starts from the starter; use Browser backups to resume saved edits.
+
+The regular site retains its existing editors and controls. This is a focused
 student interface, not an account access restriction: someone can still visit
 the regular site's address separately.
 
-The original uploaded file is retained byte-for-byte in
-`lessons/vase-lighting.piskel` and copied into the Normal Piskel build.
+The uploaded starter is retained byte-for-byte in `lessons/vase-lighting.piskel`.
