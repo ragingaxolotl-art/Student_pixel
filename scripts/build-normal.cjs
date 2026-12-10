@@ -23,7 +23,7 @@ async function main() {
   const src = path.join(staging, 'src');
   const read = (p) => fs.readFileSync(path.join(src, p), 'utf8');
   const write = (p, text) => fs.writeFileSync(path.join(src, p), text);
-  for (const file of ['piskel-boot.js', 'js/utils/PreferenceStorage.js', 'js/utils/DownloadNaming.js', 'js/utils/VersionedDownloads.js', 'js/utils/SharedProjectState.js', 'js/service/FileDropperService.js', 'css/editor-versions.css']) {
+  for (const file of ['piskel-boot.js', 'js/utils/PreferenceStorage.js', 'js/utils/DownloadNaming.js', 'js/utils/VersionedDownloads.js', 'js/utils/SharedProjectState.js', 'js/controller/LessonController.js', 'js/service/FileDropperService.js', 'css/editor-versions.css', 'css/lesson.css']) {
     fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
   }
   // The classic tools/UI share lossless project serialization and compositing,
@@ -37,10 +37,10 @@ async function main() {
     '"js/utils/UserSettings.js"', '"js/utils/PreferenceStorage.js", "js/utils/UserSettings.js"'
   ).replace(
     '"js/app.js"', extras.map(file => JSON.stringify(file)).join(', ') +
-    ', "js/app.js", "js/utils/DownloadNaming.js", "js/utils/VersionedDownloads.js", "js/utils/SharedProjectState.js", "js/normal-integration.js"'
+    ', "js/app.js", "js/utils/DownloadNaming.js", "js/utils/VersionedDownloads.js", "js/utils/SharedProjectState.js", "js/normal-integration.js", "js/controller/LessonController.js"'
   ));
   write('piskel-style-list.js', read('piskel-style-list.js').replace(
-    '"css/widgets-wizard.css"', '"css/widgets-wizard.css", "css/editor-versions.css"'
+    '"css/widgets-wizard.css"', '"css/widgets-wizard.css", "css/editor-versions.css", "css/lesson.css"'
   ));
   // Keep browser saves and backups separate from the enhanced editor's data.
   for (const file of ['js/database/PiskelDatabase.js', 'js/database/BackupDatabase.js']) {
@@ -69,7 +69,12 @@ async function main() {
 })();
 `);
   write('index.html', read('index.html').replace('<head>', `<head>
-  <script>if(window.top===window.self){window.location.replace('../?editor=normal');}</script>`));
+  <script>
+    if (new URLSearchParams(window.location.search).get('lesson') === '2.2') {
+      document.documentElement.classList.add('lesson-mode');
+      document.title = 'Lesson 2.2 · Vase Lighting';
+    } else if(window.top===window.self){window.location.replace('../?editor=normal');}
+  </script>`));
   write('templates/debug-header.html', read('templates/debug-header.html').replace('href="index.html"', 'href="../?editor=normal"'));
   execFileSync(process.execPath, [path.join(root, 'scripts/sprite.js')], {env: {...process.env, PISKEL_SOURCE_ROOT: staging}, stdio: 'inherit'});
   await build({
@@ -89,6 +94,8 @@ async function main() {
     }
   });
   fs.copyFileSync(path.join(staging, 'LICENSE'), path.join(root, 'dest/prod/normal/LICENSE.txt'));
+  fs.mkdirSync(path.join(root, 'dest/prod/normal/lessons'), {recursive: true});
+  fs.copyFileSync(path.join(root, 'lessons/vase-lighting.piskel'), path.join(root, 'dest/prod/normal/lessons/vase-lighting.piskel'));
   console.log('Built Normal Piskel from upstream e394f4fd with shared versioned downloads.');
 }
 main().catch((error) => { console.error(error); process.exitCode = 1; });

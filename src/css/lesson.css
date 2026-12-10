@@ -1,0 +1,102 @@
+.lesson-mode #application-action-section,
+.lesson-mode .performance-link,
+.lesson-mode .minimap-popup-preview-button {
+  display: none !important;
+}
+
+.lesson-mode #main-wrapper {
+  margin-top: 72px;
+  right: 0;
+}
+
+.lesson-mode .lesson-header {
+  box-sizing: border-box;
+  height: 72px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  line-height: 1.3;
+  background: #171717;
+  border-bottom: 1px solid #555;
+  font:
+    16px Arial,
+    sans-serif;
+  color: #eee;
+}
+
+.lesson-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.lesson-title strong {
+  color: gold;
+  font-size: 20px;
+}
+
+.lesson-title span,
+.lesson-status {
+  font-size: 14px;
+}
+
+.lesson-status {
+  max-width: 420px;
+  margin: 0;
+  color: #ddd;
+}
+
+.lesson-actions {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.lesson-actions button {
+  padding: 10px 14px;
+  min-height: 40px;
+  border: 1px solid #999;
+  border-radius: 3px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lesson-actions button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.lesson-actions button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 850px) {
+  .lesson-status {
+    display: none;
+  }
+}
+
+@media (max-width: 500px) {
+  .lesson-mode .lesson-header {
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .lesson-title span {
+    display: none;
+  }
+
+  .lesson-actions {
+    gap: 5px;
+  }
+
+  .lesson-actions button {
+    padding: 8px;
+    font-size: 14px;
+  }
+}
