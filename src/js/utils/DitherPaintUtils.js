@@ -73,6 +73,64 @@
   }
   u.DitherPaintUtils = {
     gradient: gradient,
+    isShapeTool: function (id) {
+      return (
+        ["tool-stroke", "tool-circle", "tool-rectangle"].indexOf(id) !== -1
+      );
+    },
+    shapeOptions: function (id) {
+      var saved = pskl.UserSettings.get(pskl.UserSettings.SHAPE_DITHER),
+        value = saved && typeof saved === "object" ? saved[id] : null;
+      return {
+        enabled: !!(value && value.enabled === true),
+        target:
+          value && ["outline", "fill", "both"].indexOf(value.target) !== -1
+            ? value.target
+            : "outline"
+      };
+    },
+    shapePaint: function (id) {
+      var options = this.shapeOptions(id);
+      if (!options.enabled) {
+        return null;
+      }
+      var colors = pskl.app.selectedColorsService;
+      return {
+        target: id === "tool-stroke" ? "both" : options.target,
+        settings: this.settings(
+          pskl.UserSettings.get(pskl.UserSettings.DITHER_SETTINGS)
+        ),
+        primary: colors.getPrimaryColor(),
+        secondary: colors.getSecondaryColor(),
+        reverse: pskl.app.mouseStateService.isRightButtonPressed(),
+        opacity: pskl.UserSettings.get(pskl.UserSettings.BRUSH_OPACITY)
+      };
+    },
+    shapeFrame: function (frame, paint, bounds, part) {
+      if (!paint || (paint.target !== "both" && paint.target !== part)) {
+        return frame;
+      }
+      var target = Object.create(frame),
+        utils = this;
+      target.setPixel = function (x, y) {
+        if (!frame.containsPixel(x, y)) {
+          return;
+        }
+        var ink,
+          settings = paint.settings;
+        if (settings.fill === "gradient") {
+          ink = utils.gradientColor(x, y, settings, bounds, paint.reverse);
+        } else {
+          var bit = u.DitherPatterns.sample(x, y, settings);
+          if (!bit && settings.colors === "primary") {
+            return;
+          }
+          ink = (paint.reverse ? !bit : bit) ? paint.primary : paint.secondary;
+        }
+        frame.setPixel(x, y, utils.opacity(ink, paint.opacity));
+      };
+      return target;
+    },
     settings: function (value) {
       value = value || {};
       return Object.assign(u.DitherPatterns.normalize(value), {

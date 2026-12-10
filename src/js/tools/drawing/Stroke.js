@@ -31,6 +31,7 @@
   ns.Stroke.prototype.applyToolAt = function (col, row, frame, overlay, event) {
     this.startCol = col;
     this.startRow = row;
+    this.ditherPaint_ = pskl.utils.DitherPaintUtils.shapePaint(this.toolId);
 
     // When drawing a stroke we don't change the model instantly, since the
     // user can move his cursor to change the stroke direction and length
@@ -41,7 +42,15 @@
 
     // The fake canvas where we will draw the preview of the stroke:
     // Drawing the first point of the stroke in the fake overlay canvas:
-    overlay.setPixel(col, row, this.getToolColor());
+    this.draw_(
+      col,
+      row,
+      this.getToolColor(),
+      overlay,
+      pskl.app.penSizeService.getPenSize(),
+      event.shiftKey,
+      this.ditherPaint_
+    );
   };
 
   ns.Stroke.prototype.moveToolAt = function (col, row, frame, overlay, event) {
@@ -60,7 +69,15 @@
       color = Constants.SELECTION_TRANSPARENT_COLOR;
     }
 
-    this.draw_(col, row, color, overlay, penSize, isStraight);
+    this.draw_(
+      col,
+      row,
+      color,
+      overlay,
+      penSize,
+      isStraight,
+      this.ditherPaint_
+    );
   };
 
   /**
@@ -79,7 +96,7 @@
 
     // The user released the tool to draw a line. We will compute the pixel coordinate, impact
     // the model and draw them in the drawing canvas (not the fake overlay anymore)
-    this.draw_(col, row, color, frame, penSize, isStraight);
+    this.draw_(col, row, color, frame, penSize, isStraight, this.ditherPaint_);
 
     // For now, we are done with the stroke tool and don't need an overlay anymore:
     overlay.clear();
@@ -91,8 +108,10 @@
       startRow: this.startRow,
       color: color,
       penSize: penSize,
-      isStraight: isStraight
+      isStraight: isStraight,
+      ditherPaint: this.ditherPaint_
     });
+    this.ditherPaint_ = null;
   };
 
   ns.Stroke.prototype.draw_ = function (
@@ -101,7 +120,8 @@
     color,
     targetFrame,
     penSize,
-    isStraight
+    isStraight,
+    ditherPaint
   ) {
     var linePixels;
     if (isStraight) {
@@ -117,6 +137,28 @@
         this.startCol,
         row,
         this.startRow
+      );
+    }
+
+    if (ditherPaint) {
+      var xs = linePixels.map(function (point) {
+          return point.col;
+        }),
+        ys = linePixels.map(function (point) {
+          return point.row;
+        }),
+        lo = Math.floor(penSize / 2),
+        hi = Math.ceil(penSize / 2) - 1;
+      targetFrame = pskl.utils.DitherPaintUtils.shapeFrame(
+        targetFrame,
+        ditherPaint,
+        {
+          minX: Math.min.apply(null, xs) - lo,
+          minY: Math.min.apply(null, ys) - lo,
+          maxX: Math.max.apply(null, xs) + hi,
+          maxY: Math.max.apply(null, ys) + hi
+        },
+        "outline"
       );
     }
 
@@ -175,7 +217,8 @@
       replayData.color,
       frame,
       replayData.penSize,
-      replayData.isStraight
+      replayData.isStraight,
+      replayData.ditherPaint
     );
   };
 })();

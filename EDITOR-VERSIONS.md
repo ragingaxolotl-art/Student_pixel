@@ -75,8 +75,18 @@ dialogs or layer previews before changing files.
 Normal Piskel now shares the full dither pattern library, previews, density,
 scale, foreground/background choices, favorites, pen/bucket modes and gradient
 engine. Select the existing dither icon or press T to show the controls beside
-the title. Normal-only Size and Opacity controls affect the dither brush.
+the title. Size and Opacity controls affect the dither brush.
 Gradient settings open in a movable, resizable window; drag its title, use
 arrows to move, or Alt+arrows to resize. Position and size save in this browser.
 Normal dithering preferences are independent of Our version. Lesson 2.2 keeps
 its regular dither brush and its existing lesson toolbar.
+
+Lines, rectangles and circles in both editors now have a **Dither** toggle
+beside the title. Rectangles and circles offer **Outline**, **Fill** or **Both**.
+Use the same patterns, density, scale, color modes, favorites and gradients;
+Size controls line/outline width. The preview follows the drag and Shift still
+constrains the shape. Primary-only gaps leave existing artwork intact, and
+right-click reverses the colors. Each tool remembers its toggle and area in
+that editor, using the same preference fallback. Undo/Redo captures the original
+pattern, colors, opacity and gradient; changing settings later cannot change
+an earlier shape. Turn Dither off to use the ordinary drawing tool again.

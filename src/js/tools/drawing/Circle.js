@@ -28,9 +28,33 @@
     style
   ) {
     style = style || { mode: "empty" };
+    if (style.dither && style.dither.target === "fill") {
+      color = pskl.utils.DitherPaintUtils.opacity(
+        style.dither.reverse ? style.dither.secondary : style.dither.primary,
+        style.dither.opacity
+      );
+    }
     if (style.mode === "none") {
       return;
     }
+    var bounds = {
+      minX: Math.min(this.startCol, col),
+      minY: Math.min(this.startRow, row),
+      maxX: Math.max(this.startCol, col),
+      maxY: Math.max(this.startRow, row)
+    };
+    var outlineFrame = pskl.utils.DitherPaintUtils.shapeFrame(
+        targetFrame,
+        style.dither,
+        bounds,
+        "outline"
+      ),
+      fillFrame = pskl.utils.DitherPaintUtils.shapeFrame(
+        targetFrame,
+        style.dither,
+        bounds,
+        "fill"
+      );
     if (style.mode !== "empty") {
       var spans = {};
       this.getCirclePixels_(this.startCol, this.startRow, col, row, 1).forEach(
@@ -47,7 +71,7 @@
           x <= Math.min(targetFrame.getWidth() - 1, spans[y][1]);
           x++
         ) {
-          targetFrame.setPixel(x, Number(y), style.fillColor);
+          fillFrame.setPixel(x, Number(y), style.fillColor);
         }
       });
     }
@@ -61,7 +85,7 @@
       row,
       penSize
     ).forEach(function (point) {
-      targetFrame.setPixel(point[0], point[1], color);
+      outlineFrame.setPixel(point[0], point[1], color);
     });
   };
 

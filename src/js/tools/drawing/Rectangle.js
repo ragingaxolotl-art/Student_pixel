@@ -35,9 +35,33 @@
     );
 
     style = style || { mode: "empty" };
+    if (style.dither && style.dither.target === "fill") {
+      color = pskl.utils.DitherPaintUtils.opacity(
+        style.dither.reverse ? style.dither.secondary : style.dither.primary,
+        style.dither.opacity
+      );
+    }
     if (style.mode === "none") {
       return;
     }
+    var bounds = {
+      minX: rectangle.x0,
+      minY: rectangle.y0,
+      maxX: rectangle.x1,
+      maxY: rectangle.y1
+    };
+    var outlineFrame = pskl.utils.DitherPaintUtils.shapeFrame(
+        targetFrame,
+        style.dither,
+        bounds,
+        "outline"
+      ),
+      fillFrame = pskl.utils.DitherPaintUtils.shapeFrame(
+        targetFrame,
+        style.dither,
+        bounds,
+        "fill"
+      );
     for (
       var x = Math.max(0, rectangle.x0);
       x <= Math.min(targetFrame.getWidth() - 1, rectangle.x1);
@@ -54,9 +78,9 @@
           y > rectangle.y1 - penSize ||
           y < rectangle.y0 + penSize;
         if (style.mode !== "fill-only" && edge) {
-          targetFrame.setPixel(x, y, color);
+          outlineFrame.setPixel(x, y, color);
         } else if (style.mode !== "empty") {
-          targetFrame.setPixel(x, y, style.fillColor);
+          fillFrame.setPixel(x, y, style.fillColor);
         }
       }
     }

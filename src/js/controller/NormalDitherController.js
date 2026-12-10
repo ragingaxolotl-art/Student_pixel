@@ -17,51 +17,6 @@
   p.init = function () {
     this.header.classList.add("normal-dither-header");
     document.body.classList.add("normal-dither-enabled");
-    const controls = this.options.root.querySelector(".dither-controls");
-    const sizeLabel = element(
-      "label",
-      "dither-field normal-dither-size",
-      controls
-    );
-    sizeLabel.append("Size");
-    this.size = element("input", "", sizeLabel);
-    this.size.type = "number";
-    this.size.min = this.size.step = "1";
-    this.size.max = "32";
-    this.size.required = true;
-    this.size.setAttribute("aria-label", "Dither brush size (pixels)");
-    this.size.addEventListener("input", () => {
-      const value = Number(this.size.value);
-      const valid =
-        this.size.value !== "" &&
-        this.size.validity.valid &&
-        Number.isInteger(value);
-      this.size.setAttribute("aria-invalid", String(!valid));
-      if (valid) {
-        pskl.app.penSizeService.setPenSize(value);
-      }
-    });
-    this.size.addEventListener("blur", () => this.render());
-    const opacityLabel = element(
-      "label",
-      "dither-field normal-dither-opacity",
-      controls
-    );
-    opacityLabel.append("Opacity");
-    const row = element("span", "normal-dither-opacity-row", opacityLabel);
-    this.opacity = element("input", "", row);
-    this.opacity.type = "range";
-    this.opacity.min = "0";
-    this.opacity.max = "100";
-    this.opacity.step = "1";
-    this.opacity.setAttribute("aria-label", "Dither paint opacity");
-    this.opacityValue = element("output", "", row);
-    this.opacity.addEventListener("input", () => {
-      pskl.UserSettings.set(
-        pskl.UserSettings.BRUSH_OPACITY,
-        Number(this.opacity.value)
-      );
-    });
     this.options.init();
     this.options.gradientController.button.addEventListener("click", () => {
       this.options.collapse_();
@@ -73,6 +28,7 @@
       if (
         [
           pskl.UserSettings.DITHER_SETTINGS,
+          pskl.UserSettings.SHAPE_DITHER,
           pskl.UserSettings.BRUSH_OPACITY
         ].includes(key)
       ) {
@@ -82,19 +38,8 @@
     this.render();
   };
   p.render = function () {
-    const active =
-      pskl.app.toolController.currentSelectedTool.toolId === "tool-dithering";
+    const active = !this.options.root.hidden || !this.options.shapeRoot.hidden;
     this.header.classList.toggle("normal-dither-active", active);
-    this.size.disabled = this.options.settings.paint === "bucket";
-    this.size.value = pskl.app.penSizeService.getPenSize();
-    this.size.removeAttribute("aria-invalid");
-    const opacity = Number(
-      pskl.UserSettings.get(pskl.UserSettings.BRUSH_OPACITY)
-    );
-    this.opacity.value = Number.isFinite(opacity)
-      ? Math.max(0, Math.min(100, opacity))
-      : 100;
-    this.opacityValue.textContent = this.opacity.value + "%";
   };
   p.initWindow = function () {
     this.panel.classList.add("normal-dither-gradient");

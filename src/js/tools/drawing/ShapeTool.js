@@ -28,7 +28,8 @@
       ),
       fill = pskl.utils.colorToInt(paint) >>> 24,
       outline = pskl.utils.colorToInt(this.getToolColor()) >>> 24;
-    return {
+    var dither = pskl.utils.DitherPaintUtils.shapePaint(this.toolId);
+    var style = {
       mode: fill
         ? outline
           ? "solid"
@@ -36,8 +37,21 @@
         : outline
           ? "empty"
           : "none",
-      fillColor: paint
+      fillColor: paint,
+      dither: dither
     };
+    if (!dither && this.outlineOnly_) {
+      style.mode = "empty";
+    }
+    if (dither) {
+      if (dither.target === "outline") {
+        style.mode = fill ? "solid" : "empty";
+      } else {
+        style.mode =
+          dither.target === "both" || outline ? "solid" : "fill-only";
+      }
+    }
+    return style;
   };
 
   /**

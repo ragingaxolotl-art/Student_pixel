@@ -16,42 +16,6 @@
 .normal-dither-header .dither-controls {
   flex-shrink: 0;
 }
-.normal-dither-size {
-  width: 48px;
-}
-.normal-dither-size input {
-  width: 100%;
-  height: 19px;
-  padding: 0 2px;
-  margin: 0;
-  border: 1px solid #777;
-  color: #eee;
-  background: #383838;
-  box-sizing: border-box;
-  font:
-    11px Arial,
-    sans-serif;
-}
-.normal-dither-size input[aria-invalid="true"] {
-  border-color: #ff7979;
-}
-.normal-dither-opacity-row {
-  display: flex;
-  align-items: center;
-  height: 19px;
-  gap: 3px;
-}
-.normal-dither-opacity input {
-  width: 56px;
-  min-width: 0;
-  margin: 0;
-  accent-color: gold;
-}
-.normal-dither-opacity output {
-  width: 29px;
-  font-size: 10px;
-  text-align: right;
-}
 .normal-dither-gradient {
   position: fixed;
   z-index: 500;

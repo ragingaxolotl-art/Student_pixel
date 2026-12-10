@@ -1,3 +1,14 @@
+<div id="shape-dither-options" hidden>
+  <button
+    type="button"
+    class="shape-dither-toggle"
+    aria-label="Dither shapes"
+    aria-pressed="false"
+    title="Use the current dither pattern or gradient"
+  >
+    Dither
+  </button>
+</div>
 <div
   id="dither-options"
   class="dither-options"
@@ -13,6 +24,14 @@
     Dither options ▾
   </button>
   <div id="dither-controls" class="dither-controls">
+    <label class="dither-field shape-dither-target" hidden
+      >Apply to
+      <select aria-label="Dither shape area">
+        <option value="outline">Outline</option>
+        <option value="fill">Fill</option>
+        <option value="both">Both</option>
+      </select>
+    </label>
     <div
       class="dither-paint-modes"
       role="group"

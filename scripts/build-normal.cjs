@@ -41,9 +41,12 @@ async function main() {
     fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
   }
   // Lessons retain the original brush; only the regular Normal editor opts in.
-  const ditherTool = 'js/tools/drawing/DitheringTool.js';
-  write(ditherTool, read(ditherTool) + '\nif (new URLSearchParams(location.search).get("lesson") !== "2.2") {\n' +
-    fs.readFileSync(path.join(root, 'src', ditherTool), 'utf8') + '\n}\n');
+  for (const tool of ['DitheringTool', 'ShapeTool', 'Rectangle', 'Circle', 'Stroke']) {
+    const file = 'js/tools/drawing/' + tool + '.js';
+    write(file, read(file) + '\nif (new URLSearchParams(location.search).get("lesson") !== "2.2") {\n' +
+      fs.readFileSync(path.join(root, 'src', file), 'utf8') +
+      (tool === 'ShapeTool' ? '\npskl.tools.drawing.ShapeTool.prototype.outlineOnly_ = true;\n' : '') + '\n}\n');
+  }
   write('piskel-script-list.js', read('piskel-script-list.js').replace(
     '"js/utils/UserSettings.js"', '"js/utils/PreferenceStorage.js", "js/utils/PaletteHelperUtils.js", "js/utils/DitherPatterns.js", "js/utils/DitherPaintUtils.js", "js/utils/UserSettings.js"'
   ).replace(

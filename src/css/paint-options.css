@@ -328,3 +328,83 @@
     max-height: calc(100dvh - 112px);
   }
 }
+
+.normal-dither-size {
+  width: 48px;
+}
+.normal-dither-size input {
+  width: 100%;
+  height: 19px;
+  padding: 0 2px;
+  margin: 0;
+  border: 1px solid #777;
+  color: #eee;
+  background: #383838;
+  box-sizing: border-box;
+  font:
+    11px Arial,
+    sans-serif;
+}
+.normal-dither-size input[aria-invalid="true"] {
+  border-color: #ff7979;
+}
+.normal-dither-opacity-row {
+  display: flex;
+  align-items: center;
+  height: 19px;
+  gap: 3px;
+}
+.normal-dither-opacity input {
+  width: 56px;
+  min-width: 0;
+  margin: 0;
+  accent-color: gold;
+}
+.normal-dither-opacity output {
+  width: 29px;
+  font-size: 10px;
+  text-align: right;
+}
+
+#shape-dither-options[hidden],
+.shape-dither-target[hidden],
+[data-shape-dither="true"] .dither-paint-modes,
+.shape-dither-active #shape-options,
+.shape-dither-active #brush-options,
+body:not(.normal-dither-enabled)
+  [data-shape-dither="false"]
+  .normal-dither-size,
+body:not(.normal-dither-enabled)
+  [data-shape-dither="false"]
+  .normal-dither-opacity {
+  display: none;
+}
+#shape-dither-options {
+  flex: none;
+}
+.shape-dither-toggle {
+  color: #ddd;
+  background: #383838;
+  border: 1px solid #777;
+  padding: 4px 6px;
+  border-radius: 1px;
+  font:
+    11px Arial,
+    sans-serif;
+  cursor: pointer;
+}
+.shape-dither-toggle[aria-pressed="true"] {
+  color: gold;
+  border-color: gold;
+  background: #514b2a;
+}
+.shape-dither-toggle:focus-visible {
+  outline: 2px solid gold;
+  outline-offset: 1px;
+}
+.shape-dither-target {
+  width: 64px;
+}
+.fake-piskelapp-header.shape-dither-active .piskel-name {
+  min-width: 0;
+}

@@ -2,6 +2,12 @@
   const ns = $.namespace("pskl.controller");
   const patterns = pskl.utils.DitherPatterns;
 
+  function element(tag, className, parent) {
+    const node = document.createElement(tag);
+    node.className = className;
+    parent.append(node);
+    return node;
+  }
   ns.DitherOptionsController = function () {
     this.root = document.querySelector("#dither-options");
     this.menu = this.root.querySelector(".dither-pattern-menu");
@@ -19,6 +25,8 @@
   ns.DitherOptionsController.prototype.init = function () {
     this.gradientController = new ns.DitherGradientController(this);
     this.gradientController.init();
+    this.initShape_();
+    this.initBrush_();
     patterns.list().forEach((entry) => {
       const button = document.createElement("button"),
         canvas = document.createElement("canvas"),
@@ -165,7 +173,8 @@
     });
     window.addEventListener("resize", () => this.position_());
     $.subscribe(Events.TOOL_SELECTED, (event, tool) => {
-      this.root.hidden = tool.toolId !== "tool-dithering";
+      this.toolId = tool.toolId;
+      this.syncTool_();
       this.collapse_();
       if (!this.root.hidden) {
         if (this.settings.fill === "gradient") {
@@ -182,7 +191,23 @@
       (name) => $.subscribe(name, () => this.render_())
     );
     $.subscribe(Events.USER_SETTINGS_CHANGED, (event, key) => {
-      if (key === pskl.UserSettings.DITHER_SETTINGS) {
+      if (key === pskl.UserSettings.SHAPE_DITHER) {
+        const wasActive = !this.root.hidden;
+        this.syncTool_();
+        if (wasActive !== !this.root.hidden) {
+          this.collapse_();
+        }
+        if (
+          !wasActive &&
+          !this.root.hidden &&
+          this.settings.fill === "gradient"
+        ) {
+          this.gradientController.open = true;
+        }
+        this.render_();
+      } else if (key === pskl.UserSettings.BRUSH_OPACITY) {
+        this.renderBrush_();
+      } else if (key === pskl.UserSettings.DITHER_SETTINGS) {
         this.settings = pskl.utils.DitherPaintUtils.settings(
           pskl.UserSettings.get(key)
         );
@@ -191,9 +216,112 @@
         this.renderFavorites_();
       }
     });
-    this.root.hidden =
-      document.body.dataset.selectedToolClass !== "tool-dithering";
+    this.toolId = document.body.dataset.selectedToolClass;
+    this.syncTool_();
+    $.subscribe(Events.PEN_SIZE_CHANGED, () => this.renderBrush_());
     this.render_();
+  };
+
+  ns.DitherOptionsController.prototype.initShape_ = function () {
+    this.shapeRoot = document.querySelector("#shape-dither-options");
+    this.shapeToggle = this.shapeRoot.querySelector("button");
+    this.shapeTarget = this.root.querySelector(".shape-dither-target select");
+    const save = (value) => {
+      if (!pskl.utils.DitherPaintUtils.isShapeTool(this.toolId)) {
+        return;
+      }
+      const saved = pskl.UserSettings.get(pskl.UserSettings.SHAPE_DITHER);
+      pskl.UserSettings.set(pskl.UserSettings.SHAPE_DITHER, {
+        ...(saved && typeof saved === "object" ? saved : {}),
+        [this.toolId]: {
+          ...pskl.utils.DitherPaintUtils.shapeOptions(this.toolId),
+          ...value
+        }
+      });
+    };
+    this.shapeToggle.addEventListener("click", () =>
+      save({
+        enabled: !pskl.utils.DitherPaintUtils.shapeOptions(this.toolId).enabled
+      })
+    );
+    this.shapeTarget.addEventListener("change", () =>
+      save({ target: this.shapeTarget.value })
+    );
+  };
+  ns.DitherOptionsController.prototype.syncTool_ = function () {
+    const shape = pskl.utils.DitherPaintUtils.isShapeTool(this.toolId),
+      options = pskl.utils.DitherPaintUtils.shapeOptions(this.toolId),
+      active = shape && options.enabled;
+    this.shapeRoot.hidden = !shape;
+    this.shapeToggle.setAttribute("aria-pressed", String(active));
+    this.shapeTarget.value = options.target;
+    this.shapeTarget.parentElement.hidden =
+      !shape || this.toolId === "tool-stroke";
+    this.root.dataset.shapeDither = String(active);
+    this.root.hidden = this.toolId !== "tool-dithering" && !active;
+    document
+      .querySelector(".fake-piskelapp-header")
+      .classList.toggle("shape-dither-active", active);
+  };
+  ns.DitherOptionsController.prototype.initBrush_ = function () {
+    const controls = this.root.querySelector(".dither-controls");
+    const sizeLabel = element(
+      "label",
+      "dither-field normal-dither-size",
+      controls
+    );
+    sizeLabel.append("Size");
+    this.size = element("input", "", sizeLabel);
+    this.size.type = "number";
+    this.size.min = this.size.step = "1";
+    this.size.max = "32";
+    this.size.required = true;
+    this.size.setAttribute("aria-label", "Dither brush size (pixels)");
+    this.size.addEventListener("input", () => {
+      const value = Number(this.size.value);
+      const valid =
+        this.size.value !== "" &&
+        this.size.validity.valid &&
+        Number.isInteger(value);
+      this.size.setAttribute("aria-invalid", String(!valid));
+      if (valid) {
+        pskl.app.penSizeService.setPenSize(value);
+      }
+    });
+    this.size.addEventListener("blur", () => this.renderBrush_());
+    const opacityLabel = element(
+      "label",
+      "dither-field normal-dither-opacity",
+      controls
+    );
+    opacityLabel.append("Opacity");
+    const row = element("span", "normal-dither-opacity-row", opacityLabel);
+    this.opacity = element("input", "", row);
+    this.opacity.type = "range";
+    this.opacity.min = "0";
+    this.opacity.max = "100";
+    this.opacity.step = "1";
+    this.opacity.setAttribute("aria-label", "Dither paint opacity");
+    this.opacityValue = element("output", "", row);
+    this.opacity.addEventListener("input", () => {
+      pskl.UserSettings.set(
+        pskl.UserSettings.BRUSH_OPACITY,
+        Number(this.opacity.value)
+      );
+    });
+  };
+  ns.DitherOptionsController.prototype.renderBrush_ = function () {
+    this.size.disabled =
+      this.toolId === "tool-dithering" && this.settings.paint === "bucket";
+    this.size.value = pskl.app.penSizeService.getPenSize();
+    this.size.removeAttribute("aria-invalid");
+    const opacity = Number(
+      pskl.UserSettings.get(pskl.UserSettings.BRUSH_OPACITY)
+    );
+    this.opacity.value = Number.isFinite(opacity)
+      ? Math.max(0, Math.min(100, opacity))
+      : 100;
+    this.opacityValue.textContent = this.opacity.value + "%";
   };
 
   ns.DitherOptionsController.prototype.favorites_ = function () {
@@ -313,6 +441,7 @@
     }
   };
   ns.DitherOptionsController.prototype.render_ = function () {
+    this.renderBrush_();
     this.renderFavorites_();
     this.root.querySelectorAll("[data-dither-paint]").forEach((button) => {
       button.setAttribute(
