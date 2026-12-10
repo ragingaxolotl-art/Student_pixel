@@ -60,7 +60,7 @@
     const zoom = this.getZoom_();
     const fps = this.piskelController.getFPS();
     naming
-      .request(piskel, "gif")
+      .request(piskel, "gif", this.downloadDetails_)
       .then((result) => {
         if (!result) {
           this.versionedDownloadPending_ = false;

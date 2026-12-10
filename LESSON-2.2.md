@@ -9,7 +9,8 @@ import/resize/export drawers, and enhanced studios stay hidden. File drops
 cannot replace the project.
 
 **Save as GIF** downloads a 128 × 128 GIF of the composited artwork (all frames
-for animation) through the usual name/version flow. Ctrl/Cmd+S does the same.
+for animation) with a required blank Name field on every download, plus Version. Ctrl/Cmd+S
+does the same; previous filenames never skip the Name prompt.
 A GIF is an image export; editable layers stay in browser backups.
 
 **Browser backups** opens Piskel's recovery browser. **Back up now** stores the

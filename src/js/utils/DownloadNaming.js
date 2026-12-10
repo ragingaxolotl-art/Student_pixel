@@ -48,7 +48,7 @@
       const name = projectName(
         details && details.name !== undefined ? details.name : descriptor.name
       );
-      const needsName = isUnnamed(name);
+      const needsName = isUnnamed(name) || !!(details && details.askName);
       const previousFocus = document.activeElement;
       const dialog = document.createElement("dialog");
       dialog.className = "download-name-dialog";

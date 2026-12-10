@@ -145,6 +145,7 @@
       controller,
       { getExportZoom: () => 1 }
     );
+    gif.downloadDetails_ = { askName: true };
 
     async function restore() {
       if (busy || pskl.utils.DownloadNaming.isOpen()) {

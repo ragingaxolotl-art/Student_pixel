@@ -147,11 +147,16 @@ test('students can draw, save an exact composited GIF, and use the save shortcut
     return Array.from(canvas.getContext('2d').getImageData(0,0,128,128).data);
   });
   await page.getByRole('button',{name:'Save as GIF',exact:true}).click();
+  await expect(page.getByLabel('Name',{exact:true})).toBeVisible();
+  await expect(page.getByLabel('Name',{exact:true})).toHaveValue('');
+  await page.getByRole('button',{name:'Download',exact:true}).click();
+  await expect(page.locator('.download-name-dialog')).toBeVisible();
+  await page.getByLabel('Name',{exact:true}).fill('Ava Brown Vase');
   await page.getByLabel('Version',{exact:true}).fill('2.2');
   const downloading = page.waitForEvent('download');
   await page.getByRole('button',{name:'Download',exact:true}).click();
   const file = await downloading;
-  expect(file.suggestedFilename()).toBe('Vase Lighting-v2.2.gif');
+  expect(file.suggestedFilename()).toBe('Ava Brown Vase-v2.2.gif');
   const bytes=await fs.readFile((await file.path())!);
   const gif=parseGIF(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
   expect([gif.lsd.width,gif.lsd.height]).toEqual([128,128]);
@@ -167,7 +172,12 @@ test('students can draw, save an exact composited GIF, and use the save shortcut
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+s' : 'Control+s');
   await expect(page.locator('.download-name-dialog')).toBeVisible();
   await expect(page.getByLabel('Version',{exact:true})).toHaveValue('2.2');
-  await page.getByRole('button',{name:'Cancel',exact:true}).click();
+  await expect(page.getByLabel('Name',{exact:true})).toBeVisible();
+  await expect(page.getByLabel('Name',{exact:true})).toHaveValue('');
+  await page.getByLabel('Name',{exact:true}).fill('Ava Brown Final');
+  const nextDownload=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download',exact:true}).click();
+  expect((await nextDownload).suggestedFilename()).toBe('Ava Brown Final-v2.2.gif');
 });
 
 test('reset cancellation keeps edits; confirmation restores every layer and clears old undo', async ({page}) => {
