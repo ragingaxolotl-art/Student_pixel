@@ -6,6 +6,11 @@
 
   // The normal build gives the lesson its own browser backup database.
   pskl.UserSettings.storagePrefix_ = "LESSON_22_PISKEL_";
+  // A fresh lesson database must not migrate or remove the regular editor's
+  // older browser saves. Lesson recovery uses its separate backup database.
+  pskl.database.migrate.MigrateLocalStorageToIndexedDb.migrate = function () {
+    return Promise.resolve();
+  };
 
   // Disallow project replacement through settings, shortcuts and file drops.
   pskl.controller.settings.SettingsController.prototype.loadSetting_ =

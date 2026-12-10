@@ -12,6 +12,19 @@ async function artwork(page: any) {
   return page.evaluate(() => window.pskl.utils.SharedProjectState.capture().project);
 }
 
+test('opening the lesson preserves legacy browser saves from the regular editor', async ({page}) => {
+  const raw=await fs.readFile('lessons/vase-lighting.piskel','utf8');
+  const keys=JSON.stringify([{name:'Legacy artwork',description:'Keep this drawing',date:1}]);
+  await page.addInitScript(({raw,keys})=>{
+    localStorage.setItem('normal-piskel.keys',keys);
+    localStorage.setItem('normal-piskel.Legacy artwork',raw);
+  },{raw,keys});
+  await openLesson(page);
+  await page.waitForFunction(()=>window.pskl.app.indexedDbStorageService.piskelDatabase.db);
+  expect(await page.evaluate(()=>localStorage.getItem('normal-piskel.keys'))).toBe(keys);
+  expect(await page.evaluate(()=>localStorage.getItem('normal-piskel.Legacy artwork'))).toBe(raw);
+});
+
 test('Lesson 2.2 opens only Normal Piskel and preserves the complete vase starter', async ({page}) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
