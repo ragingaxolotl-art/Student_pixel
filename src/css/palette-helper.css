@@ -73,11 +73,20 @@
 .palette-helper .ph-move {
   border: 0;
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   cursor: move;
   text-align: left;
   color: #ffdf50;
   font-weight: bold;
   touch-action: none;
+}
+.palette-helper .ph-reset {
+  flex: 0 0 auto;
+  margin: 3px 2px;
+  white-space: nowrap;
 }
 .palette-helper .ph-collapse,
 .palette-helper .ph-close {
@@ -296,6 +305,7 @@
   height: 33px !important;
 }
 .ph-collapsed .ph-body,
+.ph-collapsed .ph-reset,
 .ph-collapsed .ph-resize {
   display: none;
 }

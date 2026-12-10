@@ -38,7 +38,13 @@ scroll. Advanced controls affect Custom shade: color/opacity reach, optional
 HSV/HSL saturation and light corrections, and separate saturation, light and
 opacity curves. Natural correction preserves the selected interpolation.
 Reducing a reach intentionally stops short of the corresponding endpoint.
-Reset controls retains the three chosen anchor colors.
+**Reset palette**, in the title bar, restores the starting Shadow, Base and
+Highlight colors, six colors per ramp, and the default controls. It selects
+Custom shade for the live preview and saved-ramp selection, and clears the
+current preset selection. The reset is remembered after reopening the helper.
+Saved palettes and presets, the save destination/name, drawing colors, artwork
+and window placement are preserved. **Reset controls**, under Advanced shade
+controls, resets the controls while retaining the three chosen anchor colors.
 
 ## Pick, save and export
 

@@ -100,6 +100,13 @@
     const header = el("header", "ph-header", "", this.root);
     this.move = button(header, "Palette Helper", () => {}, "ph-move");
     this.move.setAttribute("aria-label", "Move Palette Helper");
+    this.reset = button(
+      header,
+      "Reset palette",
+      () => this.resetPalette(),
+      "ph-reset"
+    );
+    this.reset.title = "Restore starting colors and default ramp settings";
     this.collapse = button(
       header,
       "−",
@@ -381,6 +388,17 @@
       ...this.state,
       included: Array.from(this.included)
     });
+  };
+  p.resetPalette = function () {
+    this.state = U.defaults();
+    this.included = new Set(["shade"]);
+    this.previewChoice.value = "shade";
+    this.presetSelect.value = "";
+    this.presetName.value = "";
+    this.selectedColor = this.state.base;
+    this.sync();
+    this.persistSettings();
+    this.say("Palette reset to the starting colors and default ramp settings.");
   };
   p.render = function () {
     this.fields.path.disabled = !["hsv", "hsl"].includes(this.state.space);
