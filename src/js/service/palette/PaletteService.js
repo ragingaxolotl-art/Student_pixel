@@ -7,6 +7,7 @@
     this.localStorageGlobal = window.localStorage;
     this.cachedPalettes_ = null;
     this.fallbackStarted_ = false;
+    this.lastSave_ = Promise.resolve("none");
   };
 
   ns.PaletteService.prototype.getPalettes = function () {
@@ -105,6 +106,7 @@
       }.bind(this)
     );
     var saved = true;
+    this.lastSave_ = Promise.resolve("local");
     try {
       this.localStorageGlobal.setItem(
         "piskel.palettes",
@@ -114,7 +116,7 @@
     } catch (_error) {
       saved = false;
       this.cachedPalettes_ = palettes;
-      this.fallback_("readwrite", {
+      this.lastSave_ = this.fallback_("readwrite", {
         legacy: this.readLegacy_(),
         palettes: palettes,
         selected: selected || null
@@ -123,6 +125,7 @@
           $.publish(Events.SHOW_NOTIFICATION, [
             { content: "Palette saved in browser database.", hideDelay: 4000 }
           ]);
+          return "database";
         })
         .catch(function () {
           $.publish(Events.SHOW_NOTIFICATION, [
@@ -132,6 +135,7 @@
               hideDelay: 10000
             }
           ]);
+          return "session";
         });
     }
     $.publish(Events.PALETTE_LIST_UPDATED);

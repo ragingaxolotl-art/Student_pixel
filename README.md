@@ -38,6 +38,8 @@ Puppet Studio supports manually mapped layered characters, custom joints, pose m
 
 Drawings can be saved in the browser or downloaded as `.piskel` files. Browser saves belong to that browser/device. Moving artwork from the desktop test editor requires exporting and importing its `.piskel` file.
 
+Open **Palette Helper** using the three light-to-dark rectangles beside the palette selector in **Our version**. Generate Custom shade, Lightness, Value, Saturation, Soft hue and Hue wheel ramps with editable shadow/base/highlight colors and opacity, 3–32 colors, five interpolation spaces and eleven easing curves. A pinned live preview stays visible while settings scroll. Pick foreground/background colors from the ramps, save named presets, create or append palettes, or export PNG/GPL swatches. The window moves, resizes and collapses; controls and presets use the preference fallback. See [Palette Helper](PALETTE-HELPER.md).
+
 Palettes remain creatable and selectable when local storage is full. A browser-database fallback preserves them across reloads; if that storage is also unavailable, the palette remains available for the session with an export reminder. Existing stored data is retained.
 
 Full browser storage or damaged preferences no longer prevent the tools and canvas from loading. The editor keeps usable preferences in memory and displays a notice when they cannot be saved. Existing stored data stays intact; **Save as .piskel** can still download the project.

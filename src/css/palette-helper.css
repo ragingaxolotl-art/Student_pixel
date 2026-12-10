@@ -1,0 +1,339 @@
+/* Palette Helper lives in Our version; the classic editor is built separately. */
+.palettes-list-container .toolbox-buttons.has-palette-helper {
+  display: flex;
+  flex: 0 0 24px;
+}
+.has-palette-helper .palettes-list-button {
+  flex: 0 0 24px;
+  width: 24px;
+}
+.has-palette-helper .palettes-list-select {
+  float: none;
+  min-width: 0;
+  flex: 1;
+  width: auto;
+}
+.has-palette-helper .palette-helper-launcher {
+  width: 24px;
+  flex: 0 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.palette-helper-launcher[aria-expanded="true"] {
+  outline: 1px solid var(--highlight-color);
+  outline-offset: -1px;
+}
+.palette-helper {
+  position: fixed;
+  z-index: 1700;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  color: #ddd;
+  background: #292929;
+  border: 1px solid #757575;
+  box-shadow: 0 6px 22px #0009;
+  font:
+    12px Arial,
+    sans-serif;
+  min-width: 0;
+}
+.palette-helper[hidden] {
+  display: none;
+}
+.palette-helper * {
+  box-sizing: border-box;
+}
+.ph-header {
+  display: flex;
+  flex: 0 0 32px;
+  border-bottom: 1px solid #555;
+  background: #353535;
+}
+.palette-helper .button {
+  margin: 0;
+  min-height: 25px;
+  padding: 3px 7px;
+  border: 1px solid #555;
+  border-radius: 0;
+  background: #3b3b3b;
+  color: #eee;
+  font: inherit;
+  cursor: pointer;
+}
+.palette-helper .button:hover {
+  background-color: #505050;
+}
+.palette-helper .button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.palette-helper :focus-visible {
+  outline: 2px solid var(--highlight-color);
+  outline-offset: 1px;
+}
+.palette-helper .ph-move {
+  border: 0;
+  flex: 1;
+  cursor: move;
+  text-align: left;
+  color: #ffdf50;
+  font-weight: bold;
+  touch-action: none;
+}
+.palette-helper .ph-collapse,
+.palette-helper .ph-close {
+  flex: 0 0 30px;
+  border: 0;
+  font-size: 18px;
+}
+.ph-body {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px 22px;
+}
+.ph-anchors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.ph-anchor label {
+  display: block;
+}
+.ph-anchor-color {
+  display: block;
+  width: 100%;
+  height: 31px;
+  padding: 1px;
+  margin: 4px 0;
+  background: #333;
+  border: 1px solid #777;
+  cursor: pointer;
+}
+.ph-alpha {
+  white-space: nowrap;
+  display: flex !important;
+  align-items: center;
+  gap: 4px;
+  color: #bbb;
+  font-size: 11px;
+}
+.ph-alpha input {
+  min-width: 0;
+  width: 100%;
+}
+.ph-paint-buttons {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+.ph-paint-buttons .button {
+  flex: 1;
+  min-height: 20px;
+  padding: 1px;
+  font-size: 10px;
+}
+.ph-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.ph-controls label,
+.ph-save label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #cfcfcf;
+}
+.palette-helper input:not([type="checkbox"]):not([type="color"]),
+.palette-helper select {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  padding: 3px 4px;
+  height: 25px;
+  border: 1px solid #666;
+  border-radius: 0;
+  background: #1e1e1e;
+  color: #eee;
+  font: inherit;
+}
+.palette-helper :disabled {
+  opacity: 0.45;
+}
+.ph-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  margin: 9px 0;
+}
+.ph-checks label,
+.ph-ramp-label {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.ph-checks input,
+.ph-ramp-label input {
+  margin: 0;
+  accent-color: #dfbd32;
+}
+.palette-helper details {
+  padding: 6px 0;
+  border-top: 1px solid #444;
+}
+.palette-helper summary {
+  cursor: pointer;
+  font-weight: bold;
+  padding: 3px 0;
+}
+.ph-presets[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.ph-presets summary,
+.ph-presets select {
+  grid-column: 1 / -1;
+}
+.ph-ramps {
+  margin: 8px 0;
+}
+.ph-ramp {
+  margin: 11px 0;
+}
+.ph-ramp-label {
+  margin-bottom: 5px;
+  font-size: 11px;
+}
+.ph-strip {
+  display: flex;
+  width: 100%;
+  background: repeating-conic-gradient(#444 0% 25%, #333 0% 50%) 0 0 / 8px 8px;
+  border: 1px solid #555;
+}
+.palette-helper .ph-strip .button {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid #1115;
+  height: 25px;
+  background: transparent;
+}
+.ph-strip .button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ph-color);
+  pointer-events: none;
+}
+.palette-helper .ph-strip .button:hover {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+  z-index: 1;
+}
+.ph-note {
+  margin: 6px 0;
+  color: #aaa;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.ph-picked {
+  display: flex;
+  gap: 5px;
+  margin: 10px 0;
+}
+.ph-picked input {
+  flex: 1;
+}
+.ph-picked .button {
+  flex: 0 0 auto;
+}
+.ph-save {
+  display: grid;
+  gap: 7px;
+  border-top: 1px solid #555;
+  padding-top: 9px;
+}
+.ph-save label[hidden] {
+  display: none;
+}
+.ph-exports {
+  display: flex;
+  gap: 6px;
+}
+.ph-exports .button {
+  flex: 1;
+}
+.ph-status {
+  color: #dfce79;
+  line-height: 1.4;
+  margin: 8px 0 0;
+  min-height: 16px;
+}
+.ph-status.ph-error {
+  color: #ffaaa5;
+}
+.palette-helper .ph-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  padding: 0;
+  cursor: nwse-resize;
+  touch-action: none;
+  color: #dfbd32;
+  background: #292929;
+}
+.palette-helper.ph-collapsed {
+  height: 33px !important;
+}
+.ph-collapsed .ph-body,
+.ph-collapsed .ph-resize {
+  display: none;
+}
+@media (max-width: 360px) {
+  .ph-body {
+    padding: 8px 8px 22px;
+  }
+  .ph-controls {
+    gap: 6px;
+  }
+  .ph-picked {
+    flex-wrap: wrap;
+  }
+}
+
+.ph-live-preview {
+  flex: 0 0 auto;
+  padding: 6px 12px 8px;
+  border-bottom: 1px solid #555;
+  background: #252525;
+}
+.ph-live-preview label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #bbb;
+  margin-bottom: 5px;
+}
+.palette-helper .ph-live-preview select {
+  width: auto;
+  flex: 1;
+  height: 22px;
+}
+.ph-collapsed .ph-live-preview {
+  display: none;
+}

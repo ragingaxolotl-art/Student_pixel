@@ -12,6 +12,7 @@ exports.styles = [
   "css/shape-options.css",
   "css/paint-options.css",
   "css/asset-library.css",
+  "css/palette-helper.css",
   "css/font-icon.css",
   "css/forms.css",
   "css/settings.css",

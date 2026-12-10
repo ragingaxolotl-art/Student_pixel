@@ -70,6 +70,10 @@
       );
       this.palettesListController.init();
 
+      this.paletteHelperController =
+        new pskl.controller.PaletteHelperController();
+      this.paletteHelperController.init();
+
       this.cursorCoordinatesController =
         new pskl.controller.CursorCoordinatesController(this.piskelController);
       this.cursorCoordinatesController.init();
