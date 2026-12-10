@@ -5,6 +5,9 @@ The top tabs offer **Normal Piskel** (the original layout and tool set) and
 The original editor is compiled from the pinned upstream source described in
 [vendor/README.md](vendor/README.md).
 
+Both views include **Palette Helper** beside the eyedropper. The same helper is
+available in Lesson 2.2; it opens without switching drawing tools.
+
 Normal Piskel is the default on a first visit; the last selected view is remembered.
 
 Both tabs share the **same current drawing**. Switching carries every frame and

@@ -8,6 +8,10 @@ three editable layers. The lesson toolbar offers **Reset project**, **Gradient**
 import/resize/export drawers, and enhanced studios stay hidden. File drops
 cannot replace the project.
 
+The three light-to-dark rectangles next to the eyedropper open **Palette Helper**,
+with live shade ramps, presets, color picking, palette saving and swatch exports.
+It does not switch the active drawing tool or change the vase artwork.
+
 **Save as GIF** downloads a 128 × 128 GIF of the composited artwork (all frames
 for animation) with a required blank Name field on every download, plus Version. Ctrl/Cmd+S
 does the same; previous filenames never skip the Name prompt.

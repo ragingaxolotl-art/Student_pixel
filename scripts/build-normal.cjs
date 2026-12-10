@@ -23,7 +23,7 @@ async function main() {
   const src = path.join(staging, 'src');
   const read = (p) => fs.readFileSync(path.join(src, p), 'utf8');
   const write = (p, text) => fs.writeFileSync(path.join(src, p), text);
-  for (const file of ['piskel-boot.js', 'js/utils/PreferenceStorage.js', 'js/utils/DownloadNaming.js', 'js/utils/VersionedDownloads.js', 'js/utils/SharedProjectState.js', 'js/controller/LessonController.js', 'js/service/FileDropperService.js', 'css/editor-versions.css', 'css/lesson.css']) {
+  for (const file of ['piskel-boot.js', 'js/utils/PreferenceStorage.js', 'js/utils/PaletteHelperUtils.js', 'js/controller/PaletteHelperController.js', 'css/palette-helper.css', 'img/icons/palette-helper.svg', 'js/utils/DownloadNaming.js', 'js/utils/VersionedDownloads.js', 'js/utils/SharedProjectState.js', 'js/controller/LessonController.js', 'js/service/FileDropperService.js', 'css/editor-versions.css', 'css/lesson.css']) {
     fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
   }
   // The classic tools/UI share lossless project serialization and compositing,
@@ -45,15 +45,20 @@ async function main() {
   })();`);
   fs.copyFileSync(path.join(root, 'src/templates/dither-gradient.html'), path.join(src, 'templates/dither-gradient.html'));
   write('piskel-script-list.js', read('piskel-script-list.js').replace(
-    '"js/utils/UserSettings.js"', '"js/utils/PreferenceStorage.js", "js/utils/UserSettings.js"'
+    '"js/utils/UserSettings.js"', '"js/utils/PreferenceStorage.js", "js/utils/PaletteHelperUtils.js", "js/utils/UserSettings.js"'
   ).replace(
     '"js/app.js"', extras.map(file => JSON.stringify(file)).join(', ') +
-    ', "js/app.js", "js/utils/DownloadNaming.js", "js/utils/VersionedDownloads.js", "js/utils/SharedProjectState.js", "js/normal-integration.js", ' +
+    ', "js/controller/PaletteHelperController.js", "js/app.js", "js/utils/DownloadNaming.js", "js/utils/VersionedDownloads.js", "js/utils/SharedProjectState.js", "js/normal-integration.js", ' +
     lessonExtras.map(file => JSON.stringify(file)).join(', ') + ', "js/lesson-gradient-tool.js", "js/controller/LessonController.js"'
   ));
   write('piskel-style-list.js', read('piskel-style-list.js').replace(
-    '"css/widgets-wizard.css"', '"css/widgets-wizard.css", "css/editor-versions.css", "css/lesson.css"'
+    '"css/widgets-wizard.css"', '"css/widgets-wizard.css", "css/editor-versions.css", "css/lesson.css", "css/palette-helper.css"'
   ));
+  const appInit = read('js/app.js');
+  const paletteInit = 'this.palettesListController.init();';
+  if (!appInit.includes(paletteInit)) throw new Error('Original palette initialization not found');
+  write('js/app.js', appInit.replace(paletteInit, paletteInit +
+    '\n      this.paletteHelperController = new pskl.controller.PaletteHelperController();\n      this.paletteHelperController.init();'));
   // Keep browser saves and backups separate from the enhanced editor's data.
   for (const file of ['js/database/PiskelDatabase.js', 'js/database/BackupDatabase.js']) {
     write(file, read(file).replace(/PiskelDatabase/g, 'NormalPiskelDatabase').replace(/PiskelSessionsDatabase/g, 'NormalPiskelSessionsDatabase'));

@@ -1,12 +1,12 @@
 # Palette Helper
 
-In **Our version**, click the three equal light-to-dark rectangles beside the
-palette selector. Palette Helper opens as a nonmodal window, so you can keep
+In **Normal Piskel**, **Our version**, and **Lesson 2.2**, click the three equal
+light-to-dark rectangles next to the eyedropper. Palette Helper opens as a nonmodal window, so you can keep
 painting. Its title bar moves the window, the lower-right grip resizes it,
 and −/+ collapses or expands it. Arrow keys move the focused title bar or resize
 grip by 10 pixels; Shift changes the step to 40. Escape cancels an active drag
-or closes the helper. The window stays within the viewport. It is hidden while
-Normal Piskel or the Lesson 2.2 editor is active.
+or closes the helper. The window stays within the viewport. Each editor has its own live helper window; switching editor tabs hides the
+inactive editor’s window. In Lesson 2.2 it opens below the lesson header.
 
 ## Generate colors
 

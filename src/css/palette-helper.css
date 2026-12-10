@@ -1,25 +1,21 @@
-/* Palette Helper lives in Our version; the classic editor is built separately. */
-.palettes-list-container .toolbox-buttons.has-palette-helper {
-  display: flex;
-  flex: 0 0 24px;
-}
-.has-palette-helper .palettes-list-button {
-  flex: 0 0 24px;
-  width: 24px;
-}
-.has-palette-helper .palettes-list-select {
-  float: none;
-  min-width: 0;
-  flex: 1;
-  width: auto;
-}
-.has-palette-helper .palette-helper-launcher {
-  width: 24px;
-  flex: 0 0 24px;
+/* The same launcher sits beside the eyedropper in every editor view. */
+.palette-helper-entry .palette-helper-launcher {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.palette-helper-launcher:focus-visible {
+  outline: 2px solid var(--highlight-color);
+  outline-offset: -3px;
 }
 .palette-helper-launcher[aria-expanded="true"] {
   outline: 1px solid var(--highlight-color);

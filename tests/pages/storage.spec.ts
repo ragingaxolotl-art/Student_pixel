@@ -15,7 +15,7 @@ test('full browser storage keeps existing data and still starts the canvas, tool
   });
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(baseURL!);
-  await expect(page.locator('#tools-container li')).toHaveCount(15);
+  await expect(page.locator('#tools-container [data-tool-id]')).toHaveCount(15);
   await expect(page.locator('.layer-item')).toHaveCount(1);
   await expect(page.locator('.preview-tile')).toHaveCount(1);
   await expect(page.locator('#drawing-canvas-container .drawing-canvas')).toBeVisible();
@@ -64,7 +64,7 @@ test('damaged JSON preferences fall back to defaults without preventing startup'
   });
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(baseURL!);
-  await expect(page.locator('#tools-container li')).toHaveCount(15);
+  await expect(page.locator('#tools-container [data-tool-id]')).toHaveCount(15);
   await expect(page.locator('.workspace-enabled')).toBeVisible();
   expect(await page.evaluate(()=>({width:window.pskl.app.piskelController.getCurrentFrame().getWidth(),height:window.pskl.app.piskelController.getCurrentFrame().getHeight(),pen:window.pskl.UserSettings.get(window.pskl.UserSettings.PEN_SIZE)}))).toEqual({width:32,height:32,pen:1});
   expect(errors).toEqual([]);

@@ -62,16 +62,27 @@
             : ["shade"]
         }));
     }
-    const toolbar = document.querySelector(
-      ".palettes-list-container .toolbox-buttons"
-    );
-    toolbar.classList.add("has-palette-helper");
+    const tools = document.querySelector("#tools-container");
+    this.entry = el("li", "tool-icon palette-helper-entry");
     this.launcher = button(
-      toolbar,
+      this.entry,
       "",
       () => this.open(),
       "palette-helper-launcher"
     );
+    const attachLauncher = () => {
+      const eyedropper = tools.querySelector(
+        '[data-tool-id="tool-colorpicker"]'
+      );
+      if (eyedropper && eyedropper.nextElementSibling !== this.entry) {
+        eyedropper.after(this.entry);
+      }
+    };
+    // Tool icons are rebuilt when keyboard shortcuts change. Keep the same
+    // launcher node (and its open state) immediately beside the eyedropper.
+    this.toolsObserver = new MutationObserver(attachLauncher);
+    this.toolsObserver.observe(tools, { childList: true });
+    attachLauncher();
     this.launcher.title = "Palette Helper";
     this.launcher.setAttribute("aria-label", "Palette Helper");
     this.launcher.setAttribute("aria-controls", "palette-helper");
@@ -79,8 +90,8 @@
     const icon = el("img", "", "", this.launcher);
     icon.src = "img/icons/palette-helper.svg";
     icon.alt = "";
-    icon.width = 22;
-    icon.height = 22;
+    icon.width = 32;
+    icon.height = 32;
     this.root = el("section", "palette-helper", "", document.body);
     this.root.id = "palette-helper";
     this.root.hidden = true;
@@ -670,8 +681,8 @@
       this.selectedColor = this.state.base;
       this.sync();
     }
-    const panel = this.launcher
-      .closest(".palettes-list-container")
+    const panel = document
+      .querySelector(".palettes-list-container")
       .getBoundingClientRect();
     this.geometry = Store.read(windowKey) || {
       x: panel.left > 450 ? panel.left - 442 : panel.right + 12,
@@ -710,16 +721,21 @@
       Math.min(280, innerWidth - 16),
       Math.min(innerWidth - 16, finite(g.width, 430))
     );
+    const lessonHeader = document.querySelector(".lesson-header");
+    const minTop = lessonHeader
+      ? Math.max(36, lessonHeader.getBoundingClientRect().bottom + 8)
+      : 36;
+    const availableHeight = Math.max(60, innerHeight - minTop - 8);
     const height = Math.max(
-      Math.min(220, innerHeight - 48),
-      Math.min(innerHeight - 48, finite(g.height, 620))
+      Math.min(220, availableHeight),
+      Math.min(availableHeight, finite(g.height, 620))
     );
     this.geometry = {
       width: width,
       height: height,
       x: Math.max(8, Math.min(innerWidth - width - 8, finite(g.x, 40))),
       y: Math.max(
-        36,
+        minTop,
         Math.min(
           innerHeight -
             (this.root.classList.contains("ph-collapsed") ? 33 : height) -
