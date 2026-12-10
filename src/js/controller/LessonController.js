@@ -37,6 +37,7 @@
           button.disabled = true;
           const service = pskl.app.backupService;
           const previousHash = service.lastHash;
+          const previousSnapshotDate = service.nextSnapshotDate;
           try {
             if (pskl.app.selectionManager.currentSelection) {
               pskl.app.selectionManager.commit();
@@ -45,6 +46,9 @@
               pskl.app.piskelController.getPiskel()
             );
             service.lastHash = null;
+            // Manual backups are checkpoints. Neither a later manual save nor
+            // the next automatic save may overwrite this saved version.
+            service.nextSnapshotDate = -1;
             await service.backup();
             const snapshots = await service.getSnapshotsBySessionId(
               pskl.app.sessionId
@@ -56,10 +60,12 @@
             }
             bar.querySelector("p").textContent =
               "Editable project backed up in this browser.";
+            service.nextSnapshotDate = -1;
             const wizard = pskl.app.dialogsController.currentDialog_.controller;
             wizard.steps.SELECT_SESSION.instance.update();
           } catch (_error) {
             service.lastHash = previousHash;
+            service.nextSnapshotDate = previousSnapshotDate;
             bar.querySelector("p").textContent =
               "Browser backup failed. Please download a GIF to keep an image of your work.";
           } finally {

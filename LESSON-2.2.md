@@ -14,7 +14,8 @@ A GIF is an image export; editable layers stay in browser backups.
 
 **Browser backups** opens Piskel's recovery browser. **Back up now** stores the
 complete editable project immediately and confirms only after reading it back.
-Automatic backups also run every minute. Select **View**, then **Load**, to
+Manual checkpoints are kept separately from subsequent automatic saves, including
+after Reset. Automatic backups also run every minute. Select **View**, then **Load**, to
 restore a saved snapshot, including after reopening the lesson. These backups
 are local to this device/browser and use the lesson's own database; they do not
 appear on other devices or in a private browsing session. Download a GIF for

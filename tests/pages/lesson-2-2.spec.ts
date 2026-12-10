@@ -57,13 +57,23 @@ test('browser backup keeps every editable layer across reload and restores throu
   await page.getByRole('button',{name:'Back up now',exact:true}).click();
   await expect(page.locator('.lesson-backup-actions [role=status]')).toHaveText('Editable project backed up in this browser.');
   await expect(page.locator('.session-item')).toHaveCount(1);
+  const checkpointId=await page.evaluate(async () => {
+    const s=window.pskl;
+    return (await s.app.backupService.getSnapshotsBySessionId(s.app.sessionId))[0].id;
+  });
+  await page.keyboard.press('Escape');
+  page.once('dialog',d=>d.accept());
+  await page.getByRole('button',{name:'Reset project',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Save as GIF',exact:true})).toBeEnabled();
+  // Exercise the same automatic backup path that runs every minute after reset.
+  await page.evaluate(()=>window.pskl.app.backupService.backup());
   await page.reload();
   await page.waitForFunction(() => window.pskl?.lessonReady);
   expect(await artwork(page)).not.toEqual(saved);
   await page.getByRole('button',{name:'Browser backups',exact:true}).click();
   await page.getByRole('button',{name:'View',exact:true}).click();
   page.once('dialog',d=>d.accept());
-  await page.getByRole('button',{name:'Load',exact:true}).click();
+  await page.locator(`.snapshot-item[data-snapshot-id="${checkpointId}"]`).getByRole('button',{name:'Load',exact:true}).click();
   await expect(page.locator('#dialog-container-wrapper')).not.toHaveClass(/\bshow\b/);
   expect(await artwork(page)).toEqual(saved);
 });
