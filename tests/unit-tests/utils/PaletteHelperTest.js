@@ -46,7 +46,7 @@ describe("Palette Helper color math", function () {
     expect(rows[1].colors[0]).toBe("#000000"); expect(rows[1].colors[4]).toBe("#ffffff");
     expect(rows[2].colors[4]).toBe("#ff8040");
     expect(rows[3].colors[0]).toBe("#808080"); expect(rows[3].colors[4]).toBe("#802b00");
-    expect(new Set(U.generate(U.defaults("#ff0000"))[5].colors).size).toBe(12);
+    expect(new Set(U.generate({ ...U.defaults("#ff0000"), hueCount: 12 })[5].colors).size).toBe(12);
   });
   it("keeps all easing functions monotonic and their endpoints fixed", function () {
     Object.keys(U.curves).forEach(function (curve) {
@@ -67,7 +67,7 @@ describe("Palette Helper color math", function () {
     });
   });
   it("honors channel corrections, opacity reach and endpoint exclusion", function () {
-    const s = { ...U.defaults(), colorAmount: 0, alphaAmount: 0 };
+    const s = { ...U.defaults(), count: 9, colorAmount: 0, alphaAmount: 0 };
     expect(new Set(U.generate(s)[0].colors).size).toBe(1);
     const corrections = U.generate({ ...s, satMode: "hsv", lightMode: "hsl" })[0].colors;
     expect(new Set(corrections).size).toBeGreaterThan(1);
