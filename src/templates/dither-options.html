@@ -149,6 +149,78 @@
     hidden
     role="dialog"
     aria-label="Choose dither pattern"
-  ></div>
+  >
+    <div class="dither-browser-heading">
+      <strong>Dither patterns</strong>
+      <span class="dither-result-count" role="status"></span>
+      <button
+        type="button"
+        class="dither-browser-close"
+        aria-label="Close dither patterns"
+      >
+        ×
+      </button>
+    </div>
+    <div class="dither-browser-filters">
+      <label>Family<select aria-label="Dither pattern family"></select></label>
+      <label
+        >Search<input
+          type="search"
+          aria-label="Search dither patterns"
+          placeholder="Dots, bricks, noise…"
+        ></label
+      >
+    </div>
+    <div class="dither-browser-body">
+      <aside class="dither-browser-preview" aria-label="Dither live preview">
+        <canvas
+          width="64"
+          height="64"
+          aria-label="Enlarged dither preview"
+        ></canvas>
+        <strong class="dither-preview-name"></strong>
+        <button type="button" class="dither-preview-favorite"></button>
+        <label class="dither-preview-density"
+          >Adjustable density
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            aria-label="Picker dither density"
+          >
+        </label>
+        <div class="dither-density-entry">
+          <input
+            type="number"
+            min="0"
+            max="100"
+            step="1"
+            aria-label="Dither density percent"
+          ><span>% primary color</span>
+        </div>
+        <label
+          >Pixel scale<select aria-label="Picker pattern scale">
+            <option value="1">1 px</option>
+            <option value="2">2 px</option>
+            <option value="4">4 px</option>
+          </select></label
+        >
+        <p class="dither-preview-help">
+          Hover or focus a pattern to inspect it. Click to use it. Density makes
+          adjustable ordered dots; choose a preset to restore its texture.
+        </p>
+      </aside>
+      <div
+        class="dither-pattern-results"
+        tabindex="0"
+        aria-label="Pattern families"
+      >
+        <p class="dither-no-results" hidden>
+          No matching patterns. Try another family or search.
+        </p>
+      </div>
+    </div>
+  </div>
   <span class="dither-announcement" role="status" aria-live="polite"></span>
 </div>

@@ -149,49 +149,278 @@
 }
 .dither-pattern-menu {
   position: fixed;
-  z-index: 1200;
+  z-index: 1300;
   box-sizing: border-box;
-  width: 116px;
-  max-height: min(242px, calc(100vh - 50px));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-gutter: stable;
-  padding: 6px;
+  width: min(940px, calc(100vw - 16px));
+  height: min(660px, calc(100vh - 90px));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #252525;
+  border: 1px solid #777;
+  box-shadow: 0 8px 30px #000b;
+  text-align: left;
+  line-height: normal;
+  font:
+    13px Arial,
+    sans-serif;
+}
+.dither-browser-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #333;
+  flex-shrink: 0;
+}
+.dither-browser-heading > strong {
+  color: gold;
+  font-size: 16px;
+}
+.dither-result-count {
+  color: #bbb;
+  font-size: 12px;
+}
+.dither-options .dither-browser-close {
+  margin-left: auto;
+  font-size: 24px;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+}
+.dither-browser-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #555;
+  flex-shrink: 0;
+}
+.dither-pattern-menu label {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  background: #292929;
+  color: #ccc;
+  font-size: 12px;
+}
+.dither-pattern-menu input,
+.dither-pattern-menu select {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  height: 30px;
+  color: #eee;
+  background: #161616;
   border: 1px solid #777;
-  box-shadow: 0 5px 16px #0008;
+  border-radius: 2px;
+  padding: 4px 6px;
+  font:
+    13px Arial,
+    sans-serif;
+  user-select: text;
+  accent-color: gold;
+}
+.dither-pattern-menu input:focus-visible {
+  outline: 2px solid gold;
+}
+.dither-browser-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.dither-browser-preview {
+  order: 1;
+  flex: 0 0 280px;
+  min-width: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 12px;
+  border-left: 1px solid #555;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dither-browser-preview > canvas {
+  width: 256px;
+  height: 256px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  background: repeating-conic-gradient(#444 0 25%, #666 0 50%) 0 / 16px 16px;
+  border: 1px solid #777;
+  box-sizing: border-box;
+}
+.dither-preview-name {
+  color: #fff;
+  font-size: 14px;
+}
+.dither-options .dither-preview-favorite {
+  min-height: 32px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.dither-preview-favorite[aria-pressed="true"],
+.dither-card-favorite[aria-pressed="true"] {
+  color: gold;
+  border-color: gold;
+}
+.dither-preview-density input[type="range"] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.dither-density-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #ccc;
+}
+.dither-density-entry input {
+  width: 70px;
+}
+.dither-preview-help {
+  margin: 0;
+  color: #aaa;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.dither-pattern-results {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 10px 12px;
+}
+.dither-family-group > h3 {
+  margin: 10px 0 8px;
+  color: #ddd;
+  font:
+    bold 13px Arial,
+    sans-serif;
+}
+.dither-family-group:first-of-type > h3 {
+  margin-top: 0;
+}
+.dither-family-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.dither-pattern-card {
+  position: relative;
+  min-width: 0;
 }
 .dither-pattern-menu .dither-pattern-choice {
   display: flex;
-  flex: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 6px;
   width: 100%;
-  min-height: 72px;
-  padding: 5px 2px;
+  min-height: 142px;
+  height: 100%;
+  padding: 8px 4px 6px;
   cursor: pointer;
 }
 .dither-pattern-choice canvas {
-  width: 64px;
-  height: 32px;
+  width: 128px;
+  height: 96px;
+  max-width: 100%;
   image-rendering: pixelated;
+  background: repeating-conic-gradient(#444 0 25%, #666 0 50%) 0 / 12px 12px;
+}
+.dither-options .dither-card-favorite {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 30px;
+  height: 30px;
+  color: #eee;
+  background: #222e;
+  font-size: 23px;
+  line-height: 24px;
+  cursor: pointer;
+}
+.dither-options .dither-card-favorite[aria-pressed="true"] {
+  color: gold;
+  border-color: gold;
 }
 .dither-pattern-name {
   white-space: normal;
   overflow-wrap: anywhere;
-  min-height: 24px;
-  line-height: 12px;
+  min-height: 26px;
+  line-height: 13px;
+  font-size: 12px;
 }
 .dither-pattern-choice[aria-pressed="true"] {
   color: gold;
   border-color: gold;
   box-shadow: inset 0 0 0 1px gold;
+}
+.dither-family-group[hidden],
+.dither-pattern-card[hidden],
+.dither-no-results[hidden] {
+  display: none;
+}
+@media (max-width: 680px) {
+  .dither-browser-preview {
+    flex-basis: 180px;
+    padding: 8px;
+    gap: 8px;
+  }
+  .dither-browser-preview > canvas {
+    width: 162px;
+    height: auto;
+  }
+  .dither-family-grid {
+    grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+    gap: 6px;
+  }
+  .dither-pattern-choice canvas {
+    width: 96px;
+    height: 72px;
+  }
+  .dither-pattern-menu .dither-pattern-choice {
+    min-height: 116px;
+  }
+  .dither-pattern-results {
+    padding: 8px;
+  }
+}
+@media (max-width: 420px) {
+  .dither-browser-heading {
+    gap: 5px;
+    padding: 6px;
+  }
+  .dither-browser-heading > strong {
+    font-size: 13px;
+  }
+  .dither-result-count {
+    font-size: 10px;
+  }
+  .dither-browser-filters {
+    gap: 6px;
+    padding: 6px;
+  }
+  .dither-browser-preview {
+    flex-basis: 154px;
+    padding: 6px;
+  }
+  .dither-browser-preview > canvas {
+    width: 140px;
+  }
+  .dither-family-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dither-browser-preview > label,
+  .dither-preview-help {
+    font-size: 10px;
+  }
 }
 .dither-options button:focus-visible,
 .dither-options select:focus-visible {
@@ -235,4 +464,12 @@
   .dither-options.controls-open .dither-controls {
     display: flex;
   }
+}
+
+.fake-piskelapp-header.dither-browser-open {
+  z-index: 25000;
+}
+.dither-preview-favorite:disabled {
+  opacity: 0.65;
+  cursor: default;
 }

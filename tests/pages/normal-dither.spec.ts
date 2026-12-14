@@ -84,9 +84,9 @@ test('Normal: T opens inline options, picker keys and favorites work, density pa
   const header=(await root.locator('.fake-piskelapp-header').boundingBox())!,trigger=root.locator('.dither-pattern-trigger');
   const field=(await trigger.boundingBox())!;expect(header.height).toBe(40);expect(field.y+field.height).toBeLessThanOrEqual(header.y+40);
   await trigger.click();const menu=root.locator('.dither-pattern-menu');
-  await menu.hover();await page.mouse.wheel(0,400);await expect.poll(()=>menu.evaluate(e=>e.scrollTop)).toBeGreaterThan(0);
+  const results=root.locator(".dither-pattern-results");await results.hover();await page.mouse.wheel(0,400);await expect.poll(()=>results.evaluate(e=>e.scrollTop)).toBeGreaterThan(0);
   await root.locator('[data-dither-pattern="tone-dots-25"]').click();await expect(menu).toBeHidden();
-  await trigger.press('ArrowDown');await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
+  await trigger.press('ArrowDown');await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');
   await expect(trigger).toHaveAttribute('aria-label','Pattern: Dot density 37.5%');
   await root.getByRole('button',{name:'Add current pattern to favorites',exact:true}).click();
   const density=root.getByRole('slider',{name:'Dither density',exact:true});await density.press('Home');

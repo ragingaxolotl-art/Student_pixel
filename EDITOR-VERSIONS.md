@@ -90,3 +90,17 @@ right-click reverses the colors. Each tool remembers its toggle and area in
 that editor, using the same preference fallback. Undo/Redo captures the original
 pattern, colors, opacity and gradient; changing settings later cannot change
 an earlier shape. Turn Dither off to use the ordinary drawing tool again.
+
+The dither pattern button opens a large browser in **both editor views**, with
+all 273 existing presets arranged into texture families. Filter by family or
+Favorites, or search by name. Hover or focus a tile to inspect a 64×64-pixel live
+sample; clicking the tile applies the pattern. Each tile has its own star, so
+saving a favorite does not change the selected pattern or close the browser.
+Favorites remain saved in the same independent browser preferences as before.
+
+The preview's density slider and percentage field update the existing adjustable
+ordered-dot mode and its brush preview while the browser stays open. Selecting a
+preset returns to that pattern's texture. Pixel scale updates the preview and
+brush together. Escape or × closes the browser; arrow keys move between pattern
+cards, with Up/Down following grid rows. Smaller screens keep the preview and
+controls in a scrollable side panel.

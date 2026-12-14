@@ -8,6 +8,52 @@
     parent.append(node);
     return node;
   }
+  // Display groups describe the texture, independently of the rendering engine.
+  function family(entry) {
+    const id = entry.id,
+      kind = entry.kind || "";
+    if (entry.family === "reference") {
+      return "Reference 00–99";
+    }
+    if (entry.family === "brick") {
+      return "Bricks";
+    }
+    if (/^(bayer|ordered)/.test(kind)) {
+      return "Bayer / ordered";
+    }
+    if (
+      [
+        "floyd",
+        "atkinson",
+        "stucki",
+        "sierra-lite",
+        "burkes",
+        "sierra"
+      ].includes(kind)
+    ) {
+      return "Error diffusion";
+    }
+    if (/noise/.test(kind)) {
+      return "Noise";
+    }
+    if (["halftone", "radial", "rings"].includes(kind)) {
+      return "Halftone / rings";
+    }
+    if (/^(plus|x-cross|diamond|lattice)/.test(id)) {
+      return "Crosses / diamonds";
+    }
+    if (
+      /^(h-|v-|diag|crosshatch|grid)/.test(id) ||
+      /lines/.test(kind) ||
+      kind === "zigzag"
+    ) {
+      return "Lines / grids";
+    }
+    if (/dots|squares|blocks/.test(id) || kind === "dots") {
+      return "Dots / blocks";
+    }
+    return "Classic";
+  }
   ns.DitherOptionsController = function () {
     this.root = document.querySelector("#dither-options");
     this.menu = this.root.querySelector(".dither-pattern-menu");
@@ -27,41 +73,25 @@
     this.gradientController.init();
     this.initShape_();
     this.initBrush_();
-    patterns.list().forEach((entry) => {
-      const button = document.createElement("button"),
-        canvas = document.createElement("canvas"),
-        label = document.createElement("span");
-      button.type = "button";
-      button.className = "dither-pattern-choice";
-      button.dataset.ditherPattern = entry.id;
-      button.setAttribute("aria-label", entry.label + " pattern");
-      button.setAttribute("aria-pressed", "false");
-      canvas.width = 16;
-      canvas.height = 8;
-      canvas.setAttribute("aria-hidden", "true");
-      label.className = "dither-pattern-name";
-      label.textContent = entry.label;
-      button.append(canvas, label);
-      this.menu.append(button);
-    });
+    this.initBrowser_();
     this.root.addEventListener("click", (event) => {
       const choice = event.target.closest("[data-dither-pattern]");
       const paint = event.target.closest("[data-dither-paint]");
-      if (event.target.closest(".dither-favorite-toggle")) {
-        const favorites = this.favorites_(),
-          id = this.settings.pattern,
-          added = !favorites.includes(id);
-        pskl.UserSettings.set(
-          pskl.UserSettings.DITHER_FAVORITES,
-          added ? favorites.concat(id) : favorites.filter((f) => f !== id)
+      const favoriteButton = event.target.closest("[data-dither-favorite]");
+      if (favoriteButton || event.target.closest(".dither-favorite-toggle")) {
+        this.toggleFavorite_(
+          favoriteButton
+            ? favoriteButton.dataset.ditherFavorite
+            : this.settings.pattern
         );
-        this.root.querySelector(".dither-announcement").textContent =
-          patterns.get(id).label +
-          (added ? " added to favorites" : " removed from favorites");
+      } else if (event.target.closest(".dither-browser-close")) {
+        this.close_();
+        this.trigger.focus({ preventScroll: true });
       } else if (paint) {
         this.settings.paint = paint.dataset.ditherPaint;
         this.save_();
       } else if (choice) {
+        this.previewId = choice.dataset.ditherPattern;
         this.settings.pattern = choice.dataset.ditherPattern;
         this.settings.mode = "pattern";
         this.settings.fill = "pattern";
@@ -140,12 +170,18 @@
         this.trigger.focus();
         event.preventDefault();
       } else if (event.target.closest(".dither-pattern-choice")) {
-        const buttons = [...this.menu.children],
-          i = buttons.indexOf(event.target);
+        const buttons = [
+            ...this.menu.querySelectorAll("[data-dither-pattern]")
+          ].filter((button) => button.getClientRects().length),
+          current = event.target.closest("[data-dither-pattern]"),
+          i = buttons.indexOf(current),
+          columns = getComputedStyle(
+            current.closest(".dither-family-grid")
+          ).gridTemplateColumns.split(" ").length;
         const delta = {
-          ArrowUp: -1,
+          ArrowUp: -columns,
           ArrowLeft: -1,
-          ArrowDown: 1,
+          ArrowDown: columns,
           ArrowRight: 1
         }[event.key];
         if (delta || event.key === "Home" || event.key === "End") {
@@ -214,6 +250,7 @@
         this.render_();
       } else if (key === pskl.UserSettings.DITHER_FAVORITES) {
         this.renderFavorites_();
+        this.renderBrowser_();
       }
     });
     this.toolId = document.body.dataset.selectedToolClass;
@@ -324,6 +361,210 @@
     this.opacityValue.textContent = this.opacity.value + "%";
   };
 
+  ns.DitherOptionsController.prototype.initBrowser_ = function () {
+    this.familySelect = this.menu.querySelector(
+      '[aria-label="Dither pattern family"]'
+    );
+    this.search = this.menu.querySelector('[type="search"]');
+    this.results = this.menu.querySelector(".dither-pattern-results");
+    this.previewId = this.settings.pattern;
+    this.previewDensity = this.settings.mode === "density";
+    this.familyNames = [
+      "Classic",
+      "Dots / blocks",
+      "Lines / grids",
+      "Crosses / diamonds",
+      "Bricks",
+      "Bayer / ordered",
+      "Halftone / rings",
+      "Noise",
+      "Error diffusion",
+      "Reference 00–99"
+    ];
+    this.entries = patterns
+      .list()
+      .map((entry) => ({ ...entry, group: family(entry) }));
+    ["All families", "Favorites", ...this.familyNames].forEach((label) => {
+      const option = document.createElement("option");
+      option.value = label;
+      option.textContent = label;
+      this.familySelect.append(option);
+    });
+    this.familyNames.forEach((name) => {
+      const section = element("section", "dither-family-group", this.results);
+      section.dataset.ditherFamily = name;
+      const heading = element("h3", "", section);
+      heading.textContent = name;
+      const grid = element("div", "dither-family-grid", section);
+      this.entries
+        .filter((entry) => entry.group === name)
+        .forEach((entry) => {
+          const card = element("div", "dither-pattern-card", grid);
+          const button = element("button", "dither-pattern-choice", card);
+          button.type = "button";
+          button.dataset.ditherPattern = entry.id;
+          button.setAttribute("aria-label", entry.label + " pattern");
+          button.setAttribute("aria-pressed", "false");
+          const canvas = element("canvas", "", button);
+          canvas.width = 32;
+          canvas.height = 24;
+          canvas.setAttribute("aria-hidden", "true");
+          element("span", "dither-pattern-name", button).textContent =
+            entry.label;
+          const star = element("button", "dither-card-favorite", card);
+          star.type = "button";
+          star.dataset.ditherFavorite = entry.id;
+        });
+    });
+    this.familySelect.addEventListener("change", () => {
+      this.filterBrowser_();
+      this.results.scrollTop = 0;
+    });
+    this.search.addEventListener("input", () => {
+      this.filterBrowser_();
+      this.results.scrollTop = 0;
+    });
+    const preview = (event) => {
+      const button = event.target.closest("[data-dither-pattern]");
+      if (button) {
+        this.previewId = button.dataset.ditherPattern;
+        this.previewDensity = false;
+        this.renderBrowserPreview_();
+      }
+    };
+    this.results.addEventListener("pointerover", preview);
+    this.results.addEventListener("focusin", preview);
+    this.previewFavorite = this.menu.querySelector(".dither-preview-favorite");
+    const density = (event) => {
+      const input = event.target;
+      if (input.value === "" || !input.validity.valid) {
+        return;
+      }
+      this.settings.density = Number(input.value);
+      this.settings.mode = "density";
+      this.settings.fill = "pattern";
+      this.previewId = this.settings.pattern;
+      this.previewDensity = true;
+      this.save_();
+    };
+    this.menu
+      .querySelectorAll(
+        ".dither-preview-density input, .dither-density-entry input"
+      )
+      .forEach((input) => input.addEventListener("input", density));
+    this.menu
+      .querySelector('[aria-label="Picker pattern scale"]')
+      .addEventListener("change", (event) => {
+        this.settings.scale = event.target.value;
+        this.save_();
+      });
+  };
+  ns.DitherOptionsController.prototype.toggleFavorite_ = function (id) {
+    if (!this.patternIds.has(id)) {
+      return;
+    }
+    const favorites = this.favorites_(),
+      added = !favorites.includes(id);
+    pskl.UserSettings.set(
+      pskl.UserSettings.DITHER_FAVORITES,
+      added ? favorites.concat(id) : favorites.filter((item) => item !== id)
+    );
+    this.root.querySelector(".dither-announcement").textContent =
+      patterns.get(id).label +
+      (added ? " added to favorites" : " removed from favorites");
+  };
+  ns.DitherOptionsController.prototype.filterBrowser_ = function () {
+    const familyName = this.familySelect.value,
+      query = this.search.value.trim().toLocaleLowerCase(),
+      favorites = this.favorites_();
+    const key = [familyName, query, favorites.join("|")].join("::");
+    if (this.browserFilterKey === key) {
+      return;
+    }
+    this.browserFilterKey = key;
+    let count = 0;
+    this.entries.forEach((entry) => {
+      const visible =
+        (familyName === "All families" ||
+          familyName === entry.group ||
+          (familyName === "Favorites" && favorites.includes(entry.id))) &&
+        (entry.label + " " + entry.group).toLocaleLowerCase().includes(query);
+      this.menu.querySelector(
+        '[data-dither-pattern="' + entry.id + '"]'
+      ).parentElement.hidden = !visible;
+      if (visible) {
+        count++;
+      }
+    });
+    this.results.querySelectorAll(".dither-family-group").forEach((group) => {
+      group.hidden = !group.querySelector(".dither-pattern-card:not([hidden])");
+    });
+    this.menu.querySelector(".dither-no-results").hidden = count !== 0;
+    this.menu.querySelector(".dither-result-count").textContent =
+      count + (count === 1 ? " pattern" : " patterns");
+  };
+  ns.DitherOptionsController.prototype.renderBrowserPreview_ = function () {
+    if (!this.previewFavorite || this.menu.hidden) {
+      return;
+    }
+    const id = this.previewId || this.settings.pattern,
+      entry = patterns.get(id),
+      active = this.previewDensity && this.settings.mode === "density";
+    this.paint_(
+      this.menu.querySelector(".dither-browser-preview canvas"),
+      id,
+      active
+    );
+    this.menu.querySelector(".dither-preview-name").textContent = active
+      ? "Ordered density · " + this.settings.density + "%"
+      : entry.label;
+    const favorite = this.favorites_().includes(id);
+    this.previewFavorite.dataset.ditherFavorite = id;
+    this.previewFavorite.disabled = active;
+    this.previewFavorite.textContent = active
+      ? "Choose a preset to favorite"
+      : favorite
+        ? "★ Saved to favorites"
+        : "☆ Add to favorites";
+    this.previewFavorite.setAttribute("aria-pressed", String(favorite));
+    this.previewFavorite.setAttribute(
+      "aria-label",
+      (favorite ? "Unfavorite " : "Favorite ") + entry.label
+    );
+  };
+  ns.DitherOptionsController.prototype.renderBrowser_ = function () {
+    if (!this.familySelect) {
+      return;
+    }
+    const favorites = this.favorites_();
+    const favoritesKey = favorites.join("|");
+    if (this.browserFavoritesKey !== favoritesKey) {
+      this.menu.querySelectorAll(".dither-card-favorite").forEach((button) => {
+        const id = button.dataset.ditherFavorite,
+          favorite = favorites.includes(id);
+        button.textContent = favorite ? "★" : "☆";
+        button.setAttribute("aria-pressed", String(favorite));
+        button.setAttribute(
+          "aria-label",
+          (favorite ? "Unfavorite " : "Favorite ") + patterns.get(id).label
+        );
+        button.title = button.getAttribute("aria-label");
+      });
+      this.browserFavoritesKey = favoritesKey;
+    }
+    this.menu
+      .querySelectorAll(
+        ".dither-preview-density input, .dither-density-entry input"
+      )
+      .forEach((input) => {
+        input.value = this.settings.density;
+      });
+    this.menu.querySelector('[aria-label="Picker pattern scale"]').value =
+      this.settings.scale;
+    this.filterBrowser_();
+    this.renderBrowserPreview_();
+  };
+
   ns.DitherOptionsController.prototype.favorites_ = function () {
     const value = pskl.UserSettings.get(pskl.UserSettings.DITHER_FAVORITES);
     return Array.isArray(value)
@@ -383,6 +624,9 @@
   };
   ns.DitherOptionsController.prototype.close_ = function () {
     this.menu.hidden = true;
+    this.root
+      .closest(".fake-piskelapp-header")
+      .classList.remove("dither-browser-open");
     this.trigger.setAttribute("aria-expanded", "false");
   };
   ns.DitherOptionsController.prototype.collapse_ = function () {
@@ -401,20 +645,41 @@
       this.close_();
       return;
     }
+    const top = Math.max(
+      8,
+      Math.min(r.bottom + 3, innerHeight - Math.min(420, innerHeight - 16))
+    );
     this.menu.style.left =
-      Math.max(4, Math.min(innerWidth - 120, r.left)) + "px";
-    this.menu.style.top = r.bottom + 3 + "px";
+      Math.max(8, Math.min(innerWidth - this.menu.offsetWidth - 8, r.left)) +
+      "px";
+    this.menu.style.top = top + "px";
+    this.menu.style.maxHeight = Math.max(0, innerHeight - top - 8) + "px";
   };
   ns.DitherOptionsController.prototype.open_ = function (focus) {
     this.menu.hidden = false;
+    this.root
+      .closest(".fake-piskelapp-header")
+      .classList.add("dither-browser-open");
+    this.previewId = this.settings.pattern;
+    this.previewDensity = this.settings.mode === "density";
+    this.renderBrowser_();
     this.trigger.setAttribute("aria-expanded", "true");
     this.position_();
     const selected = this.menu.querySelector(
       '[data-dither-pattern="' + this.settings.pattern + '"]'
     );
-    selected.scrollIntoView({ block: "nearest" });
-    if (focus) {
-      selected.focus({ preventScroll: true });
+    const target = selected?.getClientRects().length
+      ? selected
+      : [...this.menu.querySelectorAll("[data-dither-pattern]")].find(
+          (button) => button.getClientRects().length
+        );
+    if (target) {
+      target.scrollIntoView({ block: "nearest" });
+      if (focus) {
+        target.focus({ preventScroll: true });
+      }
+    } else if (focus) {
+      this.familySelect.focus();
     }
   };
   ns.DitherOptionsController.prototype.paint_ = function (canvas, id, active) {
@@ -423,13 +688,15 @@
       pattern: id,
       mode: active ? this.settings.mode : "pattern"
     });
-    const bits = patterns.createMask(16, 8, settings),
+    const width = canvas.width,
+      height = canvas.height;
+    const bits = patterns.createMask(width, height, settings),
       ctx = canvas.getContext("2d");
     const colors = pskl.app.selectedColorsService;
-    ctx.clearRect(0, 0, 16, 8);
-    for (let y = 0; y < 8; y++) {
-      for (let x = 0; x < 16; x++) {
-        const primary = bits[y * 16 + x];
+    ctx.clearRect(0, 0, width, height);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const primary = bits[y * width + x];
         if (!primary && settings.colors === "primary") {
           continue;
         }
@@ -495,5 +762,6 @@
       }
     });
     this.thumbnailKey = thumbnailKey;
+    this.renderBrowser_();
   };
 })();

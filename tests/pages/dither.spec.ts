@@ -89,11 +89,12 @@ test("pattern picker scrolls, closes on selection, supports keys, and saves pref
     menu = page.locator(".dither-pattern-menu");
   await trigger.click();
   await expect(menu).toBeVisible();
-  const before = await menu.evaluate((e) => e.scrollTop);
-  await menu.hover();
+  const results = page.locator(".dither-pattern-results");
+  const before = await results.evaluate((e) => e.scrollTop);
+  await results.hover();
   await page.mouse.wheel(0, 400);
   await expect
-    .poll(() => menu.evaluate((e) => e.scrollTop))
+    .poll(() => results.evaluate((e) => e.scrollTop))
     .toBeGreaterThan(before);
   await expect(menu).toBeVisible();
   await page.locator('[data-dither-pattern="tone-dots-25"]').click();
@@ -103,7 +104,7 @@ test("pattern picker scrolls, closes on selection, supports keys, and saves pref
     "Pattern: Dot density 25%"
   );
   await trigger.press("ArrowDown");
-  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Enter");
   await expect(trigger).toHaveAttribute(
     "aria-label",
