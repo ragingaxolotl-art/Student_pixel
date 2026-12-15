@@ -7,6 +7,7 @@
     frameHeight: 94,
     layerHeight: 180,
     layerWidth: 680,
+    sharedLayerWidth: 360,
     previewHeight: 200,
     transformHeight: 82,
     paletteHeight: 180,
@@ -19,6 +20,7 @@
     frameHeight: [94, 280],
     layerHeight: [80, 650],
     layerWidth: [240, 1600],
+    sharedLayerWidth: [160, 1600],
     previewHeight: [96, 500],
     transformHeight: [82, 400],
     paletteHeight: [100, 600],
@@ -67,7 +69,7 @@
   };
   p.init = function () {
     this.root.classList.add("workspace-sized");
-    Object.keys(defaults).forEach((key) => {
+    Object.keys(labels).forEach((key) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "workspace-resize";
@@ -96,7 +98,7 @@
           direction: this.direction(key),
           value: collapsed
             ? this.panel(key).getBoundingClientRect().height
-            : this.actual[key],
+            : this.actual[this.sizeKey(key)],
           before: { ...this.sizes }
         };
         button.focus({ preventScroll: true });
@@ -124,9 +126,10 @@
           );
           d.expanded = true;
         }
-        this.sizes[key] = d.value + Math.round(delta * d.direction);
+        this.sizes[this.sizeKey(key)] =
+          d.value + Math.round(delta * d.direction);
         this.layout_();
-        this.sizes[key] = this.actual[key];
+        this.sizes[this.sizeKey(key)] = this.actual[this.sizeKey(key)];
       });
       ["pointerup", "pointercancel", "lostpointercapture"].forEach((type) =>
         button.addEventListener(type, (event) => {
@@ -181,11 +184,11 @@
             }
             pskl.app.workspaceController.setCollapsed("frames", false);
           }
-          this.sizes[key] =
-            this.actual[key] +
+          this.sizes[this.sizeKey(key)] =
+            this.actual[this.sizeKey(key)] +
             delta * this.direction(key) * (event.shiftKey ? 1 : 10);
           this.layout_();
-          this.sizes[key] = this.actual[key];
+          this.sizes[this.sizeKey(key)] = this.actual[this.sizeKey(key)];
           this.save();
           event.preventDefault();
         } else if (event.key === "Home") {
@@ -228,6 +231,14 @@
     this.layout_();
   };
   p.panel = function (key) {
+    if (key === "layerHeight") {
+      const shared = document
+        .querySelector(".layers-column")
+        .closest(".workspace-shared-row");
+      if (shared) {
+        return shared;
+      }
+    }
     if (key === "sideWidth") {
       const previewSide = document
         .querySelector(".workspace-preview-panel")
@@ -240,6 +251,12 @@
     }
     return document.querySelector(selectors[key]);
   };
+  p.sizeKey = function (key) {
+    return key === "layerWidth" &&
+      this.panel(key).closest(".workspace-shared-row")
+      ? "sharedLayerWidth"
+      : key;
+  };
   p.direction = function (key) {
     const dock = this.panel(key).closest("[data-dock]");
     const zone = dock
@@ -250,6 +267,9 @@
     }
     if (key === "toolsWidth") {
       return pskl.app.workspaceController.state.tools === "left" ? 1 : -1;
+    }
+    if (key === "layerWidth" && this.sizeKey(key) === "sharedLayerWidth") {
+      return -1;
     }
     if (["frameHeight", "layerHeight", "toolsHeight"].includes(key)) {
       return zone === "bottom" ? -1 : 1;
@@ -287,6 +307,16 @@
     );
     const space = document.querySelector(".workspace-stack").clientWidth;
     s.layerWidth = clamp(s.layerWidth, Math.min(240, space), space);
+    const shared = document
+      .querySelector(".layers-column")
+      .closest(".workspace-shared-row");
+    const sharedSpace = shared ? shared.parentElement.clientWidth : space;
+    const minimum = Math.min(160, Math.max(0, (sharedSpace - 6) / 2));
+    s.sharedLayerWidth = clamp(
+      s.sharedLayerWidth,
+      minimum,
+      Math.max(minimum, sharedSpace - minimum - 6)
+    );
     s.previewHeight = clamp(
       s.previewHeight,
       96,
@@ -300,6 +330,7 @@
       "--workspace-frame-height": s.frameHeight,
       "--workspace-layer-height": s.layerHeight,
       "--workspace-layer-width": s.layerWidth,
+      "--workspace-shared-layer-width": s.sharedLayerWidth,
       "--workspace-preview-width": s.sideWidth - 10,
       "--workspace-preview-height": s.previewHeight,
       "--workspace-transform-height": s.transformHeight,
@@ -328,7 +359,7 @@
     if (!this.actual) {
       return;
     }
-    Object.keys(defaults).forEach((key) => {
+    Object.keys(labels).forEach((key) => {
       const panel = this.panel(key),
         rect = panel.getBoundingClientRect(),
         b = this.handles[key];
@@ -360,6 +391,7 @@
           ) || pskl.app.workspaceController.state.toolsStacked) !==
             (key === "toolsHeight")) ||
           (key === "layerWidth" && !!panel.closest(".workspace-side")) ||
+          (key === "frameHeight" && !!panel.closest(".workspace-shared-row")) ||
           (key !== "sideWidth" &&
             key !== "frameHeight" &&
             !!panel.closest(".workspace-collapsed")) ||
@@ -390,12 +422,28 @@
       b.setAttribute("aria-valuemax", limits[key][1]);
       b.setAttribute(
         "aria-valuenow",
-        Math.round(collapsedFrames ? rect.height : this.actual[key])
+        Math.round(
+          collapsedFrames ? rect.height : this.actual[this.sizeKey(key)]
+        )
       );
+      if (key === "layerWidth") {
+        const shared = this.sizeKey(key) === "sharedLayerWidth";
+        b.setAttribute(
+          "aria-label",
+          shared ? "Resize Frames and Layers split" : labels[key]
+        );
+        b.title =
+          (shared ? "Resize Frames and Layers split" : labels[key]) +
+          " · drag or use arrow keys · double-click to reset";
+      }
     });
   };
   p.reset = function (key) {
-    this.sizes[key] = defaults[key];
+    const sizeKey = this.sizeKey(key);
+    this.sizes[sizeKey] =
+      sizeKey === "sharedLayerWidth"
+        ? this.panel(key).parentElement.clientWidth / 2
+        : defaults[sizeKey];
     this.layout_();
     this.save();
   };

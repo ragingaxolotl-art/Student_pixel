@@ -13,6 +13,7 @@
       right: sides.slice(),
       top: [],
       bottom: rows.slice(),
+      sharedRows: [],
       collapsed: []
     };
   };
@@ -39,6 +40,11 @@
     result.toolsStacked =
       value.toolsStacked === true &&
       ["left", "right"].indexOf(result.tools) !== -1;
+    result.sharedRows = ["top", "bottom"].filter(function (zone) {
+      return (
+        Array.isArray(value.sharedRows) && value.sharedRows.indexOf(zone) !== -1
+      );
+    });
     var seen = [];
     zones.forEach(function (zone) {
       result[zone] = [];
@@ -108,6 +114,11 @@
           next.toolsStacked = false;
         }
       } else {
+        if (rows.indexOf(id) !== -1) {
+          next.sharedRows = next.sharedRows.filter(function (side) {
+            return side !== zone && next[side].indexOf(id) === -1;
+          });
+        }
         zones.forEach(function (name) {
           next[name] = next[name].filter(function (item) {
             return item !== id;

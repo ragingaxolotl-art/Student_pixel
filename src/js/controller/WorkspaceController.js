@@ -85,6 +85,10 @@
       }.bind(this)
     );
     this.center.insertBefore(this.canvas, this.docks.bottom);
+    this.sharedRows = {
+      top: element("div", "workspace-shared-row"),
+      bottom: element("div", "workspace-shared-row")
+    };
     this.column.replaceChildren(
       this.docks.left.root,
       this.center,
@@ -283,16 +287,40 @@
     );
     ["top", "bottom"].forEach(
       function (zone) {
+        var shared =
+          state.sharedRows.indexOf(zone) !== -1 &&
+          ["frames", "layers"].every(function (id) {
+            return (
+              state[zone].indexOf(id) !== -1 &&
+              state.collapsed.indexOf(id) === -1
+            );
+          });
+        var row = this.sharedRows[zone];
+        if (shared) {
+          place(row, [this.panels.frames, this.panels.layers]);
+        }
+        var rowPlaced = false;
         place(
           this.docks[zone],
           (state.tools === zone ? ["tools"] : [])
             .concat(state.preview === zone ? ["preview"] : [], state[zone])
             .map(
               function (id) {
+                if (shared && (id === "frames" || id === "layers")) {
+                  if (rowPlaced) {
+                    return null;
+                  }
+                  rowPlaced = true;
+                  return row;
+                }
                 return this.panels[id];
               }.bind(this)
             )
+            .filter(Boolean)
         );
+        if (!shared) {
+          row.remove();
+        }
       }.bind(this)
     );
     Object.keys(this.panels).forEach(
@@ -419,6 +447,54 @@
       }
     }
   };
+  proto.dockBelowTools = function (id) {
+    var side =
+      ["left", "right"].indexOf(this.state.tools) !== -1
+        ? this.state.tools
+        : "left";
+    var before = this.state[side].find(function (item) {
+      return item !== id;
+    });
+    var next = Layout.move(this.state, id, side, before);
+    next.tools = side;
+    next.toolsStacked = true;
+    if (!this.state.toolsStacked && pskl.app.workspaceSizeController) {
+      pskl.app.workspaceSizeController.sizes.toolsHeight = Math.min(
+        360,
+        this.root.clientHeight * 0.55
+      );
+      pskl.app.workspaceSizeController.save();
+    }
+    this.commit(next, names[id] + " docked below Tools");
+  };
+  proto.shareRow = function (id, zone) {
+    var other = id === "frames" ? "layers" : "frames";
+    zone = zone || Layout.zone(this.state, other);
+    if (["top", "bottom"].indexOf(zone) === -1) {
+      zone = "bottom";
+    }
+    var wasShared =
+      this.panels.frames.parentElement === this.sharedRows[zone] &&
+      this.panels.layers.parentElement === this.sharedRows[zone];
+    var next = Layout.move(this.state, id, zone, other);
+    if (next[zone].indexOf(other) === -1) {
+      next = Layout.move(next, other, zone);
+    }
+    next[zone] = next[zone].filter(function (item) {
+      return item !== id;
+    });
+    next[zone].splice(next[zone].indexOf(other), 1, "frames", "layers");
+    next.sharedRows = Array.from(new Set(next.sharedRows.concat(zone)));
+    next.collapsed = next.collapsed.filter(function (item) {
+      return item !== "frames" && item !== "layers";
+    });
+    if (!wasShared && pskl.app.workspaceSizeController) {
+      pskl.app.workspaceSizeController.sizes.sharedLayerWidth =
+        this.center.clientWidth / 2;
+      pskl.app.workspaceSizeController.save();
+    }
+    this.commit(next, "Frames and Layers share the " + zone + " bar");
+  };
   proto.openMenu = function (id) {
     var alreadyOpen = this.menuHandle === this.handles[id];
     this.closeMenu(false);
@@ -450,26 +526,7 @@
       }.bind(this)
     );
     if (id !== "tools") {
-      add(
-        "Dock below Tools",
-        function () {
-          var side =
-            ["left", "right"].indexOf(this.state.tools) !== -1
-              ? this.state.tools
-              : "left";
-          var next = Layout.move(this.state, id, side);
-          next.tools = side;
-          next.toolsStacked = true;
-          if (!this.state.toolsStacked && pskl.app.workspaceSizeController) {
-            pskl.app.workspaceSizeController.sizes.toolsHeight = Math.min(
-              360,
-              this.root.clientHeight * 0.55
-            );
-            pskl.app.workspaceSizeController.save();
-          }
-          this.commit(next, names[id] + " docked below Tools");
-        }.bind(this)
-      );
+      add("Dock below Tools", this.dockBelowTools.bind(this, id));
     } else if (this.state.toolsStacked) {
       add(
         "Use full-height Tools column",
@@ -480,6 +537,23 @@
           );
         }.bind(this)
       );
+    }
+    if (id === "frames" || id === "layers") {
+      var other = id === "frames" ? "layers" : "frames";
+      add("Place beside " + names[other], this.shareRow.bind(this, id));
+      var sharedZone = Layout.zone(this.state, id);
+      if (this.state.sharedRows.indexOf(sharedZone) !== -1) {
+        add(
+          "Stack Frames and Layers",
+          function () {
+            var next = Layout.normalize(this.state);
+            next.sharedRows = next.sharedRows.filter(function (zone) {
+              return zone !== sharedZone;
+            });
+            this.commit(next, "Frames and Layers stacked");
+          }.bind(this)
+        );
+      }
     }
     add(
       this.state.collapsed.indexOf(id) !== -1
@@ -573,7 +647,7 @@
         Math.max(88, this.docks[zone].getBoundingClientRect().height)
       );
     }.bind(this);
-    return ["top", "bottom", "left", "right"]
+    var zones = ["top", "bottom", "left", "right"]
       .filter(function (zone) {
         return Layout.allowed(id).indexOf(zone) !== -1;
       })
@@ -582,7 +656,7 @@
           if (zone === "left" || zone === "right") {
             var isLeft = zone === "left";
             var offset =
-              this.state.tools === zone
+              this.state.tools === zone && !this.state.toolsStacked
                 ? this.panels.tools.getBoundingClientRect().width
                 : 0;
             return {
@@ -611,6 +685,39 @@
           };
         }.bind(this)
       );
+    if (id !== "tools" && ["left", "right"].indexOf(this.state.tools) !== -1) {
+      var tools = this.panels.tools.getBoundingClientRect();
+      var below = this.state.toolsStacked
+        ? tools.bottom
+        : tools.top + Math.min(360, root.height * 0.55);
+      zones.unshift({
+        zone: this.state.tools,
+        stackTools: true,
+        label: "Below Tools",
+        x: tools.left,
+        y: below,
+        width: tools.width,
+        height: Math.max(0, root.bottom - below)
+      });
+    }
+    if (id === "frames" || id === "layers") {
+      var other = id === "frames" ? "layers" : "frames";
+      var zone = Layout.zone(this.state, other);
+      var rect = this.panels[other].getBoundingClientRect();
+      if (["top", "bottom"].indexOf(zone) !== -1 && rect.height && rect.width) {
+        var width = Math.min(160, rect.width / 2);
+        zones.unshift({
+          zone: zone,
+          sharedRow: true,
+          label: "Beside " + names[other],
+          x: id === "layers" ? rect.right - width : rect.left,
+          y: rect.top,
+          width: width,
+          height: rect.height
+        });
+      }
+    }
+    return zones;
   };
   proto.dragMove = function (event) {
     var drag = this.drag;
@@ -625,8 +732,12 @@
       drag.zones = this.dragZones(drag.id);
       drag.zones.forEach(function (zone) {
         zone.node = element("div", "workspace-drop-zone", drag.overlay);
-        zone.node.dataset.dropZone = zone.zone;
-        zone.node.textContent = "Dock " + zone.zone;
+        zone.node.dataset.dropZone = zone.sharedRow
+          ? "beside-panel"
+          : zone.stackTools
+            ? "below-tools"
+            : zone.zone;
+        zone.node.textContent = zone.label || "Dock " + zone.zone;
         Object.assign(zone.node.style, {
           left: zone.x + "px",
           top: zone.y + "px",
@@ -648,12 +759,24 @@
         event.clientY <= zone.y + zone.height
       );
     });
-    drag.target = target ? { zone: target.zone } : null;
+    drag.target = target
+      ? {
+          zone: target.zone,
+          stackTools: target.stackTools,
+          sharedRow: target.sharedRow
+        }
+      : null;
     drag.zones.forEach(function (zone) {
       zone.node.classList.toggle("workspace-drop-active", zone === target);
     });
     drag.line.hidden = true;
-    if (target && drag.id !== "preview" && drag.id !== "tools") {
+    if (
+      target &&
+      !target.stackTools &&
+      !target.sharedRow &&
+      drag.id !== "preview" &&
+      drag.id !== "tools"
+    ) {
       var dock = this.docks[target.zone];
       var parent = dock.root ? dock.scroll : dock;
       // Auto-scroll a tall side panel stack while dragging near its edges.
@@ -672,7 +795,10 @@
         var rect = panel.getBoundingClientRect();
         return event.clientY < rect.top + rect.height / 2;
       });
-      drag.target.before = before ? before.dataset.workspacePanel : undefined;
+      drag.target.before = before
+        ? before.dataset.workspacePanel ||
+          before.firstElementChild?.dataset.workspacePanel
+        : undefined;
       var lineRect = before
         ? before.getBoundingClientRect()
         : candidates.length
@@ -693,7 +819,7 @@
     drag.label.textContent = target
       ? names[drag.id] +
         " → " +
-        target.zone +
+        (target.label || target.zone) +
         (drag.target.before ? " · before " + names[drag.target.before] : "")
       : "Move to a highlighted edge · Escape to cancel";
     drag.label.style.left =
@@ -706,7 +832,13 @@
     var target = drag && drag.overlay && drag.target;
     this.cancelDrag();
     if (target) {
-      this.move(drag.id, target.zone, target.before);
+      if (target.stackTools) {
+        this.dockBelowTools(drag.id);
+      } else if (target.sharedRow) {
+        this.shareRow(drag.id, target.zone);
+      } else {
+        this.move(drag.id, target.zone, target.before);
+      }
     }
   };
   proto.cancelDrag = function () {

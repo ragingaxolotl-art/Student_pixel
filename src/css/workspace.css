@@ -67,6 +67,33 @@
 .workspace-stack > .layers-column {
   flex: 0 0 100%;
 }
+.workspace-shared-row {
+  display: flex;
+  flex: 0 0 100%;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  height: var(--workspace-layer-height, 180px);
+}
+.workspace-enabled .workspace-shared-row > .frames-column {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+}
+.workspace-enabled .workspace-shared-row > .layers-column {
+  flex: 0 0 var(--workspace-shared-layer-width, 50%);
+  width: var(--workspace-shared-layer-width, 50%);
+  max-width: none;
+  height: 100%;
+}
+.workspace-sized .workspace-shared-row .layer-item,
+.workspace-sized .workspace-shared-row .layer-row {
+  min-width: 0;
+}
+.workspace-shared-row .layer-group-controls {
+  flex-wrap: wrap;
+}
 .workspace-stack > .workspace-preview-panel {
   flex: 0 0 var(--workspace-side-width, 210px);
   margin-right: 32px;
