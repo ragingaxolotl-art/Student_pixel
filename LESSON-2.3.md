@@ -21,3 +21,8 @@ before discarding current edits and keeps the backups.
 
 **Save as GIF** or **Ctrl/Cmd+S** asks for a name and version and downloads
 the combined 128 × 128 image for submission. A GIF does not preserve editable layers.
+
+For patterned outlines, press **T** and choose the circle, square or line
+beside the pen and bucket. Choose two colors and try Checkerboard at size 4.
+Hold **Shift** as you drag diagonally for a circle or square. Click the pen
+icon to return to freehand shading.

@@ -94,12 +94,16 @@
       if (!options.enabled) {
         return null;
       }
+      return this.captureShapePaint(
+        id === "tool-stroke" ? "both" : options.target,
+        this.settings(pskl.UserSettings.get(pskl.UserSettings.DITHER_SETTINGS))
+      );
+    },
+    captureShapePaint: function (target, settings) {
       var colors = pskl.app.selectedColorsService;
       return {
-        target: id === "tool-stroke" ? "both" : options.target,
-        settings: this.settings(
-          pskl.UserSettings.get(pskl.UserSettings.DITHER_SETTINGS)
-        ),
+        target: target,
+        settings: settings,
         primary: colors.getPrimaryColor(),
         secondary: colors.getSecondaryColor(),
         reverse: pskl.app.mouseStateService.isRightButtonPressed(),
@@ -134,7 +138,9 @@
     settings: function (value) {
       value = value || {};
       return Object.assign(u.DitherPatterns.normalize(value), {
-        paint: value.paint === "bucket" ? "bucket" : "pen",
+        paint: ["bucket", "circle", "rectangle", "line"].includes(value.paint)
+          ? value.paint
+          : "pen",
         fill: value.fill === "gradient" ? "gradient" : "pattern",
         gradient: gradient(value.gradient)
       });

@@ -174,3 +174,56 @@ for(const version of ['normal','custom']) {
     await root.getByLabel('Dither shape area',{exact:true}).selectOption('fill');
   });
 }
+
+for (const editor of ['lesson', 'normal', 'custom']) {
+  test(`${editor}: draw outlines and lines directly inside Dither`, async ({page}) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    let root: Root = page;
+    if (editor === 'lesson') {
+      await page.goto('./?lesson=2.3');
+      await page.waitForFunction(() => window.pskl?.lessonReady);
+      await expect(page.locator('#loading-mask')).toBeHidden();
+    } else {
+      root = await open(page, editor);
+    }
+    // Keep the existing shape tools' fill settings independent.
+    await enable(root,'tool-circle','both');
+    await enable(root,'tool-rectangle','fill');
+    const original = await seed(root);
+    await root.locator('[data-tool-id="tool-dithering"]').click();
+    const mode = (paint: string) => root.locator(`[data-dither-paint="${paint}"]`);
+    const sizeName = editor === 'custom' ? 'Brush size (pixels)' : 'Dither brush size (pixels)';
+    await root.getByLabel(sizeName, {exact:true}).fill('2');
+    for (const name of ['circle', 'rectangle', 'line']) {
+      await mode(name).click();
+      await expect(mode(name)).toHaveAttribute('aria-pressed','true');
+      await expect(root.locator('.shape-dither-target')).toBeHidden();
+      const line = name === 'line';
+      const preview = await draw(page,root,line?[2,7]:[2,2],line?[13,7]:[14,13],'left',true);
+      const painted = await pixels(root);
+      expect(painted).toContain(0xff0000ff);
+      expect(painted).toContain(0xffff0000);
+      expect(painted).toEqual(preview.map((p,i)=>p || original[i]));
+      if (!line) {
+        for (let y=6;y<=9;y++) for(let x=6;x<=9;x++) {
+          expect(painted[16*y+x]).toBe(original[16*y+x]);
+        }
+        expect(painted[7*16+14]).toBe(original[7*16+14]);
+      }
+      await history(page,root,'z');
+      await expect.poll(()=>pixels(root)).toEqual(original);
+      await mode('pen').click();
+      await history(page,root,'y');
+      await expect.poll(()=>pixels(root)).toEqual(painted);
+      await history(page,root,'z');
+      await expect.poll(()=>pixels(root)).toEqual(original);
+    }
+    await mode('circle').click();
+    await root.locator('[data-dither-gradient]').click();
+    await expect(mode('circle')).toHaveAttribute('aria-pressed','true');
+    await root.locator('[data-tool-id="tool-rectangle"]').click();
+    await expect(root.getByLabel('Dither shape area',{exact:true})).toHaveValue('fill');
+    expect(errors).toEqual([]);
+  });
+}

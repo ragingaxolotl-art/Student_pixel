@@ -12,7 +12,9 @@
     this.button.addEventListener("click", () => {
       if (this.host.settings.fill !== "gradient") {
         this.host.settings.fill = "gradient";
-        this.host.settings.paint = "bucket";
+        if (this.host.settings.paint === "pen") {
+          this.host.settings.paint = "bucket";
+        }
         this.open = true;
       } else {
         this.open = !this.open;

@@ -62,12 +62,19 @@
     row,
     frame,
     overlay,
-    event
+    event,
+    outlinePaint
   ) {
     $.publish(Events.DRAG_START, [col, row]);
     this.startCol = col;
     this.startRow = row;
-    this.activeShapeStyle_ = this.getShapeStyle_();
+    this.activeShapeStyle_ = outlinePaint
+      ? {
+          mode: "empty",
+          fillColor: Constants.TRANSPARENT_COLOR,
+          dither: outlinePaint
+        }
+      : this.getShapeStyle_();
 
     // Drawing the first point of the rectangle in the fake overlay canvas:
     var penSize = pskl.app.penSizeService.getPenSize();

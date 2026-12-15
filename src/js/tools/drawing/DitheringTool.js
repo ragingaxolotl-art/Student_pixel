@@ -39,6 +39,29 @@
       pskl.UserSettings.get(pskl.UserSettings.DITHER_SETTINGS)
     );
 
+    // Reuse the shape tools' previews, Shift constraints and history without
+    // changing their saved fill options or switching away from Dither.
+    var Shape = {
+      circle: ns.Circle,
+      rectangle: ns.Rectangle,
+      line: ns.Stroke
+    }[this.ditherSettings_.paint];
+    if (Shape) {
+      this.outlineTool_ = new Shape();
+      this.outlineTool_.applyToolAt(
+        col,
+        row,
+        frame,
+        overlay,
+        event,
+        pskl.utils.DitherPaintUtils.captureShapePaint(
+          "outline",
+          this.ditherSettings_
+        )
+      );
+      return;
+    }
+
     if (this.ditherSettings_.paint === "bucket") {
       this.bucketGesture_ = {
         bucket: true,
@@ -134,12 +157,18 @@
     );
   };
   ns.DitheringTool.prototype.moveToolAt = function () {
-    if (!this.bucketGesture_) {
+    if (this.outlineTool_) {
+      this.outlineTool_.moveToolAt(...arguments);
+    } else if (!this.bucketGesture_) {
       ns.SimplePen.prototype.moveToolAt.apply(this, arguments);
     }
   };
   ns.DitheringTool.prototype.releaseToolAt = function () {
-    if (this.bucketGesture_) {
+    if (this.outlineTool_) {
+      var shape = this.outlineTool_;
+      this.outlineTool_ = null;
+      shape.releaseToolAt(...arguments);
+    } else if (this.bucketGesture_) {
       var state = this.bucketGesture_;
       this.bucketGesture_ = null;
       this.raiseSaveStateEvent(state);

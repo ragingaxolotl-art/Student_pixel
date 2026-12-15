@@ -104,3 +104,10 @@ preset returns to that pattern's texture. Pixel scale updates the preview and
 brush together. Escape or × closes the browser; arrow keys move between pattern
 cards, with Up/Down following grid rows. Smaller screens keep the preview and
 controls in a scrollable side panel.
+
+Press **T** to draw shapes directly in Dither. Beside the pen and bucket,
+choose the circle outline, rectangle outline or line. Drag to preview and
+release to draw. Hold **Shift** while dragging diagonally for a true circle
+or square. Size sets the width. The outline preserves existing pixels inside
+the shape, even if a separate shape tool is set to Fill or Both.
+These controls are also available in Lesson 2.3.

@@ -28,10 +28,18 @@
   /**
    * @override
    */
-  ns.Stroke.prototype.applyToolAt = function (col, row, frame, overlay, event) {
+  ns.Stroke.prototype.applyToolAt = function (
+    col,
+    row,
+    frame,
+    overlay,
+    event,
+    outlinePaint
+  ) {
     this.startCol = col;
     this.startRow = row;
-    this.ditherPaint_ = pskl.utils.DitherPaintUtils.shapePaint(this.toolId);
+    this.ditherPaint_ =
+      outlinePaint || pskl.utils.DitherPaintUtils.shapePaint(this.toolId);
 
     // When drawing a stroke we don't change the model instantly, since the
     // user can move his cursor to change the stroke direction and length
