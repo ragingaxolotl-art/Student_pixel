@@ -3,11 +3,11 @@
   const defaults = {
     sideWidth: 210,
     toolsWidth: 100,
-    toolsHeight: 118,
+    toolsHeight: 498,
     frameHeight: 94,
-    layerHeight: 180,
+    layerHeight: 166,
     layerWidth: 680,
-    sharedLayerWidth: 360,
+    sharedLayerWidth: 374,
     previewHeight: 200,
     transformHeight: 82,
     paletteHeight: 180,
@@ -252,6 +252,18 @@
     return document.querySelector(selectors[key]);
   };
   p.sizeKey = function (key) {
+    if (key === "frameHeight") {
+      const state = pskl.app.workspaceController.state;
+      const zone = pskl.utils.WorkspaceLayout.zone(state, "frames");
+      if (
+        state.sharedRows.includes(zone) &&
+        pskl.utils.WorkspaceLayout.zone(state, "layers") === zone &&
+        !state.collapsed.includes("frames") &&
+        !state.collapsed.includes("layers")
+      ) {
+        return "layerHeight";
+      }
+    }
     return key === "layerWidth" &&
       this.panel(key).closest(".workspace-shared-row")
       ? "sharedLayerWidth"
@@ -322,6 +334,16 @@
       96,
       Math.max(96, Math.min(500, height - 210))
     );
+    const state = pskl.app.workspaceController.state;
+    if (state.toolsStacked && (width < 1000 || state.preview === state.tools)) {
+      // Preview and Tools can be pinned in the same column.
+      // Leave room for it and the scrolling panels without losing saved sizes.
+      s.toolsHeight = clamp(
+        s.toolsHeight,
+        82,
+        Math.max(82, height - s.previewHeight - 182)
+      );
+    }
     this.actual = s;
     const vars = {
       "--workspace-side-width": s.sideWidth,
@@ -444,6 +466,11 @@
       sizeKey === "sharedLayerWidth"
         ? this.panel(key).parentElement.clientWidth / 2
         : defaults[sizeKey];
+    this.layout_();
+    this.save();
+  };
+  p.resetAll = function () {
+    this.sizes = { ...defaults };
     this.layout_();
     this.save();
   };

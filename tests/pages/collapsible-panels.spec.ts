@@ -14,7 +14,7 @@ test('all eight panels collapse to accessible headers and reopen at their previo
  for(const [id,name,body] of [['tools','Tools','.sticky-section-wrap'],['preview','Preview','#animated-preview-container'],['frames','Frames','.preview-list-wrapper'],['layers','Layers','.layers-list-container'],['transform','Transform','.tools-wrapper'],['palettes','Palettes','.palettes-list-colors'],['studios','Studios','.studio-launchers'],['options','Layer options','#layer-options']]) {
   const before=await height(page,id);expect(before).toBeGreaterThan(32);
   await toggle(page,name);
-  if(id==='tools') {
+  if(id==='tools' && !(await page.locator('.workspace-stacked-tools').count())) {
     expect((await panel(page,id).boundingBox())!.width).toBe(54);
     expect(await height(page,id)).toBe(before);
   } else expect(await height(page,id)).toBeLessThan(34);
@@ -54,6 +54,8 @@ test('collapsed preview hides its tabs and preserves an unfinished effect; openi
 
 test('toolbar spans the full height and bottom rows stay between the sidebars at wide and narrow sizes',async({page})=>{
  await openEditor(page);
+ await page.getByRole('button',{name:'Move Tools panel',exact:true}).click();
+ await page.getByRole('button',{name:'Use full-height Tools column',exact:true}).click();
  for(const width of [1440,900]) {
   await page.setViewportSize({width,height:850});
   const boxes=await page.evaluate(()=>{

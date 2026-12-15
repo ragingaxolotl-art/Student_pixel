@@ -66,7 +66,7 @@ test('drop beside Frames, stack the panels, and move either one out again',async
   await expect(panel(page,'frames')).toHaveAttribute('data-dock-zone','top');await expect(panel(page,'layers')).toHaveAttribute('data-dock-zone','bottom');
 });
 test('Escape cancels sharing; the split fits smaller windows',async({page})=>{
-  await openEditor(page);await start(page,'Layers');
+  await openEditor(page);await menu(page,'Layers','Stack Frames and Layers');await start(page,'Layers');
   const b=(await page.locator('[data-drop-zone="beside-panel"]').boundingBox())!;
   await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.keyboard.press('Escape');await page.mouse.up();
   await expect(page.locator('.workspace-shared-row')).toHaveCount(0);

@@ -17,8 +17,12 @@ async function move(page: Page, name: string, side: string) {
 test('every panel resizes, layer height grows without growing frames, and sizes survive reload', async ({page}) => {
   await page.setViewportSize({width:1440,height:1000});
   await openEditor(page);
+  await page.getByRole('button', {name:'Move Tools panel',exact:true}).click();
+  await page.getByRole('button', {name:'Use full-height Tools column',exact:true}).click();
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   await expect(page.locator('.workspace-resize')).toHaveCount(10);
+  await page.getByRole('button', {name:'Move Layers panel',exact:true}).click();
+  await page.getByRole('button', {name:'Stack Frames and Layers',exact:true}).click();
   const layers = await height(page,'.layers-column'), frames = await height(page,'.frames-column');
   await drag(page,'layerHeight',0,-60);
   expect(await height(page,'.layers-column')).toBe(layers+60);
@@ -55,6 +59,8 @@ test('every panel resizes, layer height grows without growing frames, and sizes 
 test('resize handles follow panels moved to the other side or above the canvas', async ({page}) => {
   await page.setViewportSize({width:1440,height:1000});
   await openEditor(page);
+  await page.getByRole('button', {name:'Move Tools panel',exact:true}).click();
+  await page.getByRole('button', {name:'Use full-height Tools column',exact:true}).click();
   await move(page,'Preview','left');
   await move(page,'Tools','right');
   await move(page,'Layers','top');

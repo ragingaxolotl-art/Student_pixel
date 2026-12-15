@@ -21,7 +21,9 @@ test('side frames scroll vertically and select the right cel; Layers and other b
  await page.evaluate(()=>{const c=window.pskl.app.piskelController;for(let i=1;i<12;i++)c.addFrame();});
  await move(page,'Frames','left');await expect(page.locator('.frames-column')).toHaveAttribute('data-dock-zone','left');
  await page.locator('.preview-tile .tile-count').last().click();expect(await page.evaluate(()=>window.pskl.app.piskelController.getCurrentFrameIndex())).toBe(11);
- await move(page,'Layers','right');await move(page,'Palettes','bottom');await move(page,'Transform','bottom');await move(page,'Tools','top');
+ await move(page,'Layers','right');await move(page,'Palettes','bottom');await move(page,'Transform','bottom');
+ await page.evaluate(()=>window.pskl.UserSettings.set(window.pskl.UserSettings.WORKSPACE_LAYOUT,{toolsHeight:118}));
+ await move(page,'Tools','top');
  const grip=page.getByRole('separator',{name:'Resize tools height',exact:true});await expect(grip).toBeVisible();const before=(await page.locator('#tool-section').boundingBox())!.height;await grip.focus();await page.keyboard.press('ArrowDown');expect((await page.locator('#tool-section').boundingBox())!.height).toBe(before+10);
  const state=await page.evaluate(()=>window.pskl.app.workspaceController.state);await page.reload();await expect(page.locator('.workspace-sized')).toBeVisible();expect(await page.evaluate(()=>window.pskl.app.workspaceController.state)).toEqual(state);
  await page.screenshot({path:test.info().outputPath('panels-on-all-edges.png')});

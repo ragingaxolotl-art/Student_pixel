@@ -82,8 +82,9 @@ test('drag frames and layers above the canvas, reorder, then restore the default
   const restored = (await panel(page, 'frames').boundingBox())!;
 
   const tools = (await panel(page, 'tools').boundingBox())!;
-  expect(restored.x).toBeCloseTo(tools.x + tools.width, 0);
-  expect(tools.y + tools.height).toBe(795);
+  expect(restored.x).toBeCloseTo(tools.x + tools.width + 5, 0);
+  expect(tools.height).toBe(498);
+  await expect(page.locator(".workspace-shared-row")).toBeVisible();
 });
 
 test('move preview and toolbar, draw, and keep preview pinned during effects editing', async ({ page, baseURL }) => {
@@ -139,7 +140,9 @@ test('narrow windows share one side column and restore both sides when widened',
   await open(page, baseURL);
   await dock(page, 'Transform', 'left');
   await page.setViewportSize({ width: 900, height: 650 });
-  await expect.poll(() => side(page, 'transform')).toBe('right');
+  await expect.poll(() => side(page, 'transform')).toBe('left');
+  await expect.poll(() => side(page, 'preview')).toBe('left');
+  await expect(handle(page, 'Transform')).toBeVisible();
   expect((await state(page)).left).toEqual(['transform']);
   expect((await page.locator('#drawing-canvas-container').boundingBox())!.width).toBeGreaterThan(500);
   await page.setViewportSize({ width: 1280, height: 800 });

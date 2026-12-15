@@ -380,6 +380,9 @@
   proto.commit = function (next, message) {
     this.state = next;
     this.render();
+    if (pskl.app.workspaceSizeController) {
+      pskl.app.workspaceSizeController.layout_();
+    }
     this.status.textContent = message + ". Saving layout…";
     pskl.utils.PreferenceStorage.write(Layout.storageKey, next).then(
       function (where) {
@@ -466,6 +469,7 @@
       pskl.app.workspaceSizeController.save();
     }
     this.commit(next, names[id] + " docked below Tools");
+    this.docks[side].scroll.scrollTop = 0;
   };
   proto.shareRow = function (id, zone) {
     var other = id === "frames" ? "layers" : "frames";
@@ -582,6 +586,7 @@
       "Reset layout",
       function () {
         this.commit(Layout.defaults(), "Default layout restored");
+        pskl.app.workspaceSizeController.resetAll();
         this.handles[id].focus({ preventScroll: true });
       }.bind(this)
     );

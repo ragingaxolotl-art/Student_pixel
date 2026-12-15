@@ -7,13 +7,13 @@
     return {
       version: 1,
       tools: "left",
-      toolsStacked: false,
+      toolsStacked: true,
       preview: "right",
       left: [],
       right: sides.slice(),
       top: [],
       bottom: rows.slice(),
-      sharedRows: [],
+      sharedRows: ["bottom"],
       collapsed: []
     };
   };

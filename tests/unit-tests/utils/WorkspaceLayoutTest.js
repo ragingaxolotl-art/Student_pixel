@@ -1,7 +1,9 @@
 describe("Workspace layout", function () {
   var layout = pskl.utils.WorkspaceLayout;
-  it("starts with the preview on the right and bottom frames above layers", function () {
+  it("starts with wide Tools, a shared bottom bar, and Preview on the right", function () {
     var state = layout.defaults();
+    expect(state.toolsStacked).toBe(true);
+    expect(state.sharedRows).toEqual(["bottom"]);
     expect(state.preview).toBe("right");
     expect(state.bottom).toEqual(["frames", "layers"]);
   });
@@ -33,7 +35,10 @@ describe("Workspace layout", function () {
   });
   it("ignores unknown preference versions and invalid arrays", function () {
     expect(layout.normalize({version:2})).toEqual(layout.defaults());
-    expect(layout.normalize({version:1, left:{}, right:null})).toEqual(layout.defaults());
+    var repaired = layout.normalize({version:1, left:{}, right:null});
+    expect(repaired.bottom).toEqual(["frames", "layers"]);
+    expect(repaired.toolsStacked).toBe(false);
+    expect(repaired.sharedRows).toEqual([]);
   });
   it("adds Studios beside Palettes without resetting an older workspace", function () {
     var state = layout.normalize({version:1,tools:"right",preview:"left",left:["transform"],right:["palettes","options"],top:["layers"],bottom:["frames"]});

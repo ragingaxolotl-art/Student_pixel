@@ -101,7 +101,8 @@ test("switching layers and visibility preserve the whole workspace and both scro
   expect(await right.evaluate((e) => e.scrollTop)).toBe(rightScroll);
   await page.evaluate(() =>
     window.pskl.UserSettings.set(window.pskl.UserSettings.WORKSPACE_LAYOUT, {
-      layerWidth: 280
+      layerWidth: 280,
+      sharedLayerWidth: 280
     })
   );
   await list.evaluate((e) => {
