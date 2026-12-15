@@ -656,7 +656,7 @@ test("animator controls remain reachable in a smaller window and the bottom layo
     };
   });
   expect(layout.frames).toBeGreaterThanOrEqual(layout.canvas - 2);
-  expect(layout.layers).toBeGreaterThanOrEqual(layout.frameBottom - 2);
+  expect(layout.layers).toBe(layout.frames);
 });
 
 test("removing an ordinary parent keeps its surviving branch in its current and saved poses", async ({

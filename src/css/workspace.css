@@ -341,7 +341,7 @@
 }
 #tool-section.workspace-panel .sticky-section-wrap {
   display: flex;
-  align-items: center;
+  align-items: safe center;
   flex: 1;
   min-height: 0;
   height: auto;

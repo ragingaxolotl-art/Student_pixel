@@ -17,7 +17,7 @@ test('project-path assets load and frames/layers stay beneath the drawing area',
     return { canvasBottom:canvas.bottom, framesTop:frames.top, framesBottom:frames.bottom, layersTop:layers.top };
   });
   expect(layout.framesTop).toBeGreaterThanOrEqual(layout.canvasBottom - 2);
-  expect(layout.layersTop).toBeGreaterThanOrEqual(layout.framesBottom - 2);
+  expect(layout.layersTop).toBe(layout.framesTop);
   expect(failures).toEqual([]); expect(errors).toEqual([]);
 });
 
