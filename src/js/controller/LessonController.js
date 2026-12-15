@@ -1,11 +1,12 @@
 // Included only in the original editor. Ordinary editor links are unaffected.
 (function () {
-  if (new URLSearchParams(window.location.search).get("lesson") !== "2.2") {
+  const lesson = window.piskelLesson;
+  if (!lesson) {
     return;
   }
 
   // The normal build gives the lesson its own browser backup database.
-  pskl.UserSettings.storagePrefix_ = "LESSON_22_PISKEL_";
+  pskl.UserSettings.storagePrefix_ = `LESSON_${lesson.id.replace(".", "")}_PISKEL_`;
   // A fresh lesson database must not migrate or remove the regular editor's
   // older browser saves. Lesson recovery uses its separate backup database.
   pskl.database.migrate.MigrateLocalStorageToIndexedDb.migrate = function () {
@@ -97,14 +98,28 @@
     const controller = app.piskelController;
     const workspace = document.querySelector("#main-wrapper");
     const header = document.querySelector(".fake-piskelapp-header");
+    // Keep the initialized Normal controls and their event listeners.
+    const dither = lesson.dither
+      ? [
+          ...header.querySelectorAll(
+            "#shape-dither-options, #dither-options, #dither-gradient-panel"
+          )
+        ]
+      : [];
     header.replaceChildren();
     header.classList.add("lesson-header");
     header.innerHTML =
-      '<div class="lesson-title"><strong>Lesson 2.2</strong><span>Vase Lighting · Normal Piskel</span></div>' +
-      '<p class="lesson-status" role="status">Loading the vase project…</p>' +
+      `<div class="lesson-title"><strong>Lesson ${lesson.id}</strong><span>${lesson.title} · Normal Piskel</span></div>` +
+      '<p class="lesson-status" role="status"></p>' +
       '<div class="lesson-actions"><button type="button" data-lesson-reset>Reset project</button>' +
       '<button type="button" data-lesson-backups disabled>Browser backups</button>' +
       '<button type="button" class="button-primary" data-lesson-save disabled>Save as GIF</button></div>';
+    if (lesson.dither) {
+      const row = document.createElement("div");
+      row.className = "lesson-dither";
+      row.append(...dither);
+      header.append(row);
+    }
     const reset = header.querySelector("[data-lesson-reset]");
     const save = header.querySelector("[data-lesson-save]");
     const status = header.querySelector(".lesson-status");
@@ -127,10 +142,10 @@
       busy = true;
       reset.disabled = save.disabled = backups.disabled = true;
       workspace.inert = true;
-      status.textContent = "Loading the vase project…";
+      status.textContent = `Loading the ${lesson.subject} project…`;
       try {
         if (!template) {
-          const response = await fetch("lessons/vase-lighting.piskel", {
+          const response = await fetch(`lessons/${lesson.file}`, {
             cache: "no-cache"
           });
           if (!response.ok) {
@@ -170,12 +185,12 @@
         workspace.inert = false;
         save.disabled = false;
         backups.disabled = false;
-        status.textContent =
-          "Save a GIF to submit. Browser backups keep editable work on this device.";
+        status.textContent = lesson.dither
+          ? "Press T for dithering. Back up editable work in this browser. Save a GIF to submit."
+          : "Save a GIF to submit. Browser backups keep editable work on this device.";
         pskl.lessonReady = true;
       } catch (_error) {
-        status.textContent =
-          "Could not load the vase. Choose Reset project to retry.";
+        status.textContent = `Could not load the ${lesson.subject}. Choose Reset project to retry.`;
         template = null;
       } finally {
         busy = false;
@@ -196,7 +211,7 @@
       if (
         !pskl.lessonReady ||
         window.confirm(
-          "Reset Lesson 2.2 to the original vase? Your current changes will be removed. Use Browser backups first to keep an editable copy, or Save as GIF to keep an image."
+          `Reset Lesson ${lesson.id} to the original ${lesson.subject}? Your current changes will be removed. Use Browser backups first to keep an editable copy, or Save as GIF to keep an image.`
         )
       ) {
         restore();

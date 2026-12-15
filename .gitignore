@@ -11,6 +11,7 @@ src/img/icons@2x.png
 src/css/icons.css
 *.piskel
 !lessons/vase-lighting.piskel
+!lessons/shadows-and-light.piskel
 *.glb
 *.zip
 

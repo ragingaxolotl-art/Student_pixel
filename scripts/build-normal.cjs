@@ -9,6 +9,11 @@ const { build } = require('vite');
 const concatScripts = require('../vite-plugins/concat-scripts');
 const htmlInclude = require('../vite-plugins/html-include');
 
+const lessons = [
+  { id: '2.2', title: 'Vase Lighting', file: 'vase-lighting.piskel', subject: 'vase', dither: false },
+  { id: '2.3', title: 'Lights and Shadows', file: 'shadows-and-light.piskel', subject: 'sphere', dither: true }
+];
+
 async function main() {
   const root = path.resolve(__dirname, '..');
   const archive = fs.readFileSync(path.join(root, 'vendor/piskel-original.zip'));
@@ -40,10 +45,10 @@ async function main() {
   for (const file of ditherFiles) {
     fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
   }
-  // Lessons retain the original brush; only the regular Normal editor opts in.
+  // Only the vase lesson uses the original brush and shapes.
   for (const tool of ['DitheringTool', 'ShapeTool', 'Rectangle', 'Circle', 'Stroke']) {
     const file = 'js/tools/drawing/' + tool + '.js';
-    write(file, read(file) + '\nif (new URLSearchParams(location.search).get("lesson") !== "2.2") {\n' +
+    write(file, read(file) + '\nif (window.piskelLesson?.dither !== false) {\n' +
       fs.readFileSync(path.join(root, 'src', file), 'utf8') +
       (tool === 'ShapeTool' ? '\npskl.tools.drawing.ShapeTool.prototype.outlineOnly_ = true;\n' : '') + '\n}\n');
   }
@@ -64,15 +69,15 @@ async function main() {
   const penInit = 'this.penSizeController.init();';
   if (!appInit.includes(penInit)) throw new Error('Original pen-size initialization not found');
   write('js/app.js', read('js/app.js').replace(penInit, penInit +
-    '\n      if (new URLSearchParams(location.search).get("lesson") !== "2.2") {\n        this.normalDitherController = new pskl.controller.NormalDitherController();\n        this.normalDitherController.init();\n      }'));
+    '\n      if (window.piskelLesson?.dither !== false) {\n        this.normalDitherController = new pskl.controller.NormalDitherController();\n        this.normalDitherController.init();\n      }'));
   // Keep browser saves and backups separate from the enhanced editor's data.
   for (const file of ['js/database/PiskelDatabase.js', 'js/database/BackupDatabase.js']) {
     write(file, read(file).replace(/PiskelDatabase/g, 'NormalPiskelDatabase').replace(/PiskelSessionsDatabase/g, 'NormalPiskelSessionsDatabase'));
     write(file, read(file).replace(/var DB_NAME = "([^"]+)";/, (_, name) =>
-      `var DB_NAME = new URLSearchParams(location.search).get('lesson') === '2.2' ? '${name.replace('Normal', 'Lesson22')}' : '${name}';`));
+      `var DB_NAME = window.piskelLesson ? 'Lesson' + window.piskelLesson.id.replace('.', '') + '${name.replace('Normal', '')}' : '${name}';`));
   }
   write('js/controller/dialogs/backups/steps/SelectSession.js', read('js/controller/dialogs/backups/steps/SelectSession.js').replace(
-    'session.id === pskl.app.sessionId', "session.id === pskl.app.sessionId && new URLSearchParams(location.search).get('lesson') !== '2.2'"
+    'session.id === pskl.app.sessionId', "session.id === pskl.app.sessionId && !window.piskelLesson"
   ));
   // The public constructor names must stay compatible with upstream callers.
   write('js/database/PiskelDatabase.js', read('js/database/PiskelDatabase.js').replace(/ns.NormalPiskelDatabase/g, 'ns.PiskelDatabase'));
@@ -98,9 +103,12 @@ async function main() {
 `);
   write('index.html', read('index.html').replace('<head>', `<head>
   <script>
-    if (new URLSearchParams(window.location.search).get('lesson') === '2.2') {
+    window.piskelLesson = ${JSON.stringify(lessons)}.find(
+      lesson => lesson.id === new URLSearchParams(location.search).get('lesson')
+    );
+    if (window.piskelLesson) {
       document.documentElement.classList.add('lesson-mode');
-      document.title = 'Lesson 2.2 · Vase Lighting';
+      document.title = 'Lesson ' + window.piskelLesson.id + ' · ' + window.piskelLesson.title;
     } else if(window.top===window.self){window.location.replace('../?editor=normal');}
   </script>`));
   write('templates/debug-header.html', read('templates/debug-header.html').replace('href="index.html"', 'href="../?editor=normal"'));
@@ -127,7 +135,9 @@ async function main() {
   });
   fs.copyFileSync(path.join(staging, 'LICENSE'), path.join(root, 'dest/prod/normal/LICENSE.txt'));
   fs.mkdirSync(path.join(root, 'dest/prod/normal/lessons'), {recursive: true});
-  fs.copyFileSync(path.join(root, 'lessons/vase-lighting.piskel'), path.join(root, 'dest/prod/normal/lessons/vase-lighting.piskel'));
+  for (const {file} of lessons) {
+    fs.copyFileSync(path.join(root, 'lessons', file), path.join(root, 'dest/prod/normal/lessons', file));
+  }
   console.log('Built Normal Piskel from upstream e394f4fd with shared versioned downloads.');
 }
 main().catch((error) => { console.error(error); process.exitCode = 1; });

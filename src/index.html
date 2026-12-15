@@ -8,8 +8,9 @@
   <meta name="author" content="Julian Descottes">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>
-    if (new URLSearchParams(window.location.search).get('lesson') === '2.2') {
-      window.location.replace('normal/index.html?lesson=2.2');
+    const lessonId = new URLSearchParams(window.location.search).get('lesson');
+    if (lessonId === '2.2' || lessonId === '2.3') {
+      window.location.replace('normal/index.html?lesson=' + lessonId);
     }
   </script>
 </head>

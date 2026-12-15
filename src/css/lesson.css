@@ -159,3 +159,36 @@
     margin-top: 176px;
   }
 }
+
+.lesson-mode .lesson-header.normal-dither-header {
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.lesson-dither {
+  display: flex;
+  align-items: center;
+  flex-basis: 100%;
+  gap: 8px;
+}
+
+.lesson-header:not(.normal-dither-active) .lesson-dither,
+.lesson-header.normal-dither-active .lesson-status {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .lesson-dither .dither-controls {
+    top: 100%;
+  }
+}
+
+@media (max-width: 500px) {
+  .lesson-mode .lesson-header.normal-dither-header {
+    padding: 4px 8px;
+    gap: 3px;
+  }
+  .lesson-dither {
+    gap: 4px;
+  }
+}

@@ -1,0 +1,105 @@
+import {test, expect, type Page} from '@playwright/test';
+import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {parseGIF, decompressFrames} from 'gifuct-js';
+
+const artwork = (page: Page) => page.evaluate(() => window.pskl.utils.SharedProjectState.capture().project);
+async function openLesson(page: Page) {
+  await page.goto('./?lesson=2.3');
+  await page.waitForFunction(() => window.pskl?.lessonReady);
+  await expect(page.locator('#loading-mask')).toBeHidden();
+}
+
+test('Lesson 2.3 loads the supplied layers and keeps Normal Piskel dither controls', async ({page}) => {
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await openLesson(page);
+  await expect(page).toHaveTitle('Lesson 2.3 · Lights and Shadows');
+  await expect(page.locator('.lesson-actions button')).toHaveText(['Reset project','Browser backups','Save as GIF']);
+  await expect(page.locator('iframe, .new-piskel-desktop')).toHaveCount(0);
+  const file = await page.request.get(new URL('lessons/shadows-and-light.piskel',page.url()).href);
+  expect(createHash('sha256').update(await file.body()).digest('hex')).toBe('8d84ad80b08140cae7df999530065795b256fdfbc4ebb1c77f5d5526c60f3838');
+  const initial = await artwork(page);
+  expect(initial).toMatchObject({width:128,height:128,layers:[{name:'Table'},{name:'Layer 1'}]});
+  expect(await page.evaluate(() => window.pskl.app.piskelController.getCurrentLayer().getName())).toBe('Layer 1');
+  await page.keyboard.press('t');
+  await expect(page.locator('.dither-pattern-trigger')).toBeVisible();
+  await page.screenshot({path:test.info().outputPath('lesson23.png')});
+  await page.locator('.dither-pattern-trigger').click();
+  await expect(page.locator('[data-dither-pattern]')).toHaveCount(273);
+  await page.locator('.dither-browser-close').click();
+  await page.locator('[data-dither-gradient]').click();
+  await expect(page.locator('#dither-gradient-panel')).toBeVisible();
+  await page.locator('.normal-dither-close').click();
+  for (const width of [768, 375, 320]) {
+    await page.setViewportSize({width,height:800});
+    await page.locator('.dither-compact').click();
+    await expect(page.locator('.dither-pattern-trigger')).toBeInViewport();
+    await page.locator('.dither-compact').click();
+    await expect(page.locator('[data-lesson-save]')).toBeInViewport();
+    await page.screenshot({path:test.info().outputPath('width-'+width+'.png')});
+  }
+  expect(await artwork(page)).toEqual(initial);
+  expect(errors).toEqual([]);
+});
+
+test('dither edits survive GIF export, manual backup, reset and recovery', async ({page}) => {
+  await openLesson(page);
+  await page.waitForFunction(() => window.pskl.app.backupService.backupDatabase.db);
+  expect(await page.evaluate(() => window.pskl.app.backupService.backupDatabase.db.name)).toBe('Lesson23PiskelSessionsDatabase');
+  const before = await artwork(page);
+  await page.locator('[data-tool-id="tool-dithering"]').click();
+  await page.getByLabel('Dither brush size (pixels)').fill('8');
+  await page.evaluate(() => {
+    const { $, Events } = window as any;
+    $.publish(Events.SELECT_PRIMARY_COLOR, ['#204070']);
+    $.publish(Events.SELECT_SECONDARY_COLOR, ['#8ab2e7']);
+  });
+  const point = await page.evaluate(() => window.pskl.app.drawingController.getScreenCoordinates(64,64));
+  await page.mouse.click(point.x,point.y);
+  const edited = await artwork(page);
+  expect(edited.layers[0]).toEqual(before.layers[0]);
+  expect(edited.layers[1]).not.toEqual(before.layers[1]);
+  const rgb = await page.evaluate(() => {
+    const c=window.pskl.app.piskelController.renderFrameAt(0,true);
+    return Array.from(c.getContext('2d').getImageData(63,64,2,1).data);
+  });
+  expect([rgb.slice(0,4),rgb.slice(4)].sort()).toEqual([[32,64,112,255],[138,178,231,255]].sort());
+  await page.locator('[data-lesson-save]').click();
+  await page.getByLabel('Name',{exact:true}).fill('Sphere');
+  await page.getByLabel('Version',{exact:true}).fill('2.3');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download',exact:true}).click();
+  const file=await download;
+  expect(file.suggestedFilename()).toBe('Sphere-v2.3.gif');
+  const bytes=await readFile((await file.path())!);
+  const gif=parseGIF(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+  expect([gif.lsd.width,gif.lsd.height]).toEqual([128,128]);
+  const offset=(64*128+63)*4;
+  expect(Array.from(decompressFrames(gif,true)[0].patch.slice(offset,offset+8))).toEqual(rgb);
+  const saved = await artwork(page);
+  expect(saved.layers).toEqual(edited.layers);
+  await page.locator('[data-lesson-backups]').click();
+  await page.locator('[data-lesson-backup-now]').click();
+  await expect(page.locator('.lesson-backup-actions [role=status]')).toContainText('backed up');
+  await expect(page.locator('.session-item')).toHaveCount(1);
+  const checkpointId = await page.evaluate(async () => {
+    const app = window.pskl.app;
+    const snapshots = await app.backupService.getSnapshotsBySessionId(app.sessionId);
+    const current = window.pskl.utils.serialization.Serializer.serialize(app.piskelController.getPiskel());
+    return snapshots.find(snapshot => snapshot.serialized === current).id;
+  });
+  await page.keyboard.press('Escape');
+  page.once('dialog',d=>d.accept());
+  await page.locator('[data-lesson-reset]').click();
+  await expect(page.locator('[data-lesson-save]')).toBeEnabled();
+  expect(await artwork(page)).toEqual(before);
+  await page.reload();
+  await page.waitForFunction(() => window.pskl?.lessonReady);
+  await page.locator('[data-lesson-backups]').click();
+  await page.getByRole('button',{name:'View',exact:true}).click();
+  page.once('dialog',d=>d.accept());
+  await page.locator(`.snapshot-item[data-snapshot-id="${checkpointId}"]`).getByRole('button',{name:'Load',exact:true}).click();
+  await expect(page.locator('#dialog-container-wrapper')).not.toHaveClass(/\bshow\b/);
+  expect(await artwork(page)).toEqual(saved);
+});
