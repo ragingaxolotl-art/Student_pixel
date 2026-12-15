@@ -4,6 +4,9 @@ import path from 'node:path';
 declare global { interface Window { pskl: any; } }
 export async function openEditor(page: Page) {
   await page.goto('./');
+  await waitForEditorReady(page);
+}
+export async function waitForEditorReady(page: Page) {
   await expect(page.locator('.workspace-sized')).toBeVisible();
   await expect(page.locator('#loading-mask')).toBeHidden();
   await expect(page.locator('#drawing-canvas-container .drawing-canvas')).toBeVisible();

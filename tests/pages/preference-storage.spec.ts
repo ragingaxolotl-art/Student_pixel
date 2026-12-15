@@ -1,5 +1,5 @@
 import {test,expect,Page} from '@playwright/test';
-import {openEditor} from './editor-helpers';
+import {openEditor,waitForEditorReady} from './editor-helpers';
 async function normalFrame(page:Page) {
  await expect(page.locator('#normal-piskel-editor')).toBeVisible();
  const root=(await(await page.locator('#normal-piskel-editor').elementHandle())!.contentFrame())!;
@@ -41,7 +41,7 @@ for(const mode of ['custom','normal'])test(`${mode}: full preference storage res
  expect(await root.evaluate(()=>localStorage.getItem('PEN_SIZE'))).toBe('2');
  expect(await root.evaluate(()=>localStorage.getItem('NORMAL_PISKEL_PEN_SIZE'))).toBe('3');
  expect(await root.evaluate(()=>localStorage.getItem('piskel.existing-artwork'))).toBe('unchanged-artwork');
- await page.reload();if(mode==='normal')root=await normalFrame(page);
+ await page.reload();if(mode==='normal')root=await normalFrame(page);else await waitForEditorReady(page);
  await expect.poll(()=>root.evaluate(()=>window.pskl?.UserSettings.get('PEN_SIZE'))).toBe(4);
  await expect(root.locator('.pen-size-option[data-size="4"]')).toHaveClass(/selected/);
  expect(await root.evaluate(()=>localStorage.getItem('piskel.palettes'))).toBe('[]');expect(errors).toEqual([]);
@@ -141,7 +141,7 @@ for(const mode of ['custom','normal'])test(`${mode}: palette recovery preserves 
  await root.locator('.palettes-list-select').selectOption('__current-colors');
  const key=(mode==='normal'?'NORMAL_PISKEL_':'')+'SELECTED_PALETTE';
  await expect.poll(()=>stored(root,key)).toBe(JSON.stringify('__current-colors'));
- await page.reload();if(mode==='normal')root=await normalFrame(page);
+ await page.reload();if(mode==='normal')root=await normalFrame(page);else await waitForEditorReady(page);
  await expect.poll(()=>root.evaluate(()=>window.pskl?.app.paletteService.getPalettes().some((p:any)=>p.name==='Preserved palette'))).toBe(true);
  await expect(root.locator('.palettes-list-select')).toHaveValue('__current-colors');
  expect(await root.evaluate(()=>localStorage.getItem('piskel.palettes'))).toBe('[]');
