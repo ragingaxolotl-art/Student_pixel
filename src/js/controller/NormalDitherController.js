@@ -21,6 +21,9 @@
     this.options.gradientController.button.addEventListener("click", () => {
       this.options.collapse_();
     });
+    this.options.gradientController.expand.addEventListener("click", () => {
+      this.options.collapse_();
+    });
     this.initWindow();
     $.subscribe(Events.TOOL_SELECTED, () => this.render());
     $.subscribe(Events.PEN_SIZE_CHANGED, () => this.render());
@@ -56,6 +59,7 @@
     close.textContent = "×";
     close.dataset.gradientAction = "close";
     close.setAttribute("aria-label", "Close Dither gradient settings");
+    close.title = "Hide settings and keep painting with the gradient";
     this.geometry = Store.read(geometryKey) || {
       y: 48,
       width: 300,

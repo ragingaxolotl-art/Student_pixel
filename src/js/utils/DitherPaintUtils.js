@@ -142,6 +142,10 @@
           ? value.paint
           : "pen",
         fill: value.fill === "gradient" ? "gradient" : "pattern",
+        restorePen:
+          value.restorePen === true &&
+          value.fill === "gradient" &&
+          value.paint === "bucket",
         gradient: gradient(value.gradient)
       });
     },

@@ -5,21 +5,29 @@
     this.host = host;
     this.root = document.querySelector("#dither-gradient-panel");
     this.button = host.root.querySelector("[data-dither-gradient]");
+    this.expand = host.root.querySelector(".dither-gradient-expand");
     this.open = false;
   };
   var p = ns.DitherGradientController.prototype;
   p.init = function () {
     this.button.addEventListener("click", () => {
-      if (this.host.settings.fill !== "gradient") {
-        this.host.settings.fill = "gradient";
-        if (this.host.settings.paint === "pen") {
-          this.host.settings.paint = "bucket";
-        }
-        this.open = true;
-      } else {
-        this.open = !this.open;
+      const settings = this.host.settings;
+      if (settings.fill === "gradient") {
+        this.disable();
+        return;
       }
+      settings.fill = "gradient";
+      if (this.host.toolId === "tool-dithering" && settings.paint === "pen") {
+        settings.restorePen = true;
+        settings.paint = "bucket";
+      }
+      this.open = true;
       this.host.save_();
+      this.reveal();
+    });
+    this.expand.addEventListener("click", () => {
+      this.open = !this.open;
+      this.render();
       this.reveal();
     });
     this.root.addEventListener("input", (e) => {
@@ -44,6 +52,14 @@
       }
       var action = button.dataset.gradientAction,
         stops = this.host.settings.gradient.stops;
+      if (action === "off") {
+        this.disable();
+        const target = this.button.getClientRects().length
+          ? this.button
+          : this.host.root.querySelector(".dither-compact");
+        target.focus({ preventScroll: true });
+        return;
+      }
       if (action === "close") {
         this.open = false;
         this.render();
@@ -92,6 +108,11 @@
       }
     });
   };
+  p.disable = function () {
+    this.host.settings.fill = "pattern";
+    this.open = false;
+    this.host.save_();
+  };
   p.reveal = function () {
     if (this.root.hidden) {
       return;
@@ -119,13 +140,18 @@
     var settings = this.host.settings,
       stops = settings.gradient.stops,
       container = this.root.querySelector(".dither-gradient-stops");
-    this.root.hidden =
-      this.host.root.hidden || settings.fill !== "gradient" || !this.open;
-    this.button.setAttribute(
-      "aria-pressed",
-      String(settings.fill === "gradient")
-    );
-    this.button.setAttribute("aria-expanded", String(!this.root.hidden));
+    const active = settings.fill === "gradient";
+    this.root.hidden = this.host.root.hidden || !active || !this.open;
+    this.button.setAttribute("aria-pressed", String(active));
+    this.button.textContent = active ? "Gradient on" : "Gradient off";
+    this.button.title = active ? "Turn off gradient" : "Turn on gradient";
+    this.expand.hidden = !active;
+    this.expand.setAttribute("aria-expanded", String(!this.root.hidden));
+    this.expand.title = this.root.hidden
+      ? "Show gradient controls"
+      : "Hide gradient controls";
+    this.expand.setAttribute("aria-label", this.expand.title);
+    this.expand.textContent = this.root.hidden ? "▾" : "▴";
     this.root.querySelectorAll("[data-gradient-field]").forEach((input) => {
       input.value = settings.gradient[input.dataset.gradientField];
     });

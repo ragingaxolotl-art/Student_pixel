@@ -24,9 +24,28 @@
   border-color: gold;
   background: #514b2a;
 }
-.dither-options .dither-gradient-button {
+.dither-gradient-controls {
+  display: flex;
+  gap: 2px;
+  white-space: nowrap;
+}
+.dither-gradient-controls button {
   height: 30px;
   padding: 3px 5px;
+  cursor: pointer;
+}
+.dither-options .dither-gradient-expand {
+  width: 23px;
+  font-size: 14px;
+}
+.dither-gradient-body [data-gradient-action="off"] {
+  display: block;
+  width: 100%;
+  padding: 5px;
+  margin-bottom: 6px;
+  color: gold;
+  border-color: gold;
+  font-weight: bold;
   cursor: pointer;
 }
 #dither-gradient-panel[hidden],

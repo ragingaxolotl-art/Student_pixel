@@ -88,6 +88,7 @@
         this.close_();
         this.trigger.focus({ preventScroll: true });
       } else if (paint) {
+        this.settings.restorePen = false;
         this.settings.paint = paint.dataset.ditherPaint;
         this.save_();
       } else if (choice) {
@@ -617,6 +618,11 @@
   };
 
   ns.DitherOptionsController.prototype.save_ = function () {
+    // Undo the automatic switch to bucket only if the user kept it.
+    if (this.settings.fill !== "gradient" && this.settings.restorePen) {
+      this.settings.paint = "pen";
+      this.settings.restorePen = false;
+    }
     this.settings = pskl.utils.DitherPaintUtils.settings(this.settings);
     pskl.UserSettings.set(pskl.UserSettings.DITHER_SETTINGS, {
       ...this.settings

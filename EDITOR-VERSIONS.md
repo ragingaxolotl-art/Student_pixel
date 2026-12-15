@@ -111,3 +111,10 @@ release to draw. Hold **Shift** while dragging diagonally for a true circle
 or square. Size sets the width. The outline preserves existing pixels inside
 the shape, even if a separate shape tool is set to Fill or Both.
 These controls are also available in Lesson 2.3.
+
+Click **Gradient off** to enable the gradient and **Gradient on** to switch
+back to the selected pattern or density. **Turn off gradient** in the panel
+does the same. The arrow shows or hides settings while keeping the gradient
+active. Turning it off preserves stops and direction. If the editor switched
+the pen to the bucket automatically, the pen returns unless you picked a
+different drawing mode.

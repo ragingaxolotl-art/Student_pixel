@@ -26,3 +26,7 @@ For patterned outlines, press **T** and choose the circle, square or line
 beside the pen and bucket. Choose two colors and try Checkerboard at size 4.
 Hold **Shift** as you drag diagonally for a circle or square. Click the pen
 icon to return to freehand shading.
+
+To return to a regular dither pattern, click **Gradient on** in the toolbar
+or **Turn off gradient** in the panel. The button will read **Gradient off**.
+The arrow beside the button shows or hides the controls.

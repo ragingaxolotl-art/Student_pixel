@@ -227,3 +227,51 @@ for (const editor of ['lesson', 'normal', 'custom']) {
     expect(errors).toEqual([]);
   });
 }
+
+for (const editor of ['lesson', 'normal', 'custom']) {
+  test(`${editor}: gradient off restores the pattern and previous tool without losing stops`, async ({page}) => {
+    let root: Root = page;
+    if (editor === 'lesson') {
+      await page.goto('./?lesson=2.3');
+      await page.waitForFunction(() => window.pskl?.lessonReady);
+      await expect(page.locator('#loading-mask')).toBeHidden();
+    } else {
+      root = await open(page,editor);
+    }
+    await seed(root);
+    await root.locator('[data-tool-id="tool-dithering"]').click();
+    const toggle = root.locator('[data-dither-gradient]');
+    const panel = root.locator('#dither-gradient-panel');
+    const mode = (name:string) => root.locator(`[data-dither-paint="${name}"]`);
+    await mode('pen').click();
+    await toggle.click();
+    await expect(toggle).toHaveText('Gradient on');
+    await expect(mode('bucket')).toHaveAttribute('aria-pressed','true');
+    await root.getByLabel('Gradient direction',{exact:true}).selectOption('90');
+    await root.getByLabel('Gradient stop 2 color',{exact:true}).fill('#23bb77');
+    await panel.locator('[data-gradient-action="close"]').last().click();
+    await expect(panel).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-pressed','true');
+    await root.locator('.dither-gradient-expand').click();
+    await expect(panel).toBeVisible();
+    await panel.getByRole('button',{name:'Turn off gradient',exact:true}).click();
+    await expect(panel).toBeHidden();
+    await expect(toggle).toHaveText('Gradient off');
+    await expect(mode('pen')).toHaveAttribute('aria-pressed','true');
+    await mode('line').click();
+    await toggle.click();
+    await expect(root.getByLabel('Gradient direction',{exact:true})).toHaveValue('90');
+    await expect(root.getByLabel('Gradient stop 2 color',{exact:true})).toHaveValue('#23bb77');
+    await toggle.click();
+    await expect(panel).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-pressed','false');
+    await expect(mode('line')).toHaveAttribute('aria-pressed','true');
+    await draw(page,root,[3,7],[12,7]);
+    const line = (await pixels(root)).slice(7*16+3,7*16+13);
+    expect(new Set(line)).toEqual(new Set([0xff0000ff,0xffff0000]));
+    await mode('bucket').click();
+    await toggle.click();
+    await toggle.click();
+    await expect(mode('bucket')).toHaveAttribute('aria-pressed','true');
+  });
+}

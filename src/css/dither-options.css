@@ -457,7 +457,8 @@
     box-shadow: 0 5px 16px #0008;
     z-index: 1200;
     width: max-content;
-    max-width: calc(100vw - 16px);
+    /* Keep the left tool strip accessible when the controls wrap. */
+    max-width: calc(100vw - 116px);
     box-sizing: border-box;
     flex-wrap: wrap;
   }
