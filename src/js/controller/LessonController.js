@@ -148,7 +148,7 @@
         cone: "M12 2 3 19C4 23 20 23 21 19Z",
         fish: "M2 13Q9 4 17 11L22 8V18L17 15Q9 21 2 13ZM9 8 12 5 16 10M10 18 13 21 14 17M6 12v1",
         pose: "M19 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM15 8l-5 5H4l5 4M10 13l3 4 7 5M15 8l-5-2 2-5M15 8l1 3-2 3",
-        hand: "M9 22v-3l-2-6-5-4Q3 7 5 8l3 2 1-8Q11 0 12 3v6l1-7Q15 0 16 2v3Q19 4 19 7v2Q22 8 21 12l-3 7v3ZM9 19h9M8 10h12M16 5v5"
+        hand: "M5 22l1-8 2-6 4 1 6-2q2 1 0 3l-5 6-2 1v5ZM6 16l5 1M8 8l5-2 3-3q2 0 1 2l-3 3M10 7l3-6h2l-2 5M11 5l-1-4h1l1 2M11 9l5 1-3 3"
       };
       picker.className = "lesson-shapes";
       picker.setAttribute("role", "group");

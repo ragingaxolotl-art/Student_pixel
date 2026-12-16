@@ -133,6 +133,14 @@ test('seven independent starters retain edits and undo, with a wider fish GIF an
       expect(top[width*64+32]).toBe(0xff000000);
       expect(top[width*64+159]).toBe(0xffffffff);
     }
+    if (id==='hand') {
+      // Side view with crossed fingers, an open gap above the thumb and the wrist on the left.
+      expect(top[width*20+125]).toBe(0xffffffff);
+      expect(top[width*87+146]).toBe(0xffffffff);
+      expect(top[width*101+133]).toBe(0);
+      expect(top[width*210+110]).toBe(0xffffffff);
+      expect(top[width*210+140]).toBe(0);
+    }
     expect(top[0]).toBe(0);
     originals.set(id, before);
     await page.screenshot({path:test.info().outputPath(id+'.png')});

@@ -19,7 +19,7 @@ The following drawings adapt models licensed under [CC BY 4.0](https://creativec
 
 - **Fish** shows the first fish from [Fishes by VivernaNeva](https://skfb.ly/6UvGL) as a pixel outline.
 - **Pose** shows the bent knee and raised arm from [Ball Joint Doll Basemesh by ChamberSu1996](https://sketchfab.com/3d-models/ball-joint-doll-basemesh-df21b9e5b2f34283aafb8bacee141496) in line art.
-- **Hand** uses the front silhouette of [mano_ikea_Modelo_3 by finorris](https://sketchfab.com/3d-models/mano-ikea-modelo-3-050bdf10452f40a28a465be87bba8c8a) with simplified joint outlines and no texture.
+- **Hand** shows a side view of [mano_ikea_Modelo_3 by finorris](https://sketchfab.com/3d-models/mano-ikea-modelo-3-050bdf10452f40a28a465be87bba8c8a) with overlapping fingers and a bent thumb. The simplified joint outlines leave the surfaces open for shading.
 
 Choose two opaque colors. Press **T** for the Dither pen. On a narrow screen,
 open **Dither options**. Use **Pattern** to browse the 273 presets, or adjust
