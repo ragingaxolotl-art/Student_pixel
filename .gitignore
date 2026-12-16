@@ -12,6 +12,10 @@ src/css/icons.css
 *.piskel
 !lessons/vase-lighting.piskel
 !lessons/shadows-and-light.piskel
+!lessons/lighting-egg.piskel
+!lessons/lighting-cylinder.piskel
+!lessons/lighting-cone.piskel
+!lessons/lighting-fish.piskel
 *.glb
 *.zip
 

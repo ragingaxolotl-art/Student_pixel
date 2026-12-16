@@ -11,7 +11,9 @@ const htmlInclude = require('../vite-plugins/html-include');
 
 const lessons = [
   { id: '2.2', title: 'Vase Lighting', file: 'vase-lighting.piskel', subject: 'vase', dither: false },
-  { id: '2.3', title: 'Lights and Shadows', file: 'shadows-and-light.piskel', subject: 'sphere', dither: true }
+  { id: '2.3', title: 'Lights and Shadows', file: 'shadows-and-light.piskel', subject: 'sphere', dither: true,
+    shapes: { sphere: 'shadows-and-light.piskel', egg: 'lighting-egg.piskel',
+      cylinder: 'lighting-cylinder.piskel', cone: 'lighting-cone.piskel', fish: 'lighting-fish.piskel' } }
 ];
 
 async function main() {
@@ -135,7 +137,7 @@ async function main() {
   });
   fs.copyFileSync(path.join(staging, 'LICENSE'), path.join(root, 'dest/prod/normal/LICENSE.txt'));
   fs.mkdirSync(path.join(root, 'dest/prod/normal/lessons'), {recursive: true});
-  for (const {file} of lessons) {
+  for (const file of lessons.flatMap(lesson => lesson.shapes ? Object.values(lesson.shapes) : [lesson.file])) {
     fs.copyFileSync(path.join(root, 'lessons', file), path.join(root, 'dest/prod/normal/lessons', file));
   }
   console.log('Built Normal Piskel from upstream e394f4fd with shared versioned downloads.');

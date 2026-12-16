@@ -103,3 +103,91 @@ test('dither edits survive GIF export, manual backup, reset and recovery', async
   await expect(page.locator('#dialog-container-wrapper')).not.toHaveClass(/\bshow\b/);
   expect(await artwork(page)).toEqual(saved);
 });
+
+async function pick(page: Page, id: string) {
+  const button = page.locator(`.lesson-shapes [data-shape="${id}"]`);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.lesson-shapes [aria-pressed="true"]')).toHaveCount(1);
+  await expect(page.locator('[data-lesson-save]')).toBeEnabled();
+}
+
+test('five independent starters retain edits and undo, with a wider fish GIF and shape-only reset', async ({page}) => {
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await openLesson(page);
+  await expect(page.locator('.lesson-shapes button')).toHaveText(['Sphere','Egg','Cylinder','Cone','Fish']);
+  const shapes = ['sphere','egg','cylinder','cone','fish'];
+  const originals = new Map(), edits = new Map();
+  for (const id of shapes) {
+    await pick(page, id);
+    const width = id === 'fish' ? 192 : 128;
+    const before = await artwork(page);
+    expect(before.width).toBe(width);
+    expect(before.height).toBe(128);
+    const top = before.layers.at(-1).frames[0];
+    expect(top[width*64+width/2]).toBe(0xffffffff);
+    expect(top[0]).toBe(0);
+    originals.set(id, before);
+    await page.screenshot({path:test.info().outputPath(id+'.png')});
+    const point = await page.evaluate(x => window.pskl.app.drawingController.getScreenCoordinates(x,64), width/2);
+    await page.mouse.click(point.x,point.y);
+    const after = await artwork(page);
+    expect(after.layers).not.toEqual(before.layers);
+    edits.set(id, after);
+  }
+  expect(new Set([...originals.values()].map(p=>JSON.stringify(p.layers))).size).toBe(5);
+  for (const id of shapes) {
+    await pick(page, id);
+    expect(await artwork(page)).toEqual(edits.get(id));
+  }
+  await page.keyboard.press(process.platform==='darwin'?'Meta+z':'Control+z');
+  await expect.poll(()=>artwork(page)).toEqual(originals.get('fish'));
+  await pick(page,'egg');
+  page.once('dialog', async d=>{expect(d.message()).toContain('egg');await d.accept()});
+  await page.locator('[data-lesson-reset]').click();
+  await expect(page.locator('[data-lesson-save]')).toBeEnabled();
+  expect(await artwork(page)).toEqual(originals.get('egg'));
+  await pick(page,'sphere');
+  expect(await artwork(page)).toEqual(edits.get('sphere'));
+  await pick(page,'fish');
+  await page.locator('[data-lesson-save]').click();
+  await page.getByLabel('Name',{exact:true}).fill('Fish');
+  await page.getByLabel('Version',{exact:true}).fill('1');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download',exact:true}).click();
+  const bytes=await readFile((await (await download).path())!);
+  const gif=parseGIF(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+  expect([gif.lsd.width,gif.lsd.height]).toEqual([192,128]);
+  expect(errors).toEqual([]);
+});
+
+test('fish browser backups are separate and recoverable after reopening the lesson', async ({page})=>{
+  await openLesson(page);
+  await page.waitForFunction(()=>window.pskl.app.backupService.backupDatabase.db);
+  await pick(page,'fish');
+  await page.keyboard.press('t');
+  await expect(page.locator('.dither-pattern-trigger')).toBeVisible();
+  await page.getByLabel('Dither brush size (pixels)').fill('8');
+  const point=await page.evaluate(()=>window.pskl.app.drawingController.getScreenCoordinates(96,64));
+  await page.mouse.click(point.x,point.y);
+  const fish=await artwork(page);
+  await pick(page,'sphere');
+  await page.locator('[data-lesson-backups]').click();
+  await expect(page.locator('.lesson-backup-actions')).toContainText('sphere');
+  await expect(page.locator('.session-item')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await page.waitForFunction(()=>window.pskl?.lessonReady);
+  await pick(page,'fish');
+  expect((await artwork(page)).layers).not.toEqual(fish.layers);
+  await page.locator('[data-lesson-backups]').click();
+  await page.getByRole('button',{name:'View',exact:true}).click();
+  page.once('dialog',d=>d.accept());
+  await page.getByRole('button',{name:'Load',exact:true}).click();
+  await expect(page.locator('#dialog-container-wrapper')).not.toHaveClass(/\bshow\b/);
+  expect(await artwork(page)).toEqual(fish);
+  await pick(page,'egg');
+  await pick(page,'fish');
+  expect(await artwork(page)).toEqual(fish);
+});

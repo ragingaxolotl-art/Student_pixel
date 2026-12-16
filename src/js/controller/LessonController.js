@@ -16,6 +16,7 @@
   // Disallow project replacement through settings, shortcuts and file drops.
   pskl.controller.settings.SettingsController.prototype.loadSetting_ =
     function () {};
+  let active = lesson.subject;
   const dialogs = pskl.controller.dialogs.DialogsController.prototype;
   const showDialog = dialogs.showDialog;
   dialogs.showDialog = function (id) {
@@ -37,6 +38,10 @@
         bar.className = "lesson-backup-actions";
         bar.innerHTML =
           '<button type="button" data-lesson-backup-now>Back up now</button><p role="status">Automatic backups run every minute on this browser.</p>';
+        if (lesson.shapes) {
+          bar.querySelector("p").textContent =
+            `Backups for the ${active} only. Switch shapes to see other backups.`;
+        }
         document.querySelector(".backups-wizard-container").before(bar);
         const button = bar.querySelector("button");
         button.addEventListener("click", async () => {
@@ -127,73 +132,188 @@
     backups.addEventListener("click", () =>
       app.dialogsController.showDialog("browse-backups")
     );
-    let template = null;
+    const templates = new Map();
+    const drawings = new Map();
+    const history = app.historyService;
+    const service = app.backupService;
+    const session = app.sessionId;
     let busy = false;
+    const picker = document.createElement("div");
+    const label = (id) => id[0].toUpperCase() + id.slice(1);
+    if (lesson.shapes) {
+      const icons = {
+        sphere: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z",
+        egg: "M12 2C8 2 4.5 10 4.5 14a7.5 7.5 0 0 0 15 0C19.5 10 16 2 12 2Z",
+        cylinder: "M5 5a7 3 0 1 0 14 0 7 3 0 1 0-14 0Zm0 0v14a7 3 0 0 0 14 0V5",
+        cone: "M12 2 3 19C4 23 20 23 21 19Z",
+        fish: "M2 13Q9 4 17 11L22 8V18L17 15Q9 21 2 13ZM9 8 12 5 16 10M10 18 13 21 14 17M6 12v1"
+      };
+      picker.className = "lesson-shapes";
+      picker.setAttribute("role", "group");
+      picker.setAttribute("aria-label", "Choose a shape");
+      header.querySelector(".lesson-title").after(picker);
+      for (const id of Object.keys(lesson.shapes)) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.shape = id;
+        button.setAttribute("aria-pressed", String(id === active));
+        button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[id]}"/></svg>${label(id)}`;
+        button.addEventListener("click", (event) => {
+          if (event.detail) {
+            button.blur();
+          }
+          if (id !== active || !pskl.lessonReady) {
+            restore(id);
+          }
+        });
+        picker.append(button);
+      }
+      // Existing unsuffixed 2.3 sessions belong to the original sphere.
+      // Scope both the backup picker and the retention limit to the shape.
+      const database = service.backupDatabase;
+      const getSessions = database.getSessions.bind(database);
+      database.getSessions = async () => {
+        const shape = active;
+        return (await getSessions()).filter(
+          (item) => (item.id.split(":")[1] || lesson.subject) === shape
+        );
+      };
+      window.addEventListener("beforeunload", (event) => {
+        if ([...drawings.values()].some((drawing) => drawing.dirty)) {
+          event.preventDefault();
+          event.returnValue = true;
+        }
+      });
+    }
+
+    async function rememberDrawing() {
+      if (app.selectionManager.currentSelection) {
+        app.selectionManager.commit();
+      }
+      const model = controller.getWrappedPiskelController();
+      const project = model.getPiskel();
+      if (service.backupDatabase.db && service.lastHash !== project.getHash()) {
+        // Switching still works in memory when browser storage is unavailable.
+        try {
+          await service.backup();
+        } catch {
+          service.lastHash = null;
+        }
+      }
+      drawings.set(active, {
+        project,
+        layer: model.getCurrentLayerIndex(),
+        frame: model.getCurrentFrameIndex(),
+        layerCounter: model.layerIdCounter,
+        states: history.stateQueue,
+        index: history.currentIndex,
+        saved: app.savedStatusService.lastSavedStateIndex,
+        dirty: app.savedStatusService.isDirty(),
+        hash: service.lastHash,
+        next: service.nextSnapshotDate
+      });
+    }
     const gif = new pskl.controller.settings.exportimage.GifExportController(
       controller,
       { getExportZoom: () => 1 }
     );
     gif.downloadDetails_ = { askName: true };
 
-    async function restore() {
-      if (busy || pskl.utils.DownloadNaming.isOpen()) {
+    async function starter(id) {
+      if (!templates.has(id)) {
+        const file = lesson.shapes?.[id] || lesson.file;
+        const response = await fetch(`lessons/${file}`, { cache: "no-cache" });
+        if (!response.ok) {
+          throw new Error("Starter file unavailable");
+        }
+        templates.set(id, await response.text());
+      }
+      return new Promise((resolve, reject) => {
+        const timeout = window.setTimeout(
+          () => reject(new Error("Starter file could not be read")),
+          10000
+        );
+        const done = (callback) => (value) => {
+          window.clearTimeout(timeout);
+          callback(value);
+        };
+        pskl.utils.PiskelFileUtils.decodePiskelFile(
+          templates.get(id),
+          done(resolve),
+          done(reject)
+        );
+      });
+    }
+
+    async function restore(id = active) {
+      if (
+        busy ||
+        pskl.utils.DownloadNaming.isOpen() ||
+        gif.versionedDownloadPending_
+      ) {
         return;
       }
       busy = true;
       reset.disabled = save.disabled = backups.disabled = true;
       workspace.inert = true;
-      status.textContent = `Loading the ${lesson.subject} project…`;
+      header.classList.remove("lesson-error");
+      status.textContent = `Loading the ${id} project…`;
       try {
-        if (!template) {
-          const response = await fetch(`lessons/${lesson.file}`, {
-            cache: "no-cache"
-          });
-          if (!response.ok) {
-            throw new Error("Starter file unavailable");
-          }
-          template = await response.text();
+        // Resolve the incoming starter before disturbing the current drawing.
+        const drawing = drawings.get(id);
+        const project = drawing?.project || (await starter(id));
+        if (pskl.lessonReady && active !== id) {
+          await rememberDrawing();
         }
-        // Decode afresh so editing cannot change the reset template.
-        const project = await new Promise((resolve, reject) => {
-          const timeout = window.setTimeout(
-            () => reject(new Error("Starter file could not be read")),
-            10000
-          );
-          const done = (callback) => (value) => {
-            window.clearTimeout(timeout);
-            callback(value);
-          };
-          pskl.utils.PiskelFileUtils.decodePiskelFile(
-            template,
-            done(resolve),
-            done(reject)
-          );
-        });
         $.publish(Events.SELECTION_DISMISSED);
+        active = id;
+        drawings.delete(id);
+        if (lesson.shapes) {
+          app.sessionId = id === lesson.subject ? session : `${session}:${id}`;
+          service.lastHash = drawing ? drawing.hash : project.getHash();
+          service.nextSnapshotDate = drawing?.next ?? -1;
+        }
         controller.setPiskel(project, { noSnapshot: true });
-        controller
-          .getWrappedPiskelController()
-          .setCurrentLayerIndex(project.getLayers().length - 1);
-        app.historyService.stateQueue = [];
-        app.historyService.currentIndex = -1;
-        app.historyService.saveState({
-          type: pskl.service.HistoryService.SNAPSHOT
-        });
+        const model = controller.getWrappedPiskelController();
+        model.setCurrentLayerIndex(
+          drawing?.layer ?? project.getLayers().length - 1
+        );
+        model.setCurrentFrameIndex(drawing?.frame ?? 0);
+        history.stateQueue = drawing?.states || [];
+        history.currentIndex = drawing?.index ?? -1;
+        if (drawing) {
+          model.layerIdCounter = drawing.layerCounter;
+          app.savedStatusService.lastSavedStateIndex = drawing.saved;
+        } else {
+          history.saveState({ type: pskl.service.HistoryService.SNAPSHOT });
+          $.publish(Events.PISKEL_SAVED);
+        }
         $.publish(Events.PISKEL_RESET);
         $.publish(Events.PISKEL_DESCRIPTOR_UPDATED);
-        $.publish(Events.PISKEL_SAVED);
-        workspace.inert = false;
-        save.disabled = false;
-        backups.disabled = false;
-        status.textContent = lesson.dither
-          ? "Press T for dithering. Back up editable work in this browser. Save a GIF to submit."
+        for (const button of picker.children) {
+          button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.shape === id)
+          );
+        }
+        reset.title = `Reset only the ${id}`;
+        status.textContent = lesson.shapes
+          ? "Press T for dithering. Switch shapes to return to your work. Back up each shape before closing."
           : "Save a GIF to submit. Browser backups keep editable work on this device.";
+        if (id === "fish") {
+          status.innerHTML =
+            'Press T for dithering. Fish outline adapted from <a href="https://skfb.ly/6UvGL" target="_blank" rel="noopener">Fishes by VivernaNeva</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).';
+        }
         pskl.lessonReady = true;
       } catch (_error) {
-        status.textContent = `Could not load the ${lesson.subject}. Choose Reset project to retry.`;
-        template = null;
+        header.classList.add("lesson-error");
+        status.textContent = pskl.lessonReady
+          ? `Could not load the ${id}. Your ${active} is still open. Try again.`
+          : `Could not load the ${id}. Choose Reset project to retry.`;
+        templates.delete(id);
       } finally {
         busy = false;
+        workspace.inert = save.disabled = backups.disabled = !pskl.lessonReady;
         reset.disabled = false;
       }
     }
@@ -211,7 +331,7 @@
       if (
         !pskl.lessonReady ||
         window.confirm(
-          `Reset Lesson ${lesson.id} to the original ${lesson.subject}? Your current changes will be removed. Use Browser backups first to keep an editable copy, or Save as GIF to keep an image.`
+          `Reset Lesson ${lesson.id} to the original ${active}? Your current changes will be removed. Use Browser backups first to keep an editable copy, or Save as GIF to keep an image.`
         )
       ) {
         restore();
