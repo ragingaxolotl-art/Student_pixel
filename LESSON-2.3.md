@@ -14,7 +14,7 @@ Pose uses 240 × 336 pixels and Hand uses 240 × 288 pixels.
 Shade the object on **Layer 1** and paint its cast shadow on **Table**.
 Normal Piskel dims the inactive layer. Check the preview to see both together.
 
-Compare your drawing with the [Lighting Lab](https://viseme-mouth-lab.ragingaxolotl.chatgpt.site/lighting/).
+Compare your drawing with the [Lighting Lab](https://ragingaxolotl-art.github.io/Student-tools-/digital-media-resources/lighting/).
 The following drawings adapt models licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 - **Fish** shows the first fish from [Fishes by VivernaNeva](https://skfb.ly/6UvGL) as a pixel outline.

@@ -214,3 +214,71 @@ body.normal-editor-active
     display: none;
   }
 }
+
+/* Keep the credit below the canvas. In lessons and narrow windows, the
+   launcher shares that row so every drawing tool stays within reach. */
+#main-wrapper {
+  bottom: 36px;
+}
+.lab-sim-footer {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 101;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 8px;
+  text-align: center;
+  font:
+    11px Arial,
+    sans-serif;
+}
+.lab-sim-footer .lab-sim {
+  flex: none;
+  padding: 0 10px 0 36px;
+  border-radius: 4px;
+  background: white url("../img/icons/flask.webp") no-repeat 8px center;
+  background-size: 22px 22px;
+  color: black;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 30px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lab-sim-footer .lab-sim-credit {
+  color: #bbb;
+  text-decoration: underline;
+}
+.lab-sim-footer .lab-sim-credit:hover {
+  color: white;
+}
+.lab-sim:hover,
+.lab-sim-footer a:focus-visible {
+  outline: 2px solid gold;
+  outline-offset: 1px;
+}
+@media (min-width: 600px) {
+  html:not(.lesson-mode) #main-wrapper {
+    bottom: 20px;
+  }
+  html:not(.lesson-mode) .lab-sim-footer {
+    height: 20px;
+  }
+  html:not(.lesson-mode) .lab-sim {
+    position: fixed;
+    top: 5px;
+    right: 43px;
+  }
+  body.has-editor-tabs .lab-sim {
+    top: 37px;
+  }
+  html:not(.lesson-mode) .fake-piskelapp-header {
+    padding-right: 150px;
+  }
+  .normal-dither-header:not(.normal-dither-active):not(.lesson-header) {
+    padding-left: 150px;
+  }
+}
