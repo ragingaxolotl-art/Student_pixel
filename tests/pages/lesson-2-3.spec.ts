@@ -19,6 +19,8 @@ test('Lesson 2.3 loads the supplied layers and keeps Normal Piskel dither contro
   await expect(page.locator('iframe, .new-piskel-desktop')).toHaveCount(0);
   const file = await page.request.get(new URL('lessons/shadows-and-light.piskel',page.url()).href);
   expect(createHash('sha256').update(await file.body()).digest('hex')).toBe('8d84ad80b08140cae7df999530065795b256fdfbc4ebb1c77f5d5526c60f3838');
+  const hand = await page.request.get(new URL('lessons/lighting-hand.piskel',page.url()).href);
+  expect(createHash('sha256').update(await hand.body()).digest('hex')).toBe('a37447c3230ac0d3b1a6c9f2ebf7b1bec88079b12ea6d32c61a7f57d20de89dd');
   const initial = await artwork(page);
   expect(initial).toMatchObject({width:128,height:128,layers:[{name:'Table'},{name:'Layer 1'}]});
   expect(await page.evaluate(() => window.pskl.app.piskelController.getCurrentLayer().getName())).toBe('Layer 1');
