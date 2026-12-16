@@ -221,6 +221,27 @@
     );
     gif.downloadDetails_ = { askName: true };
 
+    function startShading() {
+      const prefs = pskl.UserSettings;
+      const previous = prefs.get(prefs.DITHER_SETTINGS);
+      prefs.set(
+        prefs.DITHER_SETTINGS,
+        pskl.utils.DitherPaintUtils.settings({
+          paint: "pen",
+          mode: "density",
+          density: 52,
+          scale: "2",
+          colors: "primary",
+          fill: "pattern",
+          gradient: previous?.gradient
+        })
+      );
+      prefs.set(prefs.BRUSH_OPACITY, 100);
+      app.penSizeService.setPenSize(1);
+      $.publish(Events.SELECT_PRIMARY_COLOR, [Constants.DEFAULT_PEN_COLOR]);
+      $.publish(Events.SELECT_TOOL, ["tool-dithering"]);
+    }
+
     async function starter(id) {
       if (!templates.has(id)) {
         const file = lesson.shapes?.[id] || lesson.file;
@@ -264,7 +285,8 @@
         // Resolve the incoming starter before disturbing the current drawing.
         const drawing = drawings.get(id);
         const project = drawing?.project || (await starter(id));
-        if (pskl.lessonReady && active !== id) {
+        const switching = pskl.lessonReady && active !== id;
+        if (switching) {
           await rememberDrawing();
         }
         $.publish(Events.SELECTION_DISMISSED);
@@ -292,6 +314,9 @@
         }
         $.publish(Events.PISKEL_RESET);
         $.publish(Events.PISKEL_DESCRIPTOR_UPDATED);
+        if (lesson.dither && !switching) {
+          startShading();
+        }
         for (const button of picker.children) {
           button.setAttribute(
             "aria-pressed",

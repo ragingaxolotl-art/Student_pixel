@@ -49,6 +49,8 @@ test('dither edits survive GIF export, manual backup, reset and recovery', async
   expect(await page.evaluate(() => window.pskl.app.backupService.backupDatabase.db.name)).toBe('Lesson23PiskelSessionsDatabase');
   const before = await artwork(page);
   await page.locator('[data-tool-id="tool-dithering"]').click();
+  await page.getByLabel('Dither colors',{exact:true}).selectOption('both');
+  await page.getByLabel('Dither pattern scale',{exact:true}).selectOption('1');
   await page.getByLabel('Dither brush size (pixels)').fill('8');
   await page.evaluate(() => {
     const { $, Events } = window as any;
@@ -119,6 +121,7 @@ test('seven independent starters retain edits and undo, with a wider fish GIF an
   await expect(page.locator('.lesson-shapes button')).toHaveText(['Sphere','Egg','Cylinder','Cone','Fish','Pose','Hand']);
   const shapes = ['sphere','egg','cylinder','cone','pose','hand','fish'];
   const originals = new Map(), edits = new Map();
+  await page.locator('[data-tool-id="tool-pen"]').click();
   for (const id of shapes) {
     await pick(page, id);
     const sizes = {fish:[192,128,64],pose:[240,336,100],hand:[240,288,127]};
@@ -240,4 +243,63 @@ test('seven shape buttons fit next to Reset on laptops and wrap on small screens
       if(width>1100)expect(b.y).toBeCloseTo(boxes[7].y,0);
     }
   }
+});
+
+test('Lesson 2.3 starts and resets with black size-one shading while switching keeps choices', async ({page})=>{
+  await openLesson(page);
+  const size = page.getByLabel('Dither brush size (pixels)',{exact:true});
+  const scale = page.getByLabel('Dither pattern scale',{exact:true});
+  const colors = page.getByLabel('Dither colors',{exact:true});
+  const density = page.getByLabel('Dither density',{exact:true});
+  const opacity = page.getByLabel('Dither paint opacity',{exact:true});
+  const primary = ()=>page.evaluate(()=>window.pskl.app.selectedColorsService.getPrimaryColor());
+  const check = async ()=>{
+    await expect(page.locator('[data-tool-id="tool-dithering"]')).toHaveClass(/\bselected\b/);
+    await expect(page.locator('[data-dither-paint="pen"]')).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('.dither-density-mode')).toHaveAttribute('aria-pressed','true');
+    await expect(density).toHaveValue('52');
+    await expect(scale).toHaveValue('2');
+    await expect(colors).toHaveValue('primary');
+    await expect(size).toHaveValue('1');
+    await expect(opacity).toHaveValue('100');
+    await expect(page.locator('[data-dither-gradient]')).toHaveText('Gradient off');
+    await expect(page.locator('#dither-gradient-panel')).toBeHidden();
+    expect(await primary()).toBe('#000000');
+  };
+  await check();
+  await page.screenshot({path:test.info().outputPath('start.png')});
+  const start=await artwork(page);
+  for (const x of [64,65,66,67]) {
+    const pos=await page.evaluate(x=>window.pskl.app.drawingController.getScreenCoordinates(x,64),x);
+    await page.mouse.click(pos.x,pos.y);
+  }
+  const painted=await artwork(page);
+  const row=painted.layers[1].frames[0].slice(128*64+64,128*64+68);
+  expect(row).toEqual([0xff000000,0xff000000,0xffffffff,0xffffffff]);
+  expect(painted.layers[1].frames[0].filter((p:number,i:number)=>p!==start.layers[1].frames[0][i])).toHaveLength(2);
+  await size.fill('7');
+  await scale.selectOption('1');
+  await colors.selectOption('both');
+  await density.fill('27');
+  await opacity.fill('40');
+  await page.evaluate(()=>{const { $,Events }=window as any;$.publish(Events.SELECT_PRIMARY_COLOR,['#ef9421']);});
+  await pick(page,'hand');
+  expect(await primary()).toBe('#ef9421');
+  await expect(size).toHaveValue('7');
+  await expect(density).toHaveValue('27');
+  await page.locator('[data-dither-paint="line"]').click();
+  await page.locator('[data-dither-gradient]').click();
+  await expect(page.locator('#dither-gradient-panel')).toBeVisible();
+  await page.locator('[data-tool-id="tool-pen"]').click();
+  page.once('dialog',d=>d.accept());
+  await page.locator('[data-lesson-reset]').click();
+  await expect(page.locator('[data-lesson-save]')).toBeEnabled();
+  await check();
+  await pick(page,'sphere');
+  expect(await artwork(page)).toEqual(painted);
+  await scale.selectOption('4');
+  await size.fill('9');
+  await page.reload();
+  await page.waitForFunction(()=>window.pskl?.lessonReady);
+  await check();
 });

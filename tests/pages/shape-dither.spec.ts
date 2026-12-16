@@ -192,6 +192,7 @@ for (const editor of ['lesson', 'normal', 'custom']) {
     await enable(root,'tool-rectangle','fill');
     const original = await seed(root);
     await root.locator('[data-tool-id="tool-dithering"]').click();
+    await root.getByLabel('Dither colors',{exact:true}).selectOption('both');
     const mode = (paint: string) => root.locator(`[data-dither-paint="${paint}"]`);
     const sizeName = editor === 'custom' ? 'Brush size (pixels)' : 'Dither brush size (pixels)';
     await root.getByLabel(sizeName, {exact:true}).fill('2');
@@ -240,6 +241,7 @@ for (const editor of ['lesson', 'normal', 'custom']) {
     }
     await seed(root);
     await root.locator('[data-tool-id="tool-dithering"]').click();
+    await root.getByLabel('Dither colors',{exact:true}).selectOption('both');
     const toggle = root.locator('[data-dither-gradient]');
     const panel = root.locator('#dither-gradient-panel');
     const mode = (name:string) => root.locator(`[data-dither-paint="${name}"]`);
