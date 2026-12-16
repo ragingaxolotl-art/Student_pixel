@@ -112,31 +112,37 @@ async function pick(page: Page, id: string) {
   await expect(page.locator('[data-lesson-save]')).toBeEnabled();
 }
 
-test('five independent starters retain edits and undo, with a wider fish GIF and shape-only reset', async ({page}) => {
+test('seven independent starters retain edits and undo, with a wider fish GIF and shape-only reset', async ({page}) => {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await openLesson(page);
-  await expect(page.locator('.lesson-shapes button')).toHaveText(['Sphere','Egg','Cylinder','Cone','Fish']);
-  const shapes = ['sphere','egg','cylinder','cone','fish'];
+  await expect(page.locator('.lesson-shapes button')).toHaveText(['Sphere','Egg','Cylinder','Cone','Fish','Pose','Hand']);
+  const shapes = ['sphere','egg','cylinder','cone','pose','hand','fish'];
   const originals = new Map(), edits = new Map();
   for (const id of shapes) {
     await pick(page, id);
-    const width = id === 'fish' ? 192 : 128;
+    const sizes = {fish:[192,128,64],pose:[240,336,100],hand:[240,288,127]};
+    const [width,height,y] = sizes[id as keyof typeof sizes] ?? [128,128,64];
     const before = await artwork(page);
     expect(before.width).toBe(width);
-    expect(before.height).toBe(128);
+    expect(before.height).toBe(height);
+    expect(before.layers.map((layer:any)=>layer.name)).toEqual(['Table','Layer 1']);
     const top = before.layers.at(-1).frames[0];
-    expect(top[width*64+width/2]).toBe(0xffffffff);
+    expect(top[width*y+width/2]).toBe(0xffffffff);
+    if (id==='fish') {
+      expect(top[width*64+32]).toBe(0xff000000);
+      expect(top[width*64+159]).toBe(0xffffffff);
+    }
     expect(top[0]).toBe(0);
     originals.set(id, before);
     await page.screenshot({path:test.info().outputPath(id+'.png')});
-    const point = await page.evaluate(x => window.pskl.app.drawingController.getScreenCoordinates(x,64), width/2);
+    const point = await page.evaluate(([x,y]) => window.pskl.app.drawingController.getScreenCoordinates(x,y), [width/2,y]);
     await page.mouse.click(point.x,point.y);
     const after = await artwork(page);
     expect(after.layers).not.toEqual(before.layers);
     edits.set(id, after);
   }
-  expect(new Set([...originals.values()].map(p=>JSON.stringify(p.layers))).size).toBe(5);
+  expect(new Set([...originals.values()].map(p=>JSON.stringify(p.layers))).size).toBe(shapes.length);
   for (const id of shapes) {
     await pick(page, id);
     expect(await artwork(page)).toEqual(edits.get(id));
@@ -190,4 +196,40 @@ test('fish browser backups are separate and recoverable after reopening the less
   await pick(page,'egg');
   await pick(page,'fish');
   expect(await artwork(page)).toEqual(fish);
+});
+
+test('portrait starters export at full resolution and keep the table separate', async ({page})=>{
+  await openLesson(page);
+  for (const [id, height] of [['pose',336],['hand',288]] as const) {
+    await pick(page,id);
+    const before=await artwork(page);
+    expect(before.layers[0].frames[0]).toHaveLength(240*height);
+    await page.locator('[data-lesson-save]').click();
+    await page.getByLabel('Name',{exact:true}).fill(id);
+    await page.getByLabel('Version',{exact:true}).fill('1');
+    const download=page.waitForEvent('download');
+    await page.getByRole('button',{name:'Download',exact:true}).click();
+    const bytes=await readFile((await (await download).path())!);
+    const gif=parseGIF(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+    expect([gif.lsd.width,gif.lsd.height]).toEqual([240,height]);
+    expect((await artwork(page)).layers).toEqual(before.layers);
+  }
+});
+
+test('seven shape buttons fit next to Reset on laptops and wrap on small screens', async ({page})=>{
+  await openLesson(page);
+  await page.keyboard.press('t');
+  for (const width of [1440,1366,1280,1211,1101,1024,768,480,375,320]) {
+    await page.setViewportSize({width,height:800});
+    const boxes=await page.locator('.lesson-shapes button, [data-lesson-reset]').evaluateAll(buttons=>buttons.map(button=>{
+      const b=button.getBoundingClientRect();
+      return {x:b.x,y:b.y,right:b.right,bottom:b.bottom,clickable:button.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))};
+    }));
+    expect(boxes).toHaveLength(8);
+    const top=(await page.locator('#main-wrapper').boundingBox())!.y;
+    for(const b of boxes) {
+      expect(b.clickable && b.x>=0 && b.right<=width && b.bottom<=top).toBeTruthy();
+      if(width>1100)expect(b.y).toBeCloseTo(boxes[7].y,0);
+    }
+  }
 });

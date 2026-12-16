@@ -2,20 +2,24 @@
 
 [Open Lesson 2.3 in Normal Piskel](https://ragingaxolotl-art.github.io/Student_pixel/?lesson=2.3)
 
-Use the five buttons next to **Reset project** to switch between **Sphere**,
-**Egg**, **Cylinder**, **Cone** and **Fish**. Each opens a separate drawing.
+Use the seven buttons next to **Reset project** to switch between **Sphere**,
+**Egg**, **Cylinder**, **Cone**, **Fish**, **Pose** and **Hand**.
+Each opens a separate drawing.
 Switch back to continue where you stopped, including your undo history.
 **Reset project** resets only the selected drawing.
 
 Sphere uses the original Shadows and light-v1.piskel. Sphere, Egg, Cylinder and
-Cone use 128 × 128 pixels. Fish uses 192 × 128 pixels to give the tail more room.
+Cone use 128 × 128 pixels. Fish faces left on a 192 × 128 canvas.
+Pose uses 240 × 336 pixels and Hand uses 240 × 288 pixels.
 Shade the object on **Layer 1** and paint its cast shadow on **Table**.
 Normal Piskel dims the inactive layer. Check the preview to see both together.
 
 Compare your drawing with the [Lighting Lab](https://viseme-mouth-lab.ragingaxolotl.chatgpt.site/lighting/).
-The fish is a hand-drawn pixel outline based on the first fish in the lab,
-adapted from [Fishes by VivernaNeva](https://skfb.ly/6UvGL)
-([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+The following drawings adapt models licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+- **Fish** shows the first fish from [Fishes by VivernaNeva](https://skfb.ly/6UvGL) as a pixel outline.
+- **Pose** shows the bent knee and raised arm from [Ball Joint Doll Basemesh by ChamberSu1996](https://sketchfab.com/3d-models/ball-joint-doll-basemesh-df21b9e5b2f34283aafb8bacee141496) in line art.
+- **Hand** uses the front silhouette of [mano_ikea_Modelo_3 by finorris](https://sketchfab.com/3d-models/mano-ikea-modelo-3-050bdf10452f40a28a465be87bba8c8a) with simplified joint outlines and no texture.
 
 Choose two opaque colors. Press **T** for the Dither pen. On a narrow screen,
 open **Dither options**. Use **Pattern** to browse the 273 presets, or adjust

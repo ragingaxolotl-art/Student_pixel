@@ -247,7 +247,7 @@
 .lesson-header.lesson-error .lesson-dither {
   display: none;
 }
-@media (max-width: 1250px) {
+@media (max-width: 1350px) {
   .lesson-shapes button {
     padding: 4px 6px;
     font-size: 13px;
@@ -255,6 +255,17 @@
   .lesson-mode .normal-dither-header .lesson-actions button {
     padding: 6px 8px;
     font-size: 14px;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1210px) {
+  .lesson-shapes button {
+    gap: 3px;
+    padding: 4px;
+    font-size: 12px;
+  }
+  .lesson-shapes svg {
+    width: 18px;
+    height: 18px;
   }
 }
 @media (max-width: 1100px) {
@@ -280,6 +291,13 @@
   }
 }
 @media (max-width: 700px) {
+  .lesson-shapes button {
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    padding: 3px 1px;
+    font-size: 12px;
+  }
   .normal-dither-header .lesson-title span {
     display: none;
   }
@@ -308,11 +326,24 @@
     justify-content: center;
     flex-basis: 100%;
   }
+}
+@media (max-width: 440px) {
+  .lesson-mode .lesson-header.normal-dither-header {
+    height: 204px;
+  }
+  .lesson-mode .normal-dither-enabled #main-wrapper {
+    margin-top: 204px;
+  }
+  .lesson-shapes {
+    flex-wrap: wrap;
+  }
   .lesson-shapes button {
-    min-width: 0;
-    flex-direction: column;
-    gap: 2px;
-    padding: 3px 1px;
-    font-size: 12px;
+    flex: 0 1 calc(25% - 4px);
+    min-height: 38px;
+    padding: 1px;
+  }
+  .lesson-shapes svg {
+    height: 18px;
+    width: 18px;
   }
 }

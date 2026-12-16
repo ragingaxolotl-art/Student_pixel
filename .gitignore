@@ -16,6 +16,8 @@ src/css/icons.css
 !lessons/lighting-cylinder.piskel
 !lessons/lighting-cone.piskel
 !lessons/lighting-fish.piskel
+!lessons/lighting-pose.piskel
+!lessons/lighting-hand.piskel
 *.glb
 *.zip
 

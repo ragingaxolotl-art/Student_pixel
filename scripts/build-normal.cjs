@@ -13,7 +13,8 @@ const lessons = [
   { id: '2.2', title: 'Vase Lighting', file: 'vase-lighting.piskel', subject: 'vase', dither: false },
   { id: '2.3', title: 'Lights and Shadows', file: 'shadows-and-light.piskel', subject: 'sphere', dither: true,
     shapes: { sphere: 'shadows-and-light.piskel', egg: 'lighting-egg.piskel',
-      cylinder: 'lighting-cylinder.piskel', cone: 'lighting-cone.piskel', fish: 'lighting-fish.piskel' } }
+      cylinder: 'lighting-cylinder.piskel', cone: 'lighting-cone.piskel', fish: 'lighting-fish.piskel',
+      pose: 'lighting-pose.piskel', hand: 'lighting-hand.piskel' } }
 ];
 
 async function main() {

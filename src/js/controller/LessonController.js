@@ -146,7 +146,9 @@
         egg: "M12 2C8 2 4.5 10 4.5 14a7.5 7.5 0 0 0 15 0C19.5 10 16 2 12 2Z",
         cylinder: "M5 5a7 3 0 1 0 14 0 7 3 0 1 0-14 0Zm0 0v14a7 3 0 0 0 14 0V5",
         cone: "M12 2 3 19C4 23 20 23 21 19Z",
-        fish: "M2 13Q9 4 17 11L22 8V18L17 15Q9 21 2 13ZM9 8 12 5 16 10M10 18 13 21 14 17M6 12v1"
+        fish: "M2 13Q9 4 17 11L22 8V18L17 15Q9 21 2 13ZM9 8 12 5 16 10M10 18 13 21 14 17M6 12v1",
+        pose: "M19 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM15 8l-5 5H4l5 4M10 13l3 4 7 5M15 8l-5-2 2-5M15 8l1 3-2 3",
+        hand: "M9 22v-3l-2-6-5-4Q3 7 5 8l3 2 1-8Q11 0 12 3v6l1-7Q15 0 16 2v3Q19 4 19 7v2Q22 8 21 12l-3 7v3ZM9 19h9M8 10h12M16 5v5"
       };
       picker.className = "lesson-shapes";
       picker.setAttribute("role", "group");
@@ -303,6 +305,12 @@
         if (id === "fish") {
           status.innerHTML =
             'Press T for dithering. Fish outline adapted from <a href="https://skfb.ly/6UvGL" target="_blank" rel="noopener">Fishes by VivernaNeva</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).';
+        } else if (id === "pose") {
+          status.innerHTML =
+            'Press T for dithering. Pose outline adapted from <a href="https://sketchfab.com/3d-models/ball-joint-doll-basemesh-df21b9e5b2f34283aafb8bacee141496" target="_blank" rel="noopener">Ball Joint Doll Basemesh by ChamberSu1996</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).';
+        } else if (id === "hand") {
+          status.innerHTML =
+            'Press T for dithering. Hand outline adapted from <a href="https://sketchfab.com/3d-models/mano-ikea-modelo-3-050bdf10452f40a28a465be87bba8c8a" target="_blank" rel="noopener">mano_ikea_Modelo_3 by finorris</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).';
         }
         pskl.lessonReady = true;
       } catch (_error) {
