@@ -260,7 +260,7 @@ test('Lesson 2.3 starts and resets with black size-one shading while switching k
     await expect(page.locator('[data-dither-paint="pen"]')).toHaveAttribute('aria-pressed','true');
     await expect(page.locator('.dither-density-mode')).toHaveAttribute('aria-pressed','true');
     await expect(density).toHaveValue('52');
-    await expect(scale).toHaveValue('2');
+    await expect(scale).toHaveValue('1');
     await expect(colors).toHaveValue('primary');
     await expect(size).toHaveValue('1');
     await expect(opacity).toHaveValue('100');
@@ -277,10 +277,10 @@ test('Lesson 2.3 starts and resets with black size-one shading while switching k
   }
   const painted=await artwork(page);
   const row=painted.layers[1].frames[0].slice(128*64+64,128*64+68);
-  expect(row).toEqual([0xff000000,0xff000000,0xffffffff,0xffffffff]);
+  expect(row).toEqual([0xff000000,0xffffffff,0xff000000,0xffffffff]);
   expect(painted.layers[1].frames[0].filter((p:number,i:number)=>p!==start.layers[1].frames[0][i])).toHaveLength(2);
   await size.fill('7');
-  await scale.selectOption('1');
+  await scale.selectOption('2');
   await colors.selectOption('both');
   await density.fill('27');
   await opacity.fill('40');
@@ -288,6 +288,7 @@ test('Lesson 2.3 starts and resets with black size-one shading while switching k
   await pick(page,'hand');
   expect(await primary()).toBe('#ef9421');
   await expect(size).toHaveValue('7');
+  await expect(scale).toHaveValue('2');
   await expect(density).toHaveValue('27');
   await page.locator('[data-dither-paint="line"]').click();
   await page.locator('[data-dither-gradient]').click();

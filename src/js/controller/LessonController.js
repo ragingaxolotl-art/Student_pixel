@@ -230,7 +230,7 @@
           paint: "pen",
           mode: "density",
           density: 52,
-          scale: "2",
+          scale: "1",
           colors: "primary",
           fill: "pattern",
           gradient: previous?.gradient

@@ -22,7 +22,7 @@ The following drawings adapt models licensed under [CC BY 4.0](https://creativec
 - **Hand** shows a side view of [mano_ikea_Modelo_3 by finorris](https://sketchfab.com/3d-models/mano-ikea-modelo-3-050bdf10452f40a28a465be87bba8c8a) with overlapping fingers and a bent thumb. The simplified joint outlines leave the surfaces open for shading.
 
 Lesson 2.3 opens with the black Dither pen at **Size 1**, **52% density**,
-**2 px scale**, **Primary only**, **Gradient off** and **100% opacity**.
+**1 px scale**, **Primary only**, **Gradient off** and **100% opacity**.
 **Reset project** restores these settings. Switching drawings keeps your current tools and colors.
 With Primary only, the spaces between dots keep their original color.
 
