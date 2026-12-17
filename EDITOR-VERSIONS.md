@@ -29,20 +29,21 @@ project. Save a file before refreshing or closing the page as usual.
 
 When downloading a **GIF** or **.piskel project** in either editor:
 
-1. Unnamed projects ask for **Name** and **Version**. Named projects ask only
-   for **Version**, with the project name shown above it.
+1. Use the existing **Save as .piskel** or GIF **Download** button. If the
+   drawing is unnamed, enter **Name** and **Version**. Blank names and default
+   titles like `New Piskel`, including timestamped copies, are not accepted.
 2. The file name updates as you type: `Knight-v2.gif`, `Knight-v2.1.piskel`.
    A version entered as `v3` produces `Knight-v3`, without duplicating the `v`.
 3. **Download** uses that exact name (subject to the browser's usual handling
-   of an existing file). The project keeps its name, so later downloads only
-   need a version. The last entered version is suggested for that project
-   during this session; versions are entered by the artist, not auto-incremented.
+   of an existing file). Named drawings download immediately. Both formats
+   and editor tabs share the project's version for this session (default: 1).
+   **Shift-click** the same button to choose another version.
 4. **Cancel** or **Escape** dismisses the prompt without downloading or renaming
    the project. Both fields must contain a value before downloading.
 
 Filename path characters are replaced with hyphens. Unicode names are supported;
 typing `.gif` or `.piskel` in the name does not duplicate the extension.
-Tile Studio's **Download project (.piskel)** uses the same prompt and preserves
+Tile Studio's **Download project (.piskel)** still asks for a version and preserves
 the whole project, including artwork, rigging, tiles and maps.
 
 The tabs support Left/Right, Home and End keys. Shortcuts act on the active

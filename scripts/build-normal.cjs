@@ -31,7 +31,7 @@ async function main() {
   const src = path.join(staging, 'src');
   const read = (p) => fs.readFileSync(path.join(src, p), 'utf8');
   const write = (p, text) => fs.writeFileSync(path.join(src, p), text);
-  for (const file of ['piskel-boot.js', 'js/utils/PreferenceStorage.js', 'js/utils/PaletteHelperUtils.js', 'js/controller/PaletteHelperController.js', 'css/palette-helper.css', 'img/icons/palette-helper.svg', 'img/icons/flask.webp', 'templates/lab-sim.html', 'js/utils/DownloadNaming.js', 'js/utils/VersionedDownloads.js', 'js/utils/SharedProjectState.js', 'js/controller/LessonController.js', 'js/service/FileDropperService.js', 'css/editor-versions.css', 'css/lesson.css']) {
+  for (const file of ['piskel-boot.js', 'js/utils/PreferenceStorage.js', 'js/utils/PaletteHelperUtils.js', 'js/controller/PaletteHelperController.js', 'css/palette-helper.css', 'img/icons/palette-helper.svg', 'img/icons/flask.webp', 'templates/lab-sim.html', 'templates/settings/save.html', 'templates/settings/export/gif.html', 'js/utils/DownloadNaming.js', 'js/utils/VersionedDownloads.js', 'js/utils/SharedProjectState.js', 'js/controller/LessonController.js', 'js/service/FileDropperService.js', 'css/editor-versions.css', 'css/lesson.css']) {
     fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
   }
   // The classic tools/UI share lossless project serialization and compositing,

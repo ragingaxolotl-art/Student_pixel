@@ -33,11 +33,12 @@
     });
   };
   pskl.controller.settings.SaveController.prototype.saveToFileDownload_ =
-    function () {
+    function (event) {
       return pskl.app.storageService
         .saveToFileDownload(this.piskelController.getPiskel(), {
           name: this.nameInput.value,
-          description: this.descriptionInput.value
+          description: this.descriptionInput.value,
+          useSavedVersion: !event?.shiftKey
         })
         .then((saved) => {
           if (saved) {
@@ -51,7 +52,7 @@
 
   const gif =
     pskl.controller.settings.exportimage.GifExportController.prototype;
-  gif.onDownloadButtonClick_ = function () {
+  gif.onDownloadButtonClick_ = function (event) {
     if (this.versionedDownloadPending_) {
       return;
     }
@@ -60,7 +61,10 @@
     const zoom = this.getZoom_();
     const fps = this.piskelController.getFPS();
     naming
-      .request(piskel, "gif", this.downloadDetails_)
+      .request(piskel, "gif", {
+        ...this.downloadDetails_,
+        useSavedVersion: !event?.shiftKey
+      })
       .then((result) => {
         if (!result) {
           this.versionedDownloadPending_ = false;

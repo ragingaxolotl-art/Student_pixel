@@ -29,7 +29,7 @@ async function image(root:Page|Frame){return root.evaluate(()=>{const c=window.p
 test('groups, blend effects, alpha, all studio data, selected cel and speed survive both views and normal file save/import',async({page})=>{
  await openEditor(page);await seed(page);const before=await packet(page),render=await image(page);
  const normal=await switchTo(page,'normal');expect((await packet(normal)).project).toEqual(before.project);expect((await packet(normal)).layer).toBe(1);expect((await packet(normal)).frame).toBe(1);expect(await image(normal)).toEqual(render);
- await normal.locator('[data-setting="save"]').click();const waiting=page.waitForEvent('download');await normal.locator('[data-test-id="save-file-download-button"]').click();await normal.locator('.download-name-dialog [name=version]').fill('5');await normal.locator('.download-name-dialog [type=submit]').click();
+ await normal.locator('[data-setting="save"]').click();const waiting=page.waitForEvent('download');await normal.locator('[data-test-id="save-file-download-button"]').click({modifiers:['Shift']});await normal.locator('.download-name-dialog [name=version]').fill('5');await normal.locator('.download-name-dialog [type=submit]').click();
  const file=await waiting;expect(file.suggestedFilename()).toBe('Layered character-v5.piskel');const data=JSON.parse(await fs.readFile((await file.path())!,'utf8'));expect(data.piskel.toolState).toEqual(before.project.toolState);expect(JSON.parse(data.piskel.layers[1]).rowState).toEqual(before.project.layers[1].rowState);
  await normal.evaluate(async data=>{const s=window.pskl,p=await new Promise<any>((resolve,reject)=>s.utils.serialization.Deserializer.deserialize(data,resolve,reject));s.app.piskelController.setPiskel(p);s.app.piskelController.setCurrentLayerIndex(1);s.app.piskelController.setCurrentFrameIndex(1);},data);
  expect((await packet(normal)).project).toEqual(before.project);await switchTo(page,'custom');expect((await packet(page)).project).toEqual(before.project);expect(await image(page)).toEqual(render);
@@ -47,5 +47,9 @@ test('actual normal painting and Undo carry back while unchanged switching retai
 test('switching keeps the suggested version and can begin by opening a drawing in Normal Piskel',async({page})=>{
  await openEditor(page);const normal=await switchTo(page,'normal');await normal.evaluate(()=>{const s=window.pskl,c=s.app.piskelController;c.getPiskel().setName('Normal start');c.getCurrentFrame().setPixel(3,3,'#00ff00');s.utils.DownloadNaming.rememberVersion(c.getPiskel(),'8');});
  await switchTo(page,'custom');expect((await packet(page)).project.descriptor.name).toBe('Normal start');expect((await packet(page)).version).toBe('8');
- await page.locator('[data-setting="save"]').click();await page.locator('[data-test-id="save-file-download-button"]').click();await expect(page.locator('.download-name-dialog [name=version]')).toHaveValue('8');await page.getByRole('button',{name:'Cancel',exact:true}).click();
+ await page.locator('[data-setting="save"]').click();
+ const saved=page.waitForEvent('download');
+ await page.locator('[data-test-id="save-file-download-button"]').click();
+ await expect(page.locator('.download-name-dialog')).toHaveCount(0);
+ expect((await saved).suggestedFilename()).toBe('Normal start-v8.piskel');
 });

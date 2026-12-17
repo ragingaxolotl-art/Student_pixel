@@ -82,7 +82,7 @@ for (const mode of ['custom','normal']) {
     await expect(picker(page)).toHaveValue('2');
     expect(await pixel(root)).toBe(0xff00ff00);
     await root.locator('[data-setting="save"]').click();
-    await root.locator('[data-test-id="save-file-download-button"]').click();
+    await root.locator('[data-test-id="save-file-download-button"]').click({modifiers:['Shift']});
     await expect(root.locator('.download-name-dialog')).toBeVisible();
     if (mode === 'normal') await page.getByRole('button',{name:'Previous Piskel file',exact:true}).click();
     else await page.evaluate(()=>document.querySelector<HTMLButtonElement>('[data-project-files-previous]')!.click());

@@ -16,7 +16,12 @@
       .trim();
   }
   function isUnnamed(value) {
-    return /^(new piskel|untitled(?: piskel)?)?$/i.test(projectName(value));
+    const name = clean(projectName(value));
+    // Older exports may append a timestamp, version or browser copy number.
+    const base = name
+      .replace(/\s*\(\d+\)$/, "")
+      .replace(/-(?:\d{8}-\d{6}(?: - .+)?|v\d+(?:\.\d+)*)$/i, "");
+    return /^(new\s+piskel|untitled(?:\s+piskel)?)?$/i.test(base);
   }
   function filename(name, version, extension) {
     let base = clean(projectName(name)).slice(0, 80);
@@ -49,6 +54,16 @@
         details && details.name !== undefined ? details.name : descriptor.name
       );
       const needsName = isUnnamed(name) || !!(details && details.askName);
+      const initialVersion = versions.get(piskel) || "1";
+      const resultFor = (title, version) => ({
+        name: title,
+        version,
+        description: details?.description ?? descriptor.description,
+        filename: filename(title, version, extension)
+      });
+      if (!needsName && details?.useSavedVersion) {
+        return Promise.resolve(resultFor(name, initialVersion));
+      }
       const previousFocus = document.activeElement;
       const dialog = document.createElement("dialog");
       dialog.className = "download-name-dialog";
@@ -69,14 +84,14 @@
       nameField.hidden = !needsName;
       nameInput.disabled = !needsName;
       nameInput.value = needsName ? "" : name;
-      versionInput.value = versions.get(piskel) || "1";
+      versionInput.value = initialVersion;
       const caption = dialog.querySelector(".download-project-name");
       caption.hidden = needsName;
       caption.textContent = name;
       const output = dialog.querySelector("output");
       const refresh = function () {
         const selectedName = needsName ? projectName(nameInput.value) : name;
-        const validName = clean(selectedName) && !isUnnamed(selectedName);
+        const validName = !isUnnamed(selectedName);
         const validVersion = clean(versionInput.value);
         nameInput.setCustomValidity(validName ? "" : "Enter a project name.");
         versionInput.setCustomValidity(validVersion ? "" : "Enter a version.");
@@ -116,16 +131,7 @@
             return;
           }
           const selectedName = needsName ? projectName(nameInput.value) : name;
-          const version = versionInput.value.trim();
-          finish({
-            name: selectedName,
-            version,
-            description:
-              details && details.description !== undefined
-                ? details.description
-                : descriptor.description,
-            filename: filename(selectedName, version, extension)
-          });
+          finish(resultFor(selectedName, versionInput.value.trim()));
         });
         refresh();
         dialog.showModal();

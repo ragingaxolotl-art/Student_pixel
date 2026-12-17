@@ -46,7 +46,7 @@ export async function completeDownloadPrompt(page: Page) {
 export async function downloadPiskelFile(page: Page) {
   await page.locator('[data-setting="save"]').click();
   const downloading = page.waitForEvent('download');
-  await page.locator('[data-test-id="save-file-download-button"]').click();
+  await page.locator('[data-test-id="save-file-download-button"]').click({modifiers: ['Shift']});
   await completeDownloadPrompt(page);
   const downloaded = await downloading;
   const target = path.join(path.dirname((await downloaded.path())!), 'sprite.piskel');

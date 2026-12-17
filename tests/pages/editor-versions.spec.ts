@@ -32,7 +32,7 @@ async function request(root: Page | Frame, extension: string) {
 }
 for (const mode of ['custom', 'normal']) {
   for (const extension of ['piskel', 'gif']) {
-    test(`${mode}: unnamed ${extension} asks for name and version; named export asks only for version`, async ({page}) => {
+    test(`${mode}: unnamed ${extension} requires a name and version, then downloads directly unless Shift is held`, async ({page}) => {
       const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
       const root = await editor(page, mode); await seed(root);
       const modal = await request(root, extension);
@@ -63,8 +63,15 @@ for (const mode of ['custom', 'normal']) {
         expect(Array.from(frames[0].patch.slice((4 * 32 + 3) * 4, (4 * 32 + 3) * 4 + 4))).toEqual([255, 0, 0, 255]);
       }
       expect(await root.evaluate(() => window.pskl.app.piskelController.getPiskel().getDescriptor().name)).toBe('Knight');
+      const download = root.locator(extension === 'gif' ? '.gif-download-button' : '[data-test-id="save-file-download-button"]');
       if (extension === 'piskel') await root.locator('[data-setting="save"]').click();
-      await root.locator(extension === 'gif' ? '.gif-download-button' : '[data-test-id="save-file-download-button"]').click();
+      const repeat = page.waitForEvent('download');
+      await download.click();
+      await expect(root.locator('.download-name-dialog')).toHaveCount(0);
+      expect((await repeat).suggestedFilename()).toBe(`Knight-v2.1.${extension}`);
+
+      if (extension === 'piskel') await root.locator('[data-setting="save"]').click();
+      await download.click({modifiers: ['Shift']});
       const next = root.locator('.download-name-dialog');
       await expect(next.getByLabel('Name', {exact: true})).toBeHidden();
       await expect(next.getByLabel('Version', {exact: true})).toBeFocused();
@@ -76,6 +83,28 @@ for (const mode of ['custom', 'normal']) {
       expect(errors).toEqual([]);
     });
   }
+  test(`${mode}: default filenames must be replaced; GIF and project share the chosen version`, async ({page}) => {
+    const root = await editor(page, mode);
+    await seed(root, 'New Piskel-20261209-110630.piskel');
+    const dialog = await request(root, 'gif');
+    const name = dialog.getByLabel('Name', {exact: true});
+    await expect(name).toHaveValue('');
+    for (const placeholder of ['  ', 'New Piskel', 'Untitled (1)', 'New Piskel-v2.gif']) {
+      await name.fill(placeholder);
+      await dialog.getByRole('button', {name: 'Download', exact: true}).click();
+      await expect(dialog).toBeVisible();
+    }
+    await name.fill('Owl');
+    await dialog.getByLabel('Version', {exact: true}).fill('3');
+    const gif = page.waitForEvent('download');
+    await dialog.getByRole('button', {name: 'Download', exact: true}).click();
+    expect((await gif).suggestedFilename()).toBe('Owl-v3.gif');
+    await root.locator('[data-setting="save"]').click();
+    await expect(root.locator('#save-name')).toHaveValue('Owl');
+    const project = page.waitForEvent('download');
+    await root.locator('[data-test-id="save-file-download-button"]').click();
+    expect((await project).suggestedFilename()).toBe('Owl-v3.piskel');
+  });
   test(`${mode}: cancel and required fields leave artwork and name intact`, async ({page}) => {
     const root = await editor(page, mode); await seed(root);
     const before = await root.evaluate(() => window.pskl.utils.serialization.Serializer.serialize(window.pskl.app.piskelController.getPiskel()));
@@ -165,12 +194,11 @@ test('normal editor uses separate storage and downloads even when preferences ca
   const root = await editor(page, 'normal'); await seed(root, 'Normal artwork');
   expect(await root.evaluate(() => window.pskl.database.PiskelDatabase.DB_NAME)).toBe('NormalPiskelDatabase');
   expect(await root.evaluate(() => window.pskl.database.BackupDatabase.DB_NAME)).toBe('NormalPiskelSessionsDatabase');
-  const modal = await request(root, 'piskel');
-  await expect(modal.getByLabel('Name', {exact: true})).toBeHidden();
-  await modal.getByLabel('Version', {exact: true}).fill('4');
+  await root.locator('[data-setting="save"]').click();
   const pending = page.waitForEvent('download');
-  await modal.getByRole('button', {name: 'Download', exact: true}).click();
-  expect((await pending).suggestedFilename()).toBe('Normal artwork-v4.piskel');
+  await root.locator('[data-test-id="save-file-download-button"]').click();
+  await expect(root.locator('.download-name-dialog')).toHaveCount(0);
+  expect((await pending).suggestedFilename()).toBe('Normal artwork-v1.piskel');
   expect(await page.evaluate(() => localStorage.getItem('keep-existing-artwork'))).toBe('keep');
   expect(errors).toEqual([]);
 });
