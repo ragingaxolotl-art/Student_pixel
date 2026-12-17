@@ -2,8 +2,8 @@ import {test,expect,type Page,type Frame} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {openEditor,undo} from './editor-helpers';
 async function switchTo(page:Page,mode:string):Promise<Page|Frame>{
- await page.getByRole('tab',{name:mode==='normal'?'Normal Piskel':'Our version',exact:true}).click();
- await expect(page.getByRole('tab',{name:mode==='normal'?'Normal Piskel':'Our version',exact:true})).toHaveAttribute('aria-selected','true');
+ await page.getByRole('tab',{name:mode==='normal'?'Student version':'Testing version',exact:true}).click();
+ await expect(page.getByRole('tab',{name:mode==='normal'?'Student version':'Testing version',exact:true})).toHaveAttribute('aria-selected','true');
  return mode==='normal'?(await(await page.locator('#normal-piskel-editor').elementHandle())!.contentFrame())!:page;
 }
 async function packet(root:Page|Frame){return root.evaluate(()=>window.pskl.utils.SharedProjectState.capture());}
@@ -44,7 +44,7 @@ test('actual normal painting and Undo carry back while unchanged switching retai
  await page.waitForFunction(()=>window.pskl.app.historyService.isLoadStateAllowed_(window.pskl.app.historyService.currentIndex-1));await undo(page);await expect.poll(async()=> (await packet(page)).project.layers[1].frames[1]).toEqual(before.project.layers[1].frames[1]);
  await switchTo(page,'normal');expect((await packet(normal)).project.layers[1].frames[1]).toEqual(before.project.layers[1].frames[1]);
 });
-test('switching keeps the suggested version and can begin by opening a drawing in Normal Piskel',async({page})=>{
+test('switching keeps the suggested version and can begin by opening a drawing in Student version',async({page})=>{
  await openEditor(page);const normal=await switchTo(page,'normal');await normal.evaluate(()=>{const s=window.pskl,c=s.app.piskelController;c.getPiskel().setName('Normal start');c.getCurrentFrame().setPixel(3,3,'#00ff00');s.utils.DownloadNaming.rememberVersion(c.getPiskel(),'8');});
  await switchTo(page,'custom');expect((await packet(page)).project.descriptor.name).toBe('Normal start');expect((await packet(page)).version).toBe('8');
  await page.locator('[data-setting="save"]').click();

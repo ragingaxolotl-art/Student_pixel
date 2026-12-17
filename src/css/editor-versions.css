@@ -57,7 +57,10 @@ body.has-editor-tabs #main-wrapper {
   background: #222;
 }
 .normal-editor-frame[hidden] {
-  display: none;
+  /* Preserve the canvas measurements while the other editor is active. */
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
 }
 body.normal-editor-active
   > :not(.editor-version-tabs):not(.normal-editor-frame) {
@@ -152,7 +155,7 @@ body.normal-editor-active
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  width: min(560px, calc(100% - 460px));
+  width: min(560px, calc(100% - 480px));
   height: 31px;
   display: flex;
   align-items: center;
@@ -192,7 +195,7 @@ body.normal-editor-active
     11px Arial,
     sans-serif;
 }
-@media (max-width: 650px) {
+@media (max-width: 720px) {
   .editor-version-tabs {
     padding: 0 2px;
   }
@@ -212,6 +215,16 @@ body.normal-editor-active
   }
   .project-file-picker [data-project-files-status] {
     display: none;
+  }
+}
+@media (max-width: 380px) {
+  .editor-version-tabs [role="tab"] {
+    max-width: 62px;
+    font-size: 11px;
+    line-height: 12px;
+  }
+  .project-file-picker select {
+    min-width: 0;
   }
 }
 

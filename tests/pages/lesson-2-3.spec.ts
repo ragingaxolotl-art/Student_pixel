@@ -10,7 +10,7 @@ async function openLesson(page: Page) {
   await expect(page.locator('#loading-mask')).toBeHidden();
 }
 
-test('Lesson 2.3 loads the supplied layers and keeps Normal Piskel dither controls', async ({page}) => {
+test('Lesson 2.3 loads the supplied layers and keeps Student version dither controls', async ({page}) => {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await openLesson(page);

@@ -80,17 +80,47 @@
     this.container.classList.toggle(SHOW_MORE_CLASS, showMoreEnabled);
 
     // Hide the link in case there are 4 or less tools available.
-    this.showMoreLink.classList.toggle("hidden", this.tools.length < 5);
+    const slots = this.container.querySelector(".tools-wrapper").children;
+    this.showMoreLink.classList.toggle("hidden", slots.length < 5);
   };
 
   ns.TransformationsController.prototype.createToolsDom_ = function () {
-    var html = this.tools.reduce(
-      function (p, tool) {
-        return p + this.toolIconBuilder.createIcon(tool, "left");
-      }.bind(this),
-      ""
-    );
-    var toolsContainer = this.container.querySelector(".tools-wrapper");
-    toolsContainer.innerHTML = html;
+    const toolsContainer = this.container.querySelector(".tools-wrapper");
+    const rotations = document.createElement("li");
+    rotations.className = "rotation-tools";
+    rotations.setAttribute("role", "group");
+    rotations.setAttribute("aria-label", "Rotate");
+    this.tools.forEach((tool) => {
+      if (!(tool instanceof pskl.tools.transform.Rotate)) {
+        toolsContainer.insertAdjacentHTML(
+          "beforeend",
+          this.toolIconBuilder.createIcon(tool, "left")
+        );
+        return;
+      }
+      if (!rotations.parentNode) {
+        toolsContainer.appendChild(rotations);
+      }
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.toolId = tool.toolId;
+      button.dataset.testId = "tool-" + tool.toolId;
+      button.setAttribute("aria-label", tool.helpText);
+      button.setAttribute("rel", "tooltip");
+      button.dataset.placement = "left";
+      button.title = this.toolIconBuilder.getTooltipText(tool);
+      button.textContent = tool.angle + "°";
+      rotations.appendChild(button);
+    });
+    // Use the key event itself so modifiers survive keyboard activation.
+    rotations.addEventListener("keydown", (evt) => {
+      if (evt.key === "Enter" || evt.key === " ") {
+        evt.preventDefault();
+        evt.stopPropagation();
+        if (!evt.repeat) {
+          this.onTransformationClick_(evt);
+        }
+      }
+    });
   };
 })();

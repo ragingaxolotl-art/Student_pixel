@@ -25,6 +25,14 @@
               .map((frame) => Array.from(frame.getPixels()))
           }))
         },
+        // Keep consecutive turns reversible across tabs, even when pixels
+        // temporarily rotate beyond the canvas. Never export this cache.
+        rotations: pskl.tools.transform.TransformUtils.captureRotationStates(
+          p
+        ).map(({ source, ...state }) => ({
+          ...state,
+          pixels: source.getPixels()
+        })),
         layer: c.getCurrentLayerIndex(),
         frame: c.getCurrentFrameIndex(),
         dirty: app.savedStatusService.isDirty(),
@@ -73,6 +81,16 @@
           p.addLayer(layer);
         });
         c.setPiskel(p, { noSnapshot: true });
+      }
+      if (state.rotations?.length || (!changed && current.rotations.length)) {
+        const { width, height } = state.project;
+        pskl.tools.transform.TransformUtils.restoreRotationStates(
+          c.getPiskel(),
+          (state.rotations || []).map(({ pixels, ...rotation }) => ({
+            ...rotation,
+            source: pskl.model.Frame.fromPixelGrid(pixels, width, height)
+          }))
+        );
       }
       const core = c.getWrappedPiskelController();
       core.setCurrentLayerIndex(

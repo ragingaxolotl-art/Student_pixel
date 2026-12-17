@@ -137,6 +137,10 @@
     },
 
     restoreRotationStates: function (piskel, states) {
+      // Identical visible pixels can come from different original artwork.
+      piskel.getLayers().forEach(function (layer) {
+        layer.getFrames().forEach((frame) => rotationStates.delete(frame));
+      });
       (states || []).forEach(function (state) {
         var frame = piskel
           .getLayerAt(state.layerIndex)

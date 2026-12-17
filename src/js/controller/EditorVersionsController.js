@@ -30,7 +30,7 @@
       }
       if (mode === "normal" && !frame) {
         frame = document.createElement("iframe");
-        frame.title = "Normal Piskel editor";
+        frame.title = "Student version";
         frame.className = "normal-editor-frame";
         frame.id = "normal-piskel-editor";
         frame.src = "normal/index.html";
@@ -39,7 +39,7 @@
             () =>
               reject(
                 new Error(
-                  "Normal Piskel did not finish loading. Please try again."
+                  "Student version did not finish loading. Please try again."
                 )
               ),
             20000
@@ -70,7 +70,7 @@
             "error",
             () => {
               window.clearTimeout(timeout);
-              reject(new Error("Could not load Normal Piskel."));
+              reject(new Error("Could not load Student version."));
             },
             { once: true }
           );

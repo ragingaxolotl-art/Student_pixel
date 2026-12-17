@@ -4,7 +4,7 @@ for (const mode of ['custom', 'normal']) {
  async function editor(page:any) {
   await openEditor(page);
   if(mode==='custom') return page;
-  await page.getByRole('tab',{name:'Normal Piskel',exact:true}).click();
+  await page.getByRole('tab',{name:'Student version',exact:true}).click();
   const root=(await(await page.locator('#normal-piskel-editor').elementHandle()).contentFrame());
   await expect(root.locator('#loading-mask')).toBeHidden();
   return root;

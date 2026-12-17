@@ -108,7 +108,7 @@ test('Normal: T opens inline options, picker keys and favorites work, density pa
   await expect(root.getByLabel('Dither pattern scale',{exact:true})).toHaveValue('2');
   await expect(root.getByLabel('Dither colors',{exact:true})).toHaveValue('primary');
   await expect(root.getByRole('combobox',{name:'Dither favorites',exact:true}).locator('option')).toHaveCount(2);
-  await page.getByRole('tab',{name:'Our version',exact:true}).click();
+  await page.getByRole('tab',{name:'Testing version',exact:true}).click();
   expect(await page.evaluate(()=>window.pskl.UserSettings.get(window.pskl.UserSettings.DITHER_SETTINGS).pattern)).toBe('checker');
 });
 
@@ -166,7 +166,7 @@ test('Normal: gradient stops, opacity, reversible fills and saved draggable/resi
   await history(page,root,'z');await expect.poll(()=>pixels(root)).toEqual(before);
   await colors(root,'#ffffff','#000000');await range(root.getByRole('slider',{name:'Dither paint opacity',exact:true}),100);
   await history(page,root,'y');await expect.poll(()=>pixels(root)).toEqual(after);
-  await page.getByRole('tab',{name:'Our version',exact:true}).click();await page.getByRole('tab',{name:'Normal Piskel',exact:true}).click();await expect(panel).toBeVisible();expect(await panel.boundingBox()).toEqual(box);
+  await page.getByRole('tab',{name:'Testing version',exact:true}).click();await page.getByRole('tab',{name:'Student version',exact:true}).click();await expect(panel).toBeVisible();expect(await panel.boundingBox()).toEqual(box);
   root=await openNormal(page);await dither(root);panel=root.locator('#dither-gradient-panel');await expect(panel).toBeVisible();
   expect(await panel.boundingBox()).toEqual(box);await expect(root.getByLabel('Gradient stop 3 opacity',{exact:true})).toHaveValue('50');
   await root.getByRole('button',{name:'Close Dither gradient settings',exact:true}).click();await expect(panel).toBeHidden();

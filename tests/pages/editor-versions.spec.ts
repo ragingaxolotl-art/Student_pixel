@@ -6,7 +6,7 @@ import {openEditor} from './editor-helpers';
 async function editor(page: Page, mode: string): Promise<Page | Frame> {
   await openEditor(page);
   if (mode === 'custom') return page;
-  await page.getByRole('tab', {name: 'Normal Piskel', exact: true}).click();
+  await page.getByRole('tab', {name: 'Student version', exact: true}).click();
   await expect(page.locator('#normal-piskel-editor')).toBeVisible();
   const frame = (await (await page.locator('#normal-piskel-editor').elementHandle())!.contentFrame())!;
   await expect(frame.locator('#drawing-canvas-container .drawing-canvas')).toBeVisible();
@@ -144,45 +144,45 @@ for (const mode of ['custom', 'normal']) {
 test('switching carries the same drawing and edits both ways without reloading either editor', async ({page}) => {
   await openEditor(page); await seed(page, 'Shared artwork');
   await page.evaluate(() => { window.pskl.app.piskelController.getPiskel().toolState.tabSwitchTest = {keep:true}; });
-  await page.getByRole('tab', {name:'Normal Piskel',exact:true}).click();
-  await expect(page.getByRole('tab',{name:'Normal Piskel',exact:true})).toHaveAttribute('aria-selected','true');
+  await page.getByRole('tab', {name:'Student version',exact:true}).click();
+  await expect(page.getByRole('tab',{name:'Student version',exact:true})).toHaveAttribute('aria-selected','true');
   const normal = (await (await page.locator('#normal-piskel-editor').elementHandle())!.contentFrame())!;
   expect(await normal.evaluate(() => window.pskl.app.piskelController.getCurrentFrame().getPixel(3,4))).toBe(0xff0000ff);
   expect(await normal.evaluate(() => window.pskl.app.piskelController.getPiskel().getDescriptor().name)).toBe('Shared artwork');
   await normal.evaluate(() => {const s=window.pskl;s.app.piskelController.getCurrentFrame().setPixel(5,6,'#00ff00');});
-  await page.getByRole('tab',{name:'Normal Piskel',exact:true}).focus();await page.keyboard.press('e');
+  await page.getByRole('tab',{name:'Student version',exact:true}).focus();await page.keyboard.press('e');
   await expect(normal.locator('[data-tool-id="tool-eraser"]')).toHaveClass(/selected/);
-  await page.getByRole('tab',{name:'Our version',exact:true}).click();
-  await expect(page.getByRole('tab',{name:'Our version',exact:true})).toHaveAttribute('aria-selected','true');
+  await page.getByRole('tab',{name:'Testing version',exact:true}).click();
+  await expect(page.getByRole('tab',{name:'Testing version',exact:true})).toHaveAttribute('aria-selected','true');
   expect(await page.evaluate(() => window.pskl.app.piskelController.getCurrentFrame().getPixel(5,6))).toBe(0xff00ff00);
   expect(await page.evaluate(() => window.pskl.app.piskelController.getPiskel().toolState.tabSwitchTest)).toEqual({keep:true});
   await page.evaluate(() => window.pskl.app.piskelController.getCurrentFrame().setPixel(7,8,'#0000ff'));
-  await page.getByRole('tab',{name:'Normal Piskel',exact:true}).click();
-  await expect(page.getByRole('tab',{name:'Normal Piskel',exact:true})).toHaveAttribute('aria-selected','true');
+  await page.getByRole('tab',{name:'Student version',exact:true}).click();
+  await expect(page.getByRole('tab',{name:'Student version',exact:true})).toHaveAttribute('aria-selected','true');
   expect(await normal.evaluate(() => window.pskl.app.piskelController.getCurrentFrame().getPixel(7,8))).toBe(0xffff0000);
 });
 test('tabs support keyboard navigation, saved preference and a direct normal link', async ({page}) => {
   await openEditor(page);
-  await page.getByRole('tab', {name: 'Our version', exact: true}).focus();
+  await page.getByRole('tab', {name: 'Testing version', exact: true}).focus();
   await page.keyboard.press('ArrowLeft');
-  await expect(page.getByRole('tab', {name: 'Normal Piskel', exact: true})).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', {name: 'Student version', exact: true})).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#normal-piskel-editor')).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('tab', {name: 'Normal Piskel', exact: true})).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', {name: 'Student version', exact: true})).toHaveAttribute('aria-selected', 'true');
   await page.goto('./normal/index.html');
   await expect(page).toHaveURL(/\?editor=normal$/);
-  await expect(page.getByRole('tab', {name: 'Normal Piskel', exact: true})).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('tab', {name: 'Our version', exact: true}).click();
+  await expect(page.getByRole('tab', {name: 'Student version', exact: true})).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', {name: 'Testing version', exact: true}).click();
   await page.screenshot({path: test.info().outputPath('our-version-tab.png')});
 });
 test('a normal-editor naming form stays visible until applied or cancelled', async ({page}) => {
   const root = await editor(page, 'normal');
   const modal = await request(root, 'piskel');
-  await page.getByRole('tab', {name: 'Our version', exact: true}).click();
-  await expect(page.getByRole('tab', {name: 'Normal Piskel', exact: true})).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', {name: 'Testing version', exact: true}).click();
+  await expect(page.getByRole('tab', {name: 'Student version', exact: true})).toHaveAttribute('aria-selected', 'true');
   await expect(modal).toBeVisible();
   await modal.getByRole('button', {name: 'Cancel', exact: true}).click();
-  await page.getByRole('tab', {name: 'Our version', exact: true}).click();
+  await page.getByRole('tab', {name: 'Testing version', exact: true}).click();
   await expect(page.locator('.workspace-sized')).toBeVisible();
 });
 test('normal editor uses separate storage and downloads even when preferences cannot be saved', async ({page}) => {
@@ -203,4 +203,4 @@ test('normal editor uses separate storage and downloads even when preferences ca
   expect(errors).toEqual([]);
 });
 
-test('first visit defaults to Normal Piskel',async({page})=>{await page.goto('./?editor=custom');await page.evaluate(()=>localStorage.removeItem('STUDENT_PIXEL_EDITOR_MODE'));await page.goto('./');await expect(page.getByRole('tab',{name:'Normal Piskel',exact:true})).toHaveAttribute('aria-selected','true');});
+test('first visit defaults to Student version',async({page})=>{await page.goto('./?editor=custom');await page.evaluate(()=>localStorage.removeItem('STUDENT_PIXEL_EDITOR_MODE'));await page.goto('./');await expect(page.getByRole('tab',{name:'Student version',exact:true})).toHaveAttribute('aria-selected','true');});

@@ -1,20 +1,29 @@
 # Editor tabs and downloads
 
-The top tabs offer **Normal Piskel** (the original layout and tool set) and
-**Our version** (the enhanced editor with bottom frames/layers and studios).
+The top tabs offer **Student version** (the original layout and tool set) and
+**Testing version** (the enhanced editor with bottom frames/layers and studios).
 The original editor is compiled from the pinned upstream source described in
 [vendor/README.md](vendor/README.md).
 
 Both views include **Palette Helper** beside the eyedropper. The same helper is
 available in Lesson 2.2; it opens without switching drawing tools.
 
-Normal Piskel is the default on a first visit; the last selected view is remembered.
+The **Student version** opens on the first visit. The site remembers your last
+tab. Student starts with the drawing centered at 80% of the zoom that would
+fill the available space, up to 16×. Press **0** to restore this view.
+
+In either tab, find **Transform** above **Palettes**. Click **90°** or **45°**
+to rotate counterclockwise. Hold **Alt** (**Option** on Mac) for clockwise.
+Add **Shift** for every frame and **Ctrl** (**Command** on Mac) for all
+unlocked layers. You can combine these keys. With either button focused,
+**Enter** or **Space** works like a click. Consecutive turns use the original
+pixels until you edit the artwork, even when switching tabs.
 
 Both tabs share the **same current drawing**. Switching carries every frame and
 layer, project name, animation speed, selected cel and drawing colors. Groups,
 partial transparency, saved effects, masks, rigging, joint paths, tiles, particles
-and embedded assets remain editable. The original tools and layout stay in Normal
-Piskel; the common project format and renderer preserve our extra data there.
+and embedded assets remain editable. The Student version keeps the classic
+layout and preserves the extra project data.
 
 Edits made in either view appear in the other when you switch. Switching without
 editing retains the existing undo history. Incoming edits from the other view
@@ -73,13 +82,13 @@ skipped. Download edits before closing or refreshing the page. Undo starts with
 the selected file so it cannot restore another student's drawing. Finish open
 dialogs or layer previews before changing files.
 
-Normal Piskel now shares the full dither pattern library, previews, density,
+Student version now shares the full dither pattern library, previews, density,
 scale, foreground/background choices, favorites, pen/bucket modes and gradient
 engine. Select the existing dither icon or press T to show the controls beside
 the title. Size and Opacity controls affect the dither brush.
 Gradient settings open in a movable, resizable window; drag its title, use
 arrows to move, or Alt+arrows to resize. Position and size save in this browser.
-Normal dithering preferences are independent of Our version. Lesson 2.2 keeps
+Student dithering preferences are independent of Testing version. Lesson 2.2 keeps
 its regular dither brush and its existing lesson toolbar.
 
 Lines, rectangles and circles in both editors now have a **Dither** toggle

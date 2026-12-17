@@ -7,10 +7,51 @@
   margin: 0 0 5px 0;
 }
 
-.transformations-container .icon-tool-rotate-45 {
+.rotation-tools {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
   width: 46px;
   height: 46px;
-  background: #3a3a3a url(../img/tools/rotate-45.svg) center / 46px no-repeat;
+  margin-bottom: 5px;
+}
+
+.rotation-tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: #3a3a3a;
+  color: white;
+  cursor: pointer;
+  font:
+    bold 12px Arial,
+    sans-serif;
+}
+
+.rotation-tools button::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  mask: url(../img/icons/rotate-arrow.svg) center / contain no-repeat;
+}
+
+.rotation-tools button:hover,
+.rotation-tools button:focus-visible {
+  background: #494949;
+  color: gold;
+}
+
+.rotation-tools button:focus-visible {
+  outline: 1px solid gold;
+  outline-offset: -1px;
+}
+
+.rotation-tools button:active {
+  background: #222;
 }
 
 .transformations-container .tools-wrapper {

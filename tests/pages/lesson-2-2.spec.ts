@@ -25,7 +25,7 @@ test('opening the lesson preserves legacy browser saves from the regular editor'
   expect(await page.evaluate(()=>localStorage.getItem('normal-piskel.Legacy artwork'))).toBe(raw);
 });
 
-test('Lesson 2.2 opens only Normal Piskel and preserves the complete vase starter', async ({page}) => {
+test('Lesson 2.2 opens only Student version and preserves the complete vase starter', async ({page}) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await openLesson(page);
@@ -235,9 +235,9 @@ test('lesson blocks project replacement, can retry load failure, and leaves the 
   await expect(page.locator('#dialog-container-wrapper')).not.toHaveClass(/\bshow\b/);
   await expect(page.locator('[data-pskl-controller="settings"]')).not.toHaveClass(/\bexpanded\b/);
   await page.goto('./?editor=custom');
-  await expect(page.getByRole('tab',{name:'Our version',exact:true})).toHaveAttribute('aria-selected','true');
+  await expect(page.getByRole('tab',{name:'Testing version',exact:true})).toHaveAttribute('aria-selected','true');
   await expect(page.getByRole('button',{name:'Reset project',exact:true})).toHaveCount(0);
   await page.goto('./normal/index.html');
   await expect(page).toHaveURL(/\?editor=normal$/);
-  await expect(page.getByRole('tab',{name:'Normal Piskel',exact:true})).toHaveAttribute('aria-selected','true');
+  await expect(page.getByRole('tab',{name:'Student version',exact:true})).toHaveAttribute('aria-selected','true');
 });

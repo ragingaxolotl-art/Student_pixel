@@ -1,9 +1,9 @@
 import {test, expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 
-test('Normal Piskel batch review shows every original layer and frame and downloads the complete project', async ({page}) => {
+test('Student version batch review shows every original layer and frame and downloads the complete project', async ({page}) => {
   await page.goto('./?editor=normal');
-  await expect(page.getByRole('tab', {name:'Normal Piskel',exact:true})).toHaveAttribute('aria-selected','true');
+  await expect(page.getByRole('tab', {name:'Student version',exact:true})).toHaveAttribute('aria-selected','true');
   const root=(await (await page.locator('#normal-piskel-editor').elementHandle())!.contentFrame())!;
   await expect(root.locator('#loading-mask')).toBeHidden();
   const projects=await page.evaluate(()=>{

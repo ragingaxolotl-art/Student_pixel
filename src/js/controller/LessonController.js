@@ -114,7 +114,7 @@
     header.replaceChildren();
     header.classList.add("lesson-header");
     header.innerHTML =
-      `<div class="lesson-title"><strong>Lesson ${lesson.id}</strong><span>${lesson.title} · Normal Piskel</span></div>` +
+      `<div class="lesson-title"><strong>Lesson ${lesson.id}</strong><span>${lesson.title} · Student version</span></div>` +
       '<p class="lesson-status" role="status"></p>' +
       '<div class="lesson-actions"><button type="button" data-lesson-reset>Reset project</button>' +
       '<button type="button" data-lesson-backups disabled>Browser backups</button>' +

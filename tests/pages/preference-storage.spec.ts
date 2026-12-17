@@ -9,7 +9,7 @@ async function normalFrame(page:Page) {
 async function rootFor(page:Page,mode='custom') {
  await openEditor(page);
  if(mode==='custom')return page;
- await page.getByRole('tab',{name:'Normal Piskel',exact:true}).click();
+ await page.getByRole('tab',{name:'Student version',exact:true}).click();
  return normalFrame(page);
 }
 async function setup(page:Page,both=false,allowWrites=false) {
@@ -97,10 +97,10 @@ test('an existing database preference survives blocked local reads and writes',a
 
 test('editor choice survives full storage without changing the legacy text format',async({page})=>{
  await setup(page);await openEditor(page);
- await page.getByRole('tab',{name:'Normal Piskel',exact:true}).click();
+ await page.getByRole('tab',{name:'Student version',exact:true}).click();
  await expect.poll(()=>stored(page,'STUDENT_PIXEL_EDITOR_MODE')).toBe('normal');
  expect(await page.evaluate(()=>localStorage.getItem('STUDENT_PIXEL_EDITOR_MODE'))).toBe('custom');
- await page.goto('./');await expect(page.getByRole('tab',{name:'Normal Piskel',exact:true})).toHaveAttribute('aria-selected','true');
+ await page.goto('./');await expect(page.getByRole('tab',{name:'Student version',exact:true})).toHaveAttribute('aria-selected','true');
 });
 test('Particle Studio window and detached panel restore after quota failure and reload',async({page})=>{
  await setup(page);await openEditor(page);await page.getByRole('button',{name:'Particle Studio',exact:true}).click();

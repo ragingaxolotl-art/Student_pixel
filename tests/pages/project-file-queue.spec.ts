@@ -3,7 +3,7 @@ import {test, expect, type Page, type Frame} from '@playwright/test';
 type Root = Page | Frame;
 async function setup(page: Page, mode: string): Promise<Root> {
   await page.goto('./?editor=' + mode);
-  await expect(page.getByRole('tab', {name: mode === 'normal' ? 'Normal Piskel' : 'Our version', exact:true})).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', {name: mode === 'normal' ? 'Student version' : 'Testing version', exact:true})).toHaveAttribute('aria-selected', 'true');
   const root = mode === 'normal' ? (await (await page.locator('#normal-piskel-editor').elementHandle())!.contentFrame())! : page;
   await expect(root.locator('#loading-mask')).toBeHidden();
   return root;
@@ -58,13 +58,13 @@ for (const mode of ['custom','normal']) {
     await page.getByRole('button',{name:'Next Piskel file',exact:true}).click();
     expect(await pixel(root,2,2)).toBe(0xff00ffff);
     const otherMode = mode === 'custom' ? 'normal':'custom';
-    await page.getByRole('tab',{name:otherMode === 'normal' ? 'Normal Piskel':'Our version',exact:true}).click();
-    await expect(page.getByRole('tab',{name:otherMode === 'normal' ? 'Normal Piskel':'Our version',exact:true})).toHaveAttribute('aria-selected','true');
+    await page.getByRole('tab',{name:otherMode === 'normal' ? 'Student version':'Testing version',exact:true}).click();
+    await expect(page.getByRole('tab',{name:otherMode === 'normal' ? 'Student version':'Testing version',exact:true})).toHaveAttribute('aria-selected','true');
     root = otherMode === 'normal' ? (await (await page.locator('#normal-piskel-editor').elementHandle())!.contentFrame())! : page;
     expect(await pixel(root,2,2)).toBe(0xff00ffff);
     await page.getByRole('button',{name:'Previous Piskel file',exact:true}).click();
     expect(await pixel(root)).toBe(0xffff0000);
-    await page.getByRole('tab',{name:mode === 'normal' ? 'Normal Piskel':'Our version',exact:true}).click();
+    await page.getByRole('tab',{name:mode === 'normal' ? 'Student version':'Testing version',exact:true}).click();
     root = mode === 'normal' ? (await (await page.locator('#normal-piskel-editor').elementHandle())!.contentFrame())! : page;
     expect(await root.evaluate(()=>window.pskl.app.historyService.stateQueue.length)).toBe(1);
     expect(errors).toEqual([]);
@@ -92,7 +92,7 @@ for (const mode of ['custom','normal']) {
     // Keyboard selection should stay in the picker, with the active editor unchanged.
     await picker(page).focus();
     await page.keyboard.press('Home');
-    await expect(page.getByRole('tab',{name:mode === 'normal'?'Normal Piskel':'Our version',exact:true})).toHaveAttribute('aria-selected','true');
+    await expect(page.getByRole('tab',{name:mode === 'normal'?'Student version':'Testing version',exact:true})).toHaveAttribute('aria-selected','true');
     await page.setViewportSize({width:650,height:800});
     const boxes=await page.locator('.project-file-picker, .editor-version-tabs [role=tab]').evaluateAll(nodes=>nodes.map(n=>({left:n.getBoundingClientRect().left,right:n.getBoundingClientRect().right})));
     expect(boxes.every(box=>box.left>=0 && box.right<=650)).toBe(true);

@@ -4,12 +4,9 @@
   ns.Rotate = function (angle) {
     this.angle = angle || 90;
     this.toolId = this.angle === 45 ? "tool-rotate-45" : "tool-rotate";
-    this.helpText =
-      this.angle === 45
-        ? "45° counter-clockwise rotation"
-        : "Counter-clockwise rotation";
+    this.helpText = "Rotate " + this.angle + "° counterclockwise";
     this.tooltipDescriptors = [
-      { key: "alt", description: "Clockwise rotation" },
+      { key: "alt", description: "Rotate clockwise" },
       { key: "ctrl", description: "Apply to all layers" },
       { key: "shift", description: "Apply to all frames" }
     ];

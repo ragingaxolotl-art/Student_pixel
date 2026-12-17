@@ -38,7 +38,10 @@ async function main() {
   // so groups, FX and studio metadata survive editing in either view.
   const commonCore = ["js/utils/UserSettings.js","js/controller/UserWarningController.js","js/lib/spectrum/spectrum.js","js/controller/PaletteController.js","js/service/palette/PaletteService.js","js/model/Piskel.js", "js/model/Layer.js", "js/utils/FrameUtils.js", "js/utils/LayerUtils.js", "js/controller/piskel/PiskelController.js", "js/utils/serialization/Serializer.js", "js/utils/serialization/Deserializer.js", "js/utils/serialization/arraybuffer/ArrayBufferSerializer.js", "js/utils/serialization/arraybuffer/ArrayBufferDeserializer.js"];
   const extras = ["js/utils/NormalMapUtils.js", "js/utils/SpriteEffectsUtils.js", "js/utils/LayerBlendUtils.js", "js/utils/LayerEffectDefinitions.js", "js/utils/LayerPixelOps.js", "js/utils/LayerEffects.js", "js/utils/LayerGroupUtils.js", "js/utils/LayerGroupRendering.js", "js/utils/LayerMaskUtils.js"];
-  for (const file of commonCore.concat(extras)) {
+  const transformFiles = ['js/controller/TransformationsController.js', 'js/tools/transform/Rotate.js',
+    'js/tools/transform/AbstractTransformTool.js', 'js/tools/transform/TransformUtils.js',
+    'js/service/HistoryService.js', 'css/transformations.css', 'img/icons/rotate-arrow.svg'];
+  for (const file of commonCore.concat(extras, transformFiles)) {
     fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
   }
   const ditherFiles = ['js/utils/DitherPatterns.js', 'js/utils/DitherPaintUtils.js',
@@ -89,6 +92,26 @@ async function main() {
   }
   write('js/normal-integration.js', `
 (function () {
+  if (!window.piskelLesson) {
+    const drawing = pskl.controller.DrawingController.prototype;
+    const fit = drawing.calculateZoom_;
+    // Keep a border around the drawing and avoid oversized starter pixels.
+    drawing.calculateZoom_ = function () {
+      this.studentFitZoom_ = Math.max(1, Math.min(16, fit.call(this) * 0.8));
+      return this.studentFitZoom_;
+    };
+    // Upstream scales zoom by width alone, which can magnify a short window
+    // far beyond its height. Refit only if the user was still at fit zoom.
+    drawing.relayout_ = function () {
+      const width = this.getContainerWidth_(), height = this.getContainerHeight_();
+      if (width <= 0 || height <= 0) return;
+      const renderer = this.compositeRenderer;
+      const zoom = renderer.getZoom();
+      renderer.setDisplaySize(width, height);
+      renderer.setZoom(zoom === this.studentFitZoom_ ? this.calculateZoom_() : zoom);
+      $.publish(Events.ZOOM_CHANGED);
+    };
+  }
   const originalDown = pskl.controller.DrawingController.prototype.onMousedown_;
   pskl.controller.DrawingController.prototype.onMousedown_ = function (event) {
     const layer = this.piskelController.getCurrentLayer();
