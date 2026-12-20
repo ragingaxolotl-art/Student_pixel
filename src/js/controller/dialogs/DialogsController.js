@@ -2,6 +2,10 @@
   var ns = $.namespace("pskl.controller.dialogs");
 
   var dialogs = {
+    "edge-dither": {
+      template: "templates/dialogs/edge-dither.html",
+      controller: ns.EdgeDitherDialogController
+    },
     "tile-studio": {
       template: "templates/dialogs/tile-studio.html",
       controller: ns.TileStudioDialogController

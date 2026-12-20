@@ -1,0 +1,66 @@
+<script type="text/template" id="templates/dialogs/edge-dither.html">
+<div class="dialog-wrapper pixel-dialog" role="dialog" aria-modal="true" aria-label="Edge Dither" tabindex="-1">
+  <header><strong>Edge Dither</strong><span data-layer></span><span data-context></span><button type="button" class="dialog-close" aria-label="Close Edge Dither">×</button></header>
+  <div class="pixel-workspace">
+    <section class="pixel-viewer">
+      <div class="pixel-bar">
+        <button data-view="result" aria-pressed="true">Result</button>
+        <button data-view="original" aria-pressed="false">Original</button>
+        <button data-view="edges" aria-pressed="false">Edges</button>
+        <select aria-label="Preview zoom" data-zoom><option value="0">Fit</option><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>32</option></select>
+      </div>
+      <div class="pixel-stage edge-stage">
+        <canvas aria-label="Edge Dither preview"></canvas>
+        <div class="edge-glow" hidden aria-hidden="true"></div>
+      </div>
+      <div class="pixel-meta" data-stats></div>
+      <div class="edge-gradient">
+        <div class="edge-gradient-heading">
+          <button data-edit-gradient aria-pressed="false">Custom gradient</button>
+          <button data-stop-add>+ Stop</button>
+          <button data-stop-reset>Reset</button>
+        </div>
+        <div class="edge-ramp" title="Click to add a color stop. Drag a stop to move it."></div>
+        <div class="edge-stop-options" hidden>
+          <input type="color" aria-label="Stop color">
+          <input type="text" aria-label="Stop hex" maxlength="9" spellcheck="false">
+          <button data-pick="stop" aria-label="Pick stop color" title="Pick a gradient color from the image"></button>
+          <label>Position <input type="number" min="1" max="99" aria-label="Stop position">%</label>
+          <button data-stop-remove>Remove</button>
+        </div>
+      </div>
+    </section>
+    <form class="pixel-settings">
+      <label>Colors<select name="mode"><option value="auto">Two dominant colors</option><option value="all">All adjacent colors</option><option value="custom">Custom pair</option></select></label>
+      <div data-pair>
+        <div class="edge-color-row">
+          <button type="button" data-pick="a" aria-label="Pick first color" title="Sample the first color from the image"></button>
+          <button type="button" role="combobox" aria-controls="edge-palette" aria-expanded="false" aria-label="First color" data-color="a"><i></i><span></span></button>
+        </div>
+        <div class="edge-color-row">
+          <button type="button" data-pick="b" aria-label="Pick second color" title="Sample the second color from the image"></button>
+          <button type="button" role="combobox" aria-controls="edge-palette" aria-expanded="false" aria-label="Second color" data-color="b"><i></i><span></span></button>
+        </div>
+      </div>
+      <hr>
+      <label>Pattern<select name="pattern"><option value="bayer">Bayer</option><option value="noise">Noise</option><option value="blue">Blue Noise</option><option value="diffusion">Error Diffusion</option><option value="halftone">Halftone</option><option value="custom">Custom</option></select></label>
+      <label>Matrix<select name="matrix"><option value="2">2 × 2 · Coarse</option><option value="4" selected>4 × 4 · Standard</option><option value="8">8 × 8 · Fine</option></select></label>
+      <label hidden>Dot size <output></output><input name="dot" type="range" min="2" max="16" value="4"></label>
+      <label>Transition width <output></output><input name="width" type="range" min="1" max="64" value="8"></label>
+      <label>Falloff<select name="curve"><option value="linear">Linear</option><option value="smooth">Smooth</option><option value="smoother">Smoother</option><option value="in">Ease in</option><option value="out">Ease out</option><option value="both">Ease in / out</option></select></label>
+      <hr>
+      <strong>Batch</strong>
+      <label><input type="checkbox" name="frames"> All frames</label>
+      <label><input type="checkbox" name="layers"> All visible, unlocked layers</label>
+      <small data-scope></small>
+    </form>
+  </div>
+  <div id="edge-palette" role="listbox" aria-label="Artwork colors" hidden></div>
+  <footer>
+    <button type="button" data-map title="Create a grayscale map of all edges on this frame">Add edge layer</button>
+    <span role="status"></span>
+    <button type="button" data-cancel>Cancel</button>
+    <button type="button" data-apply>Apply</button>
+  </footer>
+</div>
+</script>

@@ -157,6 +157,18 @@
           $.publish(Events.DIALOG_SHOW, [{ dialogId: "tile-studio" }]);
         });
 
+      const edgeDither = pskl.controller.dialogs.EdgeDitherDialogController;
+      document
+        .querySelector("[data-open-edge-dither]")
+        .addEventListener("click", () =>
+          edgeDither.open(this.piskelController)
+        );
+      document
+        .querySelector("[data-quick-edge-dither]")
+        .addEventListener("click", () =>
+          edgeDither.quick(this.piskelController)
+        );
+
       this.progressBarController = new pskl.controller.ProgressBarController();
       this.progressBarController.init();
 
