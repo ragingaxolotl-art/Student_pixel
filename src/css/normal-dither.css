@@ -12,6 +12,8 @@
 }
 .fake-piskelapp-header.normal-dither-active {
   justify-content: flex-start;
+  /* Its floating controls must stay above the right toolbar and guide eye. */
+  z-index: 1200;
 }
 .normal-dither-header .dither-controls {
   flex-shrink: 0;
