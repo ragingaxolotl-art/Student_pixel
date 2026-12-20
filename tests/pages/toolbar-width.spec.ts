@@ -57,6 +57,8 @@ for(const side of ['left','right'])test(`stacked Tools resizes horizontally both
 
 test('narrow stacked Tools retains a width grip and its saved tall-panel preference',async({page})=>{
   await setup(page);await page.setViewportSize({width:900,height:850});
+  // ResizeObserver applies the compact height on the next browser layout.
+  await expect.poll(async()=>(await box(page))!.height).toBeLessThan(600);
   const before=(await box(page))!,savedBefore=await sizes(page),art=await project(page);
   expect(before.height).toBeLessThan(600);await expect(grip(page)).toBeVisible();await expect(grip(page,'height')).toBeVisible();
   await drag(page,30);expect((await box(page))!.width).toBe(before.width+30);expect((await box(page))!.height).toBe(before.height);
