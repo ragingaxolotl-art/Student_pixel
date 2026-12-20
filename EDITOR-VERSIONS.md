@@ -19,6 +19,15 @@ unlocked layers. You can combine these keys. With either button focused,
 **Enter** or **Space** works like a click. Consecutive turns use the original
 pixels until you edit the artwork, even when switching tabs.
 
+In both editors, diagonal turns use edge cleanup adapted from Astropulse's
+CleanRotate 1.0.0 (MIT). It picks existing pixel colors, including transparency,
+to keep outlines connected. Single-pixel details can still change. Both editors
+retain exact quarter turns and the existing canvas size.
+
+Drag the gold grip on the right edge of Tools to change its width in either
+editor. Double-click the grip or press Home while it has focus to reset it.
+Each editor remembers its own width.
+
 Both tabs share the **same current drawing**. Switching carries every frame and
 layer, project name, animation speed, selected cel and drawing colors. Groups,
 partial transparency, saved effects, masks, rigging, joint paths, tiles, particles

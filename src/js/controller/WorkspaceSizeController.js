@@ -3,6 +3,7 @@
   const defaults = {
     sideWidth: 210,
     toolsWidth: 100,
+    stackedToolsWidth: 100,
     toolsHeight: 498,
     frameHeight: 94,
     layerHeight: 166,
@@ -16,6 +17,7 @@
   const limits = {
     sideWidth: [170, 420],
     toolsWidth: [54, 198],
+    stackedToolsWidth: [54, 410],
     toolsHeight: [82, 600],
     frameHeight: [94, 280],
     layerHeight: [80, 650],
@@ -252,13 +254,14 @@
     return document.querySelector(selectors[key]);
   };
   p.sizeKey = function (key) {
-    // A stacked toolbar fills its side column, so its width grip must resize
-    // that column rather than the separate full-height toolbar preference.
+    // A dock containing other panels still needs the wider panel sizing.
     if (
       key === "toolsWidth" &&
       pskl.app.workspaceController.state.toolsStacked
     ) {
-      return "sideWidth";
+      return this.panel(key).closest(".workspace-tools-only")
+        ? "stackedToolsWidth"
+        : "sideWidth";
     }
     if (key === "frameHeight") {
       const state = pskl.app.workspaceController.state;
@@ -297,6 +300,8 @@
     return 1;
   };
   p.layout_ = function () {
+    const workspace = pskl.app.workspaceController;
+    const state = workspace.state;
     const s = this.normalize(this.sizes),
       width = this.root.clientWidth,
       height = this.root.clientHeight;
@@ -305,14 +310,25 @@
       54,
       Math.max(54, Math.min(198, width - 430))
     );
+    // Tools owns its width when it has a dock to itself. Reserve space
+    // for it independently so dragging it never resizes Preview.
     const columns =
-      document.querySelectorAll(".workspace-side:not(.workspace-side-empty)")
-        .length || 1;
+      document.querySelectorAll(
+        ".workspace-side:not(.workspace-side-empty, .workspace-tools-only)"
+      ).length || 1;
+    const toolsOnly = this.panel("toolsWidth").closest(".workspace-tools-only");
+    const reserved = toolsOnly ? 64 : state.toolsStacked ? 0 : s.toolsWidth;
     s.sideWidth = clamp(
       s.sideWidth,
       170,
-      Math.max(170, Math.min(420, (width - s.toolsWidth - 250) / columns))
+      Math.max(170, Math.min(420, (width - reserved - 250) / columns))
     );
+    if (toolsOnly) {
+      s.stackedToolsWidth = Math.max(
+        54,
+        Math.min(s.stackedToolsWidth, width - s.sideWidth - 260)
+      );
+    }
     s.frameHeight = clamp(
       s.frameHeight,
       document.querySelector(".frames-column").closest(".workspace-side")
@@ -342,8 +358,10 @@
       96,
       Math.max(96, Math.min(500, height - 210))
     );
-    const state = pskl.app.workspaceController.state;
-    if (state.toolsStacked && (width < 1000 || state.preview === state.tools)) {
+    if (
+      state.toolsStacked &&
+      (workspace.isCompact() || state.preview === state.tools)
+    ) {
       // Preview and Tools can be pinned in the same column.
       // Leave room for it and the scrolling panels without losing saved sizes.
       s.toolsHeight = clamp(
@@ -355,7 +373,7 @@
     this.actual = s;
     const vars = {
       "--workspace-side-width": s.sideWidth,
-      "--workspace-tools-width": s.toolsWidth,
+      "--workspace-tools-width": toolsOnly ? s.stackedToolsWidth : s.toolsWidth,
       "--workspace-tools-height": s.toolsHeight,
       "--workspace-frame-height": s.frameHeight,
       "--workspace-layer-height": s.layerHeight,
@@ -372,7 +390,9 @@
     );
     this.root.classList.toggle(
       "workspace-narrow-tools",
-      s.toolsWidth < 96 && !pskl.app.workspaceController.state.toolsStacked
+      (toolsOnly ? s.stackedToolsWidth : s.toolsWidth) < 100 &&
+        (toolsOnly || !state.toolsStacked) &&
+        ["left", "right"].includes(state.tools)
     );
     const preview = pskl.app.previewController;
     if (
@@ -389,6 +409,8 @@
     if (!this.actual) {
       return;
     }
+    const state = pskl.app.workspaceController.state;
+    const horizontalTools = ["top", "bottom"].includes(state.tools);
     Object.keys(labels).forEach((key) => {
       const panel = this.panel(key),
         rect = panel.getBoundingClientRect(),
@@ -415,15 +437,8 @@
         view = scroll && scroll.getBoundingClientRect();
       b.hidden =
         !(this.drag && this.drag.key === key) &&
-        ((key === "toolsWidth" &&
-          ["top", "bottom"].includes(
-            pskl.app.workspaceController.state.tools
-          )) ||
-          (key === "toolsHeight" &&
-            !["top", "bottom"].includes(
-              pskl.app.workspaceController.state.tools
-            ) &&
-            !pskl.app.workspaceController.state.toolsStacked) ||
+        ((key === "toolsWidth" && horizontalTools) ||
+          (key === "toolsHeight" && !horizontalTools && !state.toolsStacked) ||
           (key === "layerWidth" && !!panel.closest(".workspace-side")) ||
           (key === "frameHeight" && !!panel.closest(".workspace-shared-row")) ||
           (key !== "sideWidth" &&

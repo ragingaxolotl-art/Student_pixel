@@ -1,0 +1,72 @@
+.student-resizable #column-wrapper {
+  left: var(--student-tools-width);
+}
+.student-resizable #tool-section {
+  position: absolute;
+  width: var(--student-tools-width);
+  max-width: none;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+.student-resizable #tool-section .sticky-section-wrap {
+  width: 100%;
+  table-layout: fixed;
+}
+.student-resizable #tools-container {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.student-resizable .pen-size-container {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 5px 3px;
+  gap: 2px;
+}
+.student-resizable .pen-size-option {
+  margin: 0;
+}
+.student-single-column .palette-wrapper {
+  margin: 8px 0 0;
+  height: 103px;
+  width: 46px;
+  position: relative;
+}
+.student-single-column .palette-wrapper .tool-color-picker {
+  position: absolute;
+  left: 0;
+  margin: 0;
+}
+.student-single-column .palette-wrapper .tool-color-picker:nth-child(2) {
+  top: 28px;
+}
+.student-single-column .swap-colors-button {
+  position: absolute;
+  top: 78px;
+}
+.student-tools-grip {
+  position: absolute;
+  z-index: 1001;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--student-tools-width) - 4px);
+  width: 8px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.student-tools-grip::after {
+  content: "";
+  display: block;
+  margin: auto;
+  width: 3px;
+  height: 32px;
+  border-radius: 2px;
+  background: #a29351;
+}
+.student-tools-grip:hover::after,
+.student-tools-grip:focus-visible::after {
+  background: gold;
+}

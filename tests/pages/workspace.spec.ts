@@ -136,17 +136,18 @@ test('Escape and invalid drops leave saved placement unchanged', async ({ page, 
   await expect(page.locator('.workspace-placement-menu')).toHaveCount(0);
 });
 
-test('narrow windows share one side column and restore both sides when widened', async ({ page, baseURL }) => {
+test('phone-size windows share one side column and restore both sides when widened', async ({ page, baseURL }) => {
   await open(page, baseURL);
   await dock(page, 'Transform', 'left');
-  await page.setViewportSize({ width: 900, height: 650 });
+  await page.setViewportSize({ width: 610, height: 650 });
   await expect.poll(() => side(page, 'transform')).toBe('left');
   await expect.poll(() => side(page, 'preview')).toBe('left');
   await expect(handle(page, 'Transform')).toBeVisible();
   expect((await state(page)).left).toEqual(['transform']);
-  expect((await page.locator('#drawing-canvas-container').boundingBox())!.width).toBeGreaterThan(500);
+  expect((await page.locator('#drawing-canvas-container').boundingBox())!.width).toBeGreaterThan(300);
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect.poll(() => side(page, 'transform')).toBe('left');
+  await expect.poll(() => side(page, 'preview')).toBe('right');
   await expect(handle(page, 'Transform')).toBeVisible();
 });
 

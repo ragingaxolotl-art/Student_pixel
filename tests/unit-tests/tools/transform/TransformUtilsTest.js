@@ -234,6 +234,25 @@ describe("TransformUtils suite", function() {
   /*********** ROTATE 45 *********/
   /*******************************/
 
+  it("turns a thin diamond into a closed outline without blending its alpha", function () {
+    var ink = 0x802244cc;
+    var frame = new pskl.model.Frame(7, 7);
+    frame.forEachPixel(function (_, x, y) {
+      if (Math.abs(x - 3) + Math.abs(y - 3) === 2) {
+        frame.setPixel(x, y, ink);
+      }
+    });
+    var original = frame.getPixels();
+    var transforms = pskl.tools.transform.TransformUtils;
+    transforms.rotate45(frame, CLOCKWISE);
+    frame.forEachPixel(function (pixel, x, y) {
+      var radius = Math.max(Math.abs(x - 3), Math.abs(y - 3));
+      expect(pixel).toBe(radius === 1 ? ink : 0);
+    });
+    transforms.rotate45(frame, COUNTERCLOCKWISE);
+    expect(frame.getPixels()).toEqual(original);
+  });
+
   it("rotates 45 degrees counterclockwise with exact palette colors", function () {
     var frame = pskl.model.Frame.fromPixelGrid(toFrameGrid([
       [A, B, O],

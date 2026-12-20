@@ -31,6 +31,11 @@
   }
   ns.WorkspaceController = function () {};
   var proto = ns.WorkspaceController.prototype;
+  // A two-column tool strip and the preview fit alongside the canvas in
+  // split-screen windows. Only merge docks on phone-size screens.
+  proto.isCompact = function () {
+    return window.innerWidth < 640;
+  };
   proto.init = function () {
     this.state = Layout.defaults();
     try {
@@ -219,7 +224,7 @@
         button.title = (collapsed ? "Expand " : "Collapse ") + names[id];
       }.bind(this)
     );
-    var compact = window.innerWidth < 1000;
+    var compact = this.isCompact();
     var previewSide =
       compact && state.toolsStacked ? state.tools : state.preview;
     var visibleSides = ["left", "right"];
@@ -266,6 +271,10 @@
             }.bind(this)
           );
         dock.root.classList.toggle("workspace-side-empty", !occupied);
+        dock.root.classList.toggle(
+          "workspace-tools-only",
+          stackedTools && !pinned && !ids.length
+        );
       }.bind(this)
     );
     // The Preview can also live in a horizontal dock; coordinates stay accessible.
@@ -578,7 +587,7 @@
       element("p", "", menu).textContent =
         "Preview stays pinned above the scrolling panels.";
     }
-    if (window.innerWidth < 1000) {
+    if (this.isCompact()) {
       element("p", "", menu).textContent =
         "Side panels share the Preview column on narrow screens. Your wider layout is saved.";
     }

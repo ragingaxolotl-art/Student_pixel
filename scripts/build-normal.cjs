@@ -39,6 +39,7 @@ async function main() {
   const commonCore = ["js/utils/UserSettings.js","js/controller/UserWarningController.js","js/lib/spectrum/spectrum.js","js/controller/PaletteController.js","js/service/palette/PaletteService.js","js/model/Piskel.js", "js/model/Layer.js", "js/utils/FrameUtils.js", "js/utils/LayerUtils.js", "js/controller/piskel/PiskelController.js", "js/utils/serialization/Serializer.js", "js/utils/serialization/Deserializer.js", "js/utils/serialization/arraybuffer/ArrayBufferSerializer.js", "js/utils/serialization/arraybuffer/ArrayBufferDeserializer.js"];
   const extras = ["js/utils/NormalMapUtils.js", "js/utils/SpriteEffectsUtils.js", "js/utils/LayerBlendUtils.js", "js/utils/LayerEffectDefinitions.js", "js/utils/LayerPixelOps.js", "js/utils/LayerEffects.js", "js/utils/LayerGroupUtils.js", "js/utils/LayerGroupRendering.js", "js/utils/LayerMaskUtils.js"];
   const transformFiles = ['js/controller/TransformationsController.js', 'js/tools/transform/Rotate.js',
+    'js/tools/transform/CleanRotate.js', 'js/controller/StudentToolbar.js', 'css/student-toolbar.css',
     'js/tools/transform/AbstractTransformTool.js', 'js/tools/transform/TransformUtils.js',
     'js/service/HistoryService.js', 'css/transformations.css', 'img/icons/rotate-arrow.svg'];
   for (const file of commonCore.concat(extras, transformFiles)) {
@@ -59,19 +60,21 @@ async function main() {
       (tool === 'ShapeTool' ? '\npskl.tools.drawing.ShapeTool.prototype.outlineOnly_ = true;\n' : '') + '\n}\n');
   }
   write('piskel-script-list.js', read('piskel-script-list.js').replace(
+    '"js/tools/transform/TransformUtils.js"', '"js/tools/transform/CleanRotate.js", "js/tools/transform/TransformUtils.js", "js/controller/StudentToolbar.js"'
+  ).replace(
     '"js/utils/UserSettings.js"', '"js/utils/PreferenceStorage.js", "js/utils/PaletteHelperUtils.js", "js/utils/DitherPatterns.js", "js/utils/DitherPaintUtils.js", "js/utils/UserSettings.js"'
   ).replace(
     '"js/app.js"', extras.map(file => JSON.stringify(file)).join(', ') +
     ', "js/controller/PaletteHelperController.js", "js/controller/DitherGradientController.js", "js/controller/DitherOptionsController.js", "js/controller/NormalDitherController.js", "js/app.js", "js/utils/DownloadNaming.js", "js/utils/VersionedDownloads.js", "js/utils/SharedProjectState.js", "js/normal-integration.js", "js/controller/LessonController.js"'
   ));
   write('piskel-style-list.js', read('piskel-style-list.js').replace(
-    '"css/widgets-wizard.css"', '"css/widgets-wizard.css", "css/editor-versions.css", "css/dither-options.css", "css/paint-options.css", "css/normal-dither.css", "css/lesson.css", "css/palette-helper.css"'
+    '"css/widgets-wizard.css"', '"css/widgets-wizard.css", "css/editor-versions.css", "css/dither-options.css", "css/paint-options.css", "css/normal-dither.css", "css/lesson.css", "css/palette-helper.css", "css/student-toolbar.css"'
   ));
   const appInit = read('js/app.js');
   const paletteInit = 'this.palettesListController.init();';
   if (!appInit.includes(paletteInit)) throw new Error('Original palette initialization not found');
   write('js/app.js', appInit.replace(paletteInit, paletteInit +
-    '\n      this.paletteHelperController = new pskl.controller.PaletteHelperController();\n      this.paletteHelperController.init();'));
+    '\n      this.paletteHelperController = new pskl.controller.PaletteHelperController();\n      this.paletteHelperController.init();\n      if (!window.piskelLesson) pskl.controller.initStudentToolbar();'));
   const penInit = 'this.penSizeController.init();';
   if (!appInit.includes(penInit)) throw new Error('Original pen-size initialization not found');
   write('js/app.js', read('js/app.js').replace(penInit, penInit +

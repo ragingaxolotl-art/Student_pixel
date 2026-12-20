@@ -7,7 +7,7 @@ test('new workspaces and Reset layout match the classroom setup without changing
   const panel=(id:string)=>page.locator(`[data-workspace-panel="${id}"]`);
   const check=async()=>{
     const tools=(await panel('tools').boundingBox())!, frames=(await panel('frames').boundingBox())!, layers=(await panel('layers').boundingBox())!;
-    expect(tools.width).toBe(200);expect(tools.height).toBe(498);
+    expect(tools.width).toBe(100);expect(tools.height).toBe(498);
     expect(frames.y).toBe(layers.y);expect(frames.height).toBe(166);
     expect(layers.width).toBe(374);expect(layers.x).toBe(frames.x+frames.width+6);
     expect(frames.x).toBeGreaterThan(tools.x+tools.width);

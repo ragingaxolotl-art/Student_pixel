@@ -95,14 +95,22 @@
       // Exact 0/1 values keep quarter and half turns pixel-perfect.
       var cos = cosines[steps];
       var sin = cosines[(steps + 6) % 8];
+      // Both editors use the same edge sampler for diagonal turns only.
+      var diagonal = steps % 2 !== 0;
 
       // Always sample the original, never the previous resampled result.
       // Editing pixels changes the frame version and starts a new sequence.
       frame.forEachPixel(function (color, x, y) {
         var dx = x - centerX;
         var dy = y - centerY;
-        var sourceX = Math.round(centerX + dx * cos + dy * sin);
-        var sourceY = Math.round(centerY - dx * sin + dy * cos);
+        var sourceX = centerX + dx * cos + dy * sin;
+        var sourceY = centerY - dx * sin + dy * cos;
+        if (diagonal) {
+          frame.setPixel(x, y, ns.cleanRotateSample(source, sourceX, sourceY));
+          return;
+        }
+        sourceX = Math.round(sourceX);
+        sourceY = Math.round(sourceY);
         var sourceColor = source.containsPixel(sourceX, sourceY)
           ? source.getPixel(sourceX, sourceY)
           : Constants.TRANSPARENT_COLOR;

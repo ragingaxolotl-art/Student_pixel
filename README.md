@@ -8,7 +8,9 @@ Use the top **Student version** and **Testing version** tabs to switch between t
 
 Drag the three-line handle on any panel to a highlighted edge, or click it for **Dock left / right / top / bottom**. Tools, Preview, Frames, Layers, Transform, Palettes, Studios, layer options and Dither gradient all support every edge. Preview stays pinned beside scrolling side panels; frames scroll vertically in a sidebar. Horizontal docks wrap smaller panels and scroll when full. Tools becomes a horizontal strip when placed above or below the canvas. Click a handle for placement buttons and **Reset layout**, or focus it and use Left/Right to dock, Up/Down to reorder, and Alt+arrows to choose any edge. Escape cancels a drag. Layout preferences save in this browser; narrow windows share one side column and restore the wider arrangement when there is room again.
 
-Choose **Dock below Tools** from any other panel’s handle menu to share the toolbar’s side column. Resize the Tools height with its edge; **Use full-height Tools column** in the Tools menu restores a separate toolbar. This placement is saved with the workspace.
+In both editors, Tools starts in two columns on the left. Drag the gold grip on its right edge to change the width independently of the right panels. Double-click the grip to restore the 100 px width. Testing keeps the two sides separate down to a window width of 640 px.
+
+Choose **Dock below Tools** from another panel’s handle menu to share the toolbar’s side column. Drag the bottom edge of Tools to adjust its height. **Use full-height Tools column** in the Tools menu restores a separate toolbar. This placement is saved with the workspace.
 
 You can also drag a panel to the highlighted **Below Tools** area. Frames and Layers can share a center bar: drag Layers to **Beside Frames**, drag Frames to **Beside Layers**, or choose **Place beside Frames / Layers** in either panel’s handle menu. Drag the gold divider to adjust their widths. Choose **Stack Frames and Layers** to return to separate rows. The placement and split width save in this browser.
 

@@ -15,6 +15,14 @@
   width: var(--workspace-side-width, 210px);
   flex-basis: var(--workspace-side-width, 210px);
 }
+.workspace-sized .workspace-tools-only {
+  /* Account for the two 5px dock gutters outside the toolbar. */
+  width: calc(var(--workspace-tools-width, 100px) + 10px);
+  flex-basis: calc(var(--workspace-tools-width, 100px) + 10px);
+}
+.workspace-sized .workspace-tools-only #tool-section {
+  padding-right: 0;
+}
 .workspace-sized .frames-column {
   height: var(--workspace-frame-height, 94px);
 }
@@ -215,6 +223,9 @@ button.workspace-resize[hidden] {
   margin: 0;
   width: 100%;
 }
-.workspace-stacked-tools .workspace-side #tool-section .workspace-panel-name {
+.workspace-stacked-tools:not(.workspace-narrow-tools)
+  .workspace-side
+  #tool-section:not(.workspace-collapsed)
+  .workspace-panel-name {
   display: block;
 }

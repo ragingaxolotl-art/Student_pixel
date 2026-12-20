@@ -37,6 +37,28 @@ const pixels = (root: Page | Frame) => root.evaluate(() =>
   Array.from(window.pskl.app.piskelController.getCurrentFrame().getPixels()));
 
 for (const mode of ['normal', 'custom'] as const) {
+  test(mode + ' uses the intended diagonal sampler with the same two rotation buttons', async ({page}) => {
+    const root = await open(page, mode);
+    const controls = root.getByRole('group', {name: 'Rotate', exact: true});
+    await expect(controls.getByRole('button')).toHaveCount(2);
+    await root.evaluate(() => {
+      const s = window.pskl;
+      const frame = new s.model.Frame(7, 7);
+      for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
+        if (Math.abs(x - 3) + Math.abs(y - 3) === 2) frame.setPixel(x, y, 0x802244cc);
+      }
+      const layer = s.model.Layer.fromFrames('Outline', [frame]);
+      s.app.piskelController.setPiskel(s.model.Piskel.fromLayers([layer], 12, {name: 'Diamond', description: ''}));
+    });
+    const original = await pixels(root);
+    const diagonal = controls.getByRole('button', {name: 'Rotate 45° counterclockwise'});
+    await diagonal.click();
+    const expected = ['.......', '.......', '..###..', '..#.#..', '..###..', '.......', '.......'];
+    expect(await pixels(root)).toEqual([...expected.join('')].map(p => p === '#' ? 0x802244cc : 0));
+    await diagonal.click({modifiers: ['Alt']});
+    expect(await pixels(root)).toEqual(original);
+  });
+
   test(mode + ' combines both rotation angles, directions and scopes, skipping locked layers', async ({page}) => {
     const root = await open(page, mode);
     await seed(root);

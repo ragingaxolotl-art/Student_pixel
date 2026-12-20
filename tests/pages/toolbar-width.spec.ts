@@ -17,9 +17,11 @@ async function drag(page:Page,dx:number,dy=0,finish=true,name='width') {
 }
 async function setup(page:Page,side='left') {
   await page.setViewportSize({width:1320,height:850});
-  await page.addInitScript(()=>{if(!localStorage.getItem('WORKSPACE_LAYOUT'))localStorage.setItem('WORKSPACE_LAYOUT',JSON.stringify({sideWidth:210,toolsWidth:100,toolsHeight:600,frameHeight:94,layerHeight:155,layerWidth:680,sharedLayerWidth:374,previewHeight:200,transformHeight:143,paletteHeight:132,fxHeight:320}));});
+  await page.addInitScript(()=>{if(!localStorage.getItem('WORKSPACE_LAYOUT'))localStorage.setItem('WORKSPACE_LAYOUT',JSON.stringify({sideWidth:210,toolsWidth:100,stackedToolsWidth:100,toolsHeight:600,frameHeight:94,layerHeight:155,layerWidth:680,sharedLayerWidth:374,previewHeight:200,transformHeight:143,paletteHeight:132,fxHeight:320}));});
   await openEditor(page);
   if(side==='right') {await dock(page,'Preview','left');await dock(page,'Tools','right');}
+  // Deliberately share a column. A standalone Tools panel has its own width.
+  if(side==='left') await dock(page,'Palettes',side);
   await page.evaluate(()=>window.pskl.app.piskelController.getCurrentFrame().setPixel(2,3,0xff123456));
 }
 
@@ -56,7 +58,7 @@ for(const side of ['left','right'])test(`stacked Tools resizes horizontally both
 });
 
 test('narrow stacked Tools retains a width grip and its saved tall-panel preference',async({page})=>{
-  await setup(page);await page.setViewportSize({width:900,height:850});
+  await setup(page);await page.setViewportSize({width:610,height:850});
   // ResizeObserver applies the compact height on the next browser layout.
   await expect.poll(async()=>(await box(page))!.height).toBeLessThan(600);
   const before=(await box(page))!,savedBefore=await sizes(page),art=await project(page);
@@ -65,6 +67,33 @@ test('narrow stacked Tools retains a width grip and its saved tall-panel prefere
   expect(await sizes(page)).toEqual({...savedBefore,sideWidth:240});expect(await project(page)).toEqual(art);
   await page.setViewportSize({width:1320,height:850});await expect.poll(async()=>(await box(page))!.height).toBe(600);
   expect((await box(page))!.width).toBe(before.width+30);
+});
+
+test('Student toolbar resizes without moving the right panels and remembers its width',async({page})=>{
+  await page.setViewportSize({width:987,height:823});
+  await page.goto('./?editor=normal');
+  const student=page.frameLocator('#normal-piskel-editor');
+  const handle=student.getByRole('separator',{name:'Resize tools width',exact:true});
+  const tools=student.locator('#tool-section');
+  await expect(student.locator('#loading-mask')).toBeHidden();
+  await expect(handle).toHaveAttribute('aria-valuenow','100');
+  const right=student.locator('.right-column');
+  const initial=(await right.boundingBox())!;
+  const b=(await handle.boundingBox())!;
+  await page.mouse.move(b.x+4,b.y+b.height/2);
+  await page.mouse.down();
+  await page.mouse.move(b.x-42,b.y+b.height/2,{steps:8});
+  await page.mouse.up();
+  await expect(handle).toHaveAttribute('aria-valuenow','54');
+  expect((await tools.boundingBox())!.width).toBe(54);
+  await expect.poll(async()=>Math.abs((await right.boundingBox())!.x-initial.x)).toBeLessThan(1);
+  await expect(student.getByRole('button',{name:'Palette Helper',exact:true})).toBeVisible();
+  await page.reload();
+  await expect(handle).toHaveAttribute('aria-valuenow','54');
+  await handle.press('ArrowRight');
+  await expect(handle).toHaveAttribute('aria-valuenow','64');
+  await handle.press('Home');
+  await expect(handle).toHaveAttribute('aria-valuenow','100');
 });
 
 test('stacked and full-height toolbars keep separate width preferences',async({page})=>{
