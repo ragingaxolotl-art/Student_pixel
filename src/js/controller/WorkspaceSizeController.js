@@ -252,6 +252,14 @@
     return document.querySelector(selectors[key]);
   };
   p.sizeKey = function (key) {
+    // A stacked toolbar fills its side column, so its width grip must resize
+    // that column rather than the separate full-height toolbar preference.
+    if (
+      key === "toolsWidth" &&
+      pskl.app.workspaceController.state.toolsStacked
+    ) {
+      return "sideWidth";
+    }
     if (key === "frameHeight") {
       const state = pskl.app.workspaceController.state;
       const zone = pskl.utils.WorkspaceLayout.zone(state, "frames");
@@ -278,7 +286,7 @@
       return zone === "right" ? -1 : 1;
     }
     if (key === "toolsWidth") {
-      return pskl.app.workspaceController.state.tools === "left" ? 1 : -1;
+      return zone === "left" ? 1 : -1;
     }
     if (key === "layerWidth" && this.sizeKey(key) === "sharedLayerWidth") {
       return -1;
@@ -407,11 +415,15 @@
         view = scroll && scroll.getBoundingClientRect();
       b.hidden =
         !(this.drag && this.drag.key === key) &&
-        (((key === "toolsWidth" || key === "toolsHeight") &&
-          (["top", "bottom"].includes(
+        ((key === "toolsWidth" &&
+          ["top", "bottom"].includes(
             pskl.app.workspaceController.state.tools
-          ) || pskl.app.workspaceController.state.toolsStacked) !==
-            (key === "toolsHeight")) ||
+          )) ||
+          (key === "toolsHeight" &&
+            !["top", "bottom"].includes(
+              pskl.app.workspaceController.state.tools
+            ) &&
+            !pskl.app.workspaceController.state.toolsStacked) ||
           (key === "layerWidth" && !!panel.closest(".workspace-side")) ||
           (key === "frameHeight" && !!panel.closest(".workspace-shared-row")) ||
           (key !== "sideWidth" &&
@@ -439,9 +451,9 @@
       }
       b.setAttribute(
         "aria-valuemin",
-        collapsedFrames ? Math.round(rect.height) : limits[key][0]
+        collapsedFrames ? Math.round(rect.height) : limits[this.sizeKey(key)][0]
       );
-      b.setAttribute("aria-valuemax", limits[key][1]);
+      b.setAttribute("aria-valuemax", limits[this.sizeKey(key)][1]);
       b.setAttribute(
         "aria-valuenow",
         Math.round(
