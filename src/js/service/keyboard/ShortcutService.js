@@ -64,7 +64,7 @@
               return;
             }
 
-            var bubble = shortcutInfo.callback(eventKey.key);
+            var bubble = shortcutInfo.callback(eventKey.key, evt);
             if (bubble !== true) {
               evt.preventDefault();
             }

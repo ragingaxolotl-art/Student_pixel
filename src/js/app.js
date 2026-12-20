@@ -139,36 +139,6 @@
       this.transformationsController =
         new pskl.controller.TransformationsController();
       this.transformationsController.init();
-      document
-        .querySelector("[data-open-puppet]")
-        .addEventListener("click", function () {
-          $.publish(Events.DIALOG_SHOW, [{ dialogId: "puppet-studio" }]);
-        });
-
-      document
-        .querySelector("[data-open-particles]")
-        .addEventListener("click", function () {
-          $.publish(Events.DIALOG_SHOW, [{ dialogId: "particle-studio" }]);
-        });
-
-      document
-        .querySelector("[data-open-tiles]")
-        .addEventListener("click", function () {
-          $.publish(Events.DIALOG_SHOW, [{ dialogId: "tile-studio" }]);
-        });
-
-      const edgeDither = pskl.controller.dialogs.EdgeDitherDialogController;
-      document
-        .querySelector("[data-open-edge-dither]")
-        .addEventListener("click", () =>
-          edgeDither.open(this.piskelController)
-        );
-      document
-        .querySelector("[data-quick-edge-dither]")
-        .addEventListener("click", () =>
-          edgeDither.quick(this.piskelController)
-        );
-
       this.progressBarController = new pskl.controller.ProgressBarController();
       this.progressBarController.init();
 
@@ -244,12 +214,6 @@
         new pskl.controller.ShapeOptionsController();
       this.shapeOptionsController.init();
 
-      this.assetLibraryController = new pskl.controller.AssetLibraryController(
-        this.piskelController
-      );
-      this.assetLibraryService = this.assetLibraryController.service;
-      this.assetLibraryController.init();
-
       this.fileDropperService = new pskl.service.FileDropperService(
         this.piskelController
       );
@@ -282,6 +246,7 @@
       this.drawingLoop.addCallback(this.render, this);
       this.drawingLoop.start();
 
+      pskl.controller.initStudioRail(this);
       this.initTooltips_();
 
       $.subscribe(Events.EXTERNAL_PISKEL_READY, function () {

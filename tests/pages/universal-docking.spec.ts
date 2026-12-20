@@ -1,11 +1,11 @@
 import {test,expect,type Page} from '@playwright/test';
 import {openEditor} from './editor-helpers';
 async function move(page:Page,name:string,zone:string){await page.getByRole('button',{name:`Move ${name} panel`,exact:true}).click();await page.getByRole('button',{name:`Dock ${zone}`,exact:true}).click();}
-test('all nine panels can dock on every edge, retain their live elements and preserve artwork',async({page})=>{
+test('all eight panels can dock on every edge, retain their live elements and preserve artwork',async({page})=>{
  test.setTimeout(120000);await page.setViewportSize({width:1440,height:1000});await openEditor(page);
  await page.locator('[data-tool-id="tool-dithering"]').click();await page.locator('.dither-gradient-button').click();await page.locator('.layer-fx').first().click();
  const before=await page.evaluate(()=>{const s=window.pskl;(window as any).panels={...s.app.workspaceController.panels};return s.utils.SharedProjectState.capture().project;});
- for(const [id,name] of Object.entries({frames:'Frames',layers:'Layers',transform:'Transform',palettes:'Palettes',studios:'Studios',options:'Layer options',gradient:'Dither gradient',preview:'Preview',tools:'Tools'})){
+ for(const [id,name] of Object.entries({frames:'Frames',layers:'Layers',transform:'Transform',palettes:'Palettes',options:'Layer options',gradient:'Dither gradient',preview:'Preview',tools:'Tools'})){
   for(const zone of ['left','right','top','bottom']){
    await page.evaluate(()=>{const s=window.pskl;s.app.workspaceController.commit(s.utils.WorkspaceLayout.defaults(),'Reset test placement');});
    if(zone!==(await page.locator(`[data-workspace-panel="${id}"]`).getAttribute('data-dock-zone')))await move(page,name,zone);

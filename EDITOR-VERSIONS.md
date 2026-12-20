@@ -1,7 +1,7 @@
 # Editor tabs and downloads
 
-The top tabs offer **Student version** (the original layout and tool set) and
-**Testing version** (the enhanced editor with bottom frames/layers and studios).
+The top tabs offer **Student version** (the classic layout) and
+**Testing version** (the enhanced editor with bottom frames/layers).
 The original editor is compiled from the pinned upstream source described in
 [vendor/README.md](vendor/README.md).
 
@@ -137,3 +137,42 @@ does the same. The arrow shows or hides settings while keeping the gradient
 active. Turning it off preserves stops and direction. If the editor switched
 the pen to the bucket automatically, the pen returns unless you picked a
 different drawing mode.
+
+## Shortcuts and layout previews in both versions
+
+Find Studios below the file controls on the far right. The square fading block opens Edge Dither. The square ruler opens Layouts. The guide visibility button sits beside Preview, directly under the minus button in Testing.
+
+Hover over a button to see its controls and current key. Press **?** and look
+under **Studios and helpers** to change a shortcut.
+
+| Hold Shift and press | Action |
+| --- | --- |
+| E | Preview Edge Dither |
+| Q | Apply Quick Dither immediately (4×4 Bayer, 8 px) |
+| L | Open Layouts |
+| G | Hide or show the guide layers |
+| P | Open Puppet Studio |
+| F | Open Particle Studio for effects |
+| T | Open Tile Studio |
+| A | Open Asset Library |
+| S | Save as asset |
+| H | Open Palette Helper |
+| D | Turn the current frame 45° counterclockwise |
+| R | Turn the current frame 90° counterclockwise |
+
+In Layouts, select a guide and drag a yellow handle or an edge. Drag a corner
+to change both dimensions. Golden Ratio keeps its proportions. Drag inside a
+shape to move it, or drag individual grid lines. Straight lines resize from
+either end. Use **Undo edit** to step back before choosing **Create layers**.
+The handles only appear in the preview. Hide guide layers before exporting.
+
+While Layouts is open, use **X** for Crosshair, **F** for Frame, **E** for
+Ellipse, **D** for Diagonals, **G** for Grid, **T** for Thirds and **R** for
+Golden Ratio. Hold **Shift** with a guide key to add a copy. **H**, **V**
+and **L** add horizontal, vertical and drawn lines. **Ctrl/Cmd+Z** undoes
+a preview edit.
+
+Within Edge Dither, **1** and **2** arm the two eyedroppers. **G** opens the
+custom gradient, **S** adds a stop and **3** samples a color for that stop.
+**Escape** cancels sampling. **R**, **O** and **E** switch between the
+result, original artwork and edge map.

@@ -19,7 +19,7 @@ test('the left toolbar resizes independently of the right dock at split-screen w
   await openEditor(page);
   const tools = page.locator('#tool-section');
   const grip = page.getByRole('separator', {name:'Resize tools width',exact:true});
-  const panels = ['preview','transform','palettes','studios'];
+  const panels = ['preview','transform','palettes'];
   const right = () => Promise.all(panels.map(id =>
     page.locator(`[data-dock="right"] [data-workspace-panel="${id}"]`).boundingBox()));
   const original = await right();

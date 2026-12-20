@@ -1,0 +1,38 @@
+<script type="text/template" id="templates/dialogs/layouts.html">
+<div class="dialog-wrapper pixel-dialog" role="dialog" aria-modal="true" aria-label="Layouts" tabindex="-1">
+  <header><strong>Layouts</strong><span data-context></span><button type="button" class="dialog-close" aria-label="Close Layouts">×</button></header>
+  <div class="pixel-workspace">
+    <section class="pixel-viewer">
+      <div class="pixel-bar">
+        <button data-view="result" aria-pressed="true">Preview</button>
+        <button data-view="original" aria-pressed="false">Original</button>
+        <button data-view="guides" aria-pressed="false">Guides</button>
+        <select aria-label="Preview zoom" data-zoom><option value="0">Fit</option><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>32</option></select>
+      </div>
+      <div class="pixel-stage layout-stage">
+        <canvas aria-label="Layout preview" tabindex="0" aria-describedby="layout-hint"></canvas>
+        <i hidden></i><i hidden></i>
+      </div>
+      <div class="layout-edit">
+        <button data-line="y" title="Add a horizontal guide">+ Horizontal</button>
+        <button data-line="x" title="Add a vertical guide">+ Vertical</button>
+        <button data-line="draw" aria-pressed="false" title="Drag from one endpoint to the other">Draw line</button>
+        <button data-revert disabled>Undo edit</button>
+      </div>
+      <div class="pixel-meta" id="layout-hint">Drag guides to move them. Hide guide layers before exporting.</div>
+    </section>
+    <section class="pixel-settings">
+      <strong>Composition guides</strong>
+      <div class="layout-list"></div>
+      <hr>
+      <div class="layout-options"></div>
+    </section>
+  </div>
+  <footer>
+    <button type="button" data-reset>Reset defaults</button>
+    <span role="status"></span>
+    <button type="button" data-cancel>Cancel</button>
+    <button type="button" data-apply>Create layers</button>
+  </footer>
+</div>
+</script>

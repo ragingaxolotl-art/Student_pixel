@@ -8,10 +8,10 @@ async function dock(page:Page,name:string,side:string) {
  await page.getByRole('button',{name:`Dock ${side}`,exact:true}).click();
 }
 
-test('all eight panels collapse to accessible headers and reopen at their previous size',async({page})=>{
+test('all seven visible panels collapse to accessible headers and reopen at their previous size',async({page})=>{
  await openEditor(page);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.locator('.layer-fx').first().click();
- for(const [id,name,body] of [['tools','Tools','.sticky-section-wrap'],['preview','Preview','#animated-preview-container'],['frames','Frames','.preview-list-wrapper'],['layers','Layers','.layers-list-container'],['transform','Transform','.tools-wrapper'],['palettes','Palettes','.palettes-list-colors'],['studios','Studios','.studio-launchers'],['options','Layer options','#layer-options']]) {
+ for(const [id,name,body] of [['tools','Tools','.sticky-section-wrap'],['preview','Preview','#animated-preview-container'],['frames','Frames','.preview-list-wrapper'],['layers','Layers','.layers-list-container'],['transform','Transform','.tools-wrapper'],['palettes','Palettes','.palettes-list-colors'],['options','Layer options','#layer-options']]) {
   const before=await height(page,id);expect(before).toBeGreaterThan(32);
   await toggle(page,name);
   if(id==='tools' && !(await page.locator('.workspace-stacked-tools').count())) {

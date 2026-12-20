@@ -11,9 +11,9 @@ test('new workspaces and Reset layout match the classroom setup without changing
     expect(frames.y).toBe(layers.y);expect(frames.height).toBe(166);
     expect(layers.width).toBe(374);expect(layers.x).toBe(frames.x+frames.width+6);
     expect(frames.x).toBeGreaterThan(tools.x+tools.width);
-    const preview=(await panel('preview').boundingBox())!, transform=(await panel('transform').boundingBox())!, palettes=(await panel('palettes').boundingBox())!, studios=(await panel('studios').boundingBox())!;
+    const preview=(await panel('preview').boundingBox())!, transform=(await panel('transform').boundingBox())!, palettes=(await panel('palettes').boundingBox())!, studios=(await page.locator('.studio-launchers').boundingBox())!;
     expect(preview.x).toBeGreaterThan(layers.x);expect(preview.y).toBeLessThan(transform.y);
-    expect(transform.y).toBeLessThan(palettes.y);expect(palettes.y).toBeLessThan(studios.y);
+    expect(transform.y).toBeLessThan(palettes.y);expect(studios.x).toBeGreaterThan(palettes.x+palettes.width);
   };
   await check();
   const project=await page.evaluate(()=>{

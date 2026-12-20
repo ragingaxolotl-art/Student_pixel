@@ -104,6 +104,38 @@
       f = (this.fields = form.elements);
     this.bindColors();
     this.bindGradient();
+    preview.bindControls(this, [
+      ["R", '[data-view="result"]', "Preview the dithered image.", "bottom"],
+      ["O", '[data-view="original"]', "View the original artwork.", "bottom"],
+      ["E", '[data-view="edges"]', "Inspect the edge map.", "bottom"],
+      [
+        "1",
+        '[data-pick="a"]',
+        "Click a pixel to sample the first color. Esc cancels.",
+        "left"
+      ],
+      [
+        "2",
+        '[data-pick="b"]',
+        "Click a pixel to sample the second color. Esc cancels.",
+        "left"
+      ],
+      [
+        "3",
+        '[data-pick="stop"]',
+        "Sample a pixel for the selected stop. Esc cancels."
+      ],
+      [
+        "G",
+        "[data-edit-gradient]",
+        "Use a custom pattern. Click the ramp to add stops."
+      ],
+      [
+        "S",
+        "[data-stop-add]",
+        "Add a gradient stop. Drag it or use the arrow keys."
+      ]
+    ]);
     this.addEventListener(form, "submit", (e) => e.preventDefault());
     this.addEventListener(form, "input", (e) => {
       if (e.target === f.mode && f.mode.value === "auto") {

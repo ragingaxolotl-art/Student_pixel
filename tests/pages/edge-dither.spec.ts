@@ -110,11 +110,11 @@ test('selection holes stay untouched and edge maps use an independent layer',asy
   expect(await pixels(page)).toEqual(original);
 });
 
-test('Student does not load Edge Dither',async({page})=>{
+test('Student provides both dither controls in its own editor',async({page})=>{
   await page.goto('./?editor=normal');
   const editor=page.frameLocator('#normal-piskel-editor');
   await expect(editor.getByRole('group',{name:'Rotate',exact:true})).toBeVisible();
-  await expect(editor.locator('[data-open-edge-dither],[data-quick-edge-dither]')).toHaveCount(0);
+  await expect(editor.locator('.action-rail [data-open-edge-dither],.action-rail [data-quick-edge-dither]')).toHaveCount(2);
 });
 
 test('Testing keeps the Edge Dither launcher visible on a laptop and handles empty artwork',async({page})=>{

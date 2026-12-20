@@ -1,34 +1,3 @@
-.studio-launchers {
-  display: flex;
-  gap: 6px;
-  padding: 8px;
-  border-bottom: 1px solid #111;
-}
-.studio-launcher {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  padding: 7px;
-  border: 1px solid #666;
-  background: #333;
-  color: #ddd;
-  cursor: pointer;
-}
-.studio-launcher:hover,
-.studio-launcher:focus-visible {
-  color: var(--highlight-color);
-  border-color: var(--highlight-color);
-}
-.studio-launcher svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 #dialog-container.particle-studio {
   position: fixed;
   width: min(1000px, 95vw);

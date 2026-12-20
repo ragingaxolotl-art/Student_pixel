@@ -52,6 +52,45 @@ async function main() {
   for (const file of ditherFiles) {
     fs.copyFileSync(path.join(root, 'src', file), path.join(src, file));
   }
+  // Use the same Studio controllers and artwork model inside both editors.
+  // Keep the list bounded so Testing experiments stay out of Student.
+  const {scripts} = require('../src/piskel-script-list');
+  const start = scripts.indexOf('js/utils/PuppetOutlineUtils.js');
+  const end = scripts.indexOf('js/controller/dialogs/StudioPanels.js');
+  if (start < 0 || end < start) throw new Error('Shared Studio modules missing');
+  const dialogs = scripts.slice(start, end + 1);
+  const studios = ['js/utils/AssetUtils.js','js/service/AssetLibraryService.js',
+    'js/controller/AssetLibraryController.js','js/service/keyboard/StudioShortcuts.js',
+    'js/controller/StudioRail.js'];
+  const studioStyles = ['css/asset-library.css','css/puppet-studio.css','css/particle-studio.css',
+    'css/pixel-dialogs.css','css/studio-rail.css','css/tile-studio.css'];
+  const studioTemplates = ['templates/asset-library.html', ...['puppet-studio','particle-studio',
+    'tile-studio','edge-dither','layouts'].map(name=>'templates/dialogs/'+name+'.html')];
+  for(const file of [...dialogs,...studios,...studioStyles,...studioTemplates,
+    'js/controller/dialogs/DialogsController.js','js/controller/dialogs/CheatsheetController.js',
+    'templates/dialogs/cheatsheet.html','js/service/keyboard/ShortcutService.js',
+    'js/service/keyboard/Shortcuts.js','templates/studio-launchers.html','templates/settings.html']) {
+    fs.copyFileSync(path.join(root,'src',file),path.join(src,file));
+  }
+  write('piskel-script-list.js',read('piskel-script-list.js')
+    .replace('"js/controller/dialogs/DialogsController.js"', dialogs.map(f=>JSON.stringify(f)).join(',')+', $&')
+    .replace('"js/app.js"', studios.map(f=>JSON.stringify(f)).join(',')+', $&'));
+  write('piskel-style-list.js',read('piskel-style-list.js').replace('"css/dialogs.css"',
+    '$&, '+studioStyles.map(f=>JSON.stringify(f)).join(',')));
+  write('index.html',read('index.html').replace("@@include('templates/dialogs/cheatsheet.html', {})",
+    studioTemplates.map(f=>"@@include('"+f+"', {})").join('\n')+'\n$&'));
+  write('js/app.js',read('js/app.js').replace('this.initTooltips_();', `
+    if (!window.piskelLesson) pskl.controller.initStudioRail(this);
+    else {
+      document.querySelector('.studio-launchers').remove();
+      document.querySelector('[data-toggle-layouts]').remove();
+      document.querySelector('.action-rail').replaceWith(...document.querySelector('.action-buttons').children);
+    }
+    this.initTooltips_();`));
+  write('js/service/keyboard/Shortcuts.js',read('js/service/keyboard/Shortcuts.js')+`
+    delete pskl.service.keyboard.Shortcuts.SELECTION.LIFT;
+    if (window.piskelLesson) pskl.service.keyboard.Shortcuts.STUDIO = {};
+  `);
   // Only the vase lesson uses the original brush and shapes.
   for (const tool of ['DitheringTool', 'ShapeTool', 'Rectangle', 'Circle', 'Stroke']) {
     const file = 'js/tools/drawing/' + tool + '.js';

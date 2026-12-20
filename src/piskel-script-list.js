@@ -206,6 +206,9 @@ exports.scripts = [
   "js/controller/dialogs/ParticleStudioDialogController.js",
   "js/controller/dialogs/ParticleStudioInteraction.js",
   "js/utils/PixelPreview.js",
+  "js/utils/LayoutGuides.js",
+  "js/controller/dialogs/LayoutsDialogController.js",
+  "js/controller/dialogs/LayoutsInteraction.js",
   "js/utils/EdgeDither.js",
   "js/controller/dialogs/EdgeDitherDialogController.js",
   "js/controller/dialogs/EdgeDitherColors.js",
@@ -259,6 +262,7 @@ exports.scripts = [
   "js/service/keyboard/Shortcut.js",
   "js/service/keyboard/Shortcuts.js",
   "js/service/keyboard/ShortcutService.js",
+  "js/service/keyboard/StudioShortcuts.js",
   "js/service/ImportService.js",
   "js/service/ClipboardService.js",
   "js/service/CurrentColorsService.js",
@@ -312,6 +316,7 @@ exports.scripts = [
   "js/utils/AssetUtils.js",
   "js/service/AssetLibraryService.js",
   "js/controller/AssetLibraryController.js",
+  "js/controller/StudioRail.js",
 
   // Application controller and initialization
   "js/app.js",

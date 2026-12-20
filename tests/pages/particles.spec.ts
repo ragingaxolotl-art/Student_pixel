@@ -25,9 +25,9 @@ async function config(page:any){return page.locator('[data-particle-field="x"]')
 async function dragCanvas(page:any,from:any,to:any,steps=8){const b=(await page.getByLabel('Particle canvas',{exact:true}).boundingBox())!;await page.mouse.move(b.x+b.width*from.x/32,b.y+b.height*from.y/32);await page.mouse.down();await page.mouse.move(b.x+b.width*to.x/32,b.y+b.height*to.y/32,{steps});await page.mouse.up();}
 async function blur(page:any){await page.getByLabel('Particle animation frame',{exact:true}).focus();}
 async function field(page:any,label:string,value:string){await page.getByLabel(label,{exact:true}).fill(value);await blur(page);}
-test('launchers are below Palettes and particle studio drags, resizes, and remembers its bounds',async({page})=>{
+test('launchers are right of Palettes and particle studio drags, resizes, and remembers its bounds',async({page})=>{
  await setup(page);const launcher=await page.locator('[data-open-puppet]').boundingBox();expect(launcher!.width).toBe(launcher!.height);expect(await page.locator('.transformations-container [data-open-puppet]').count()).toBe(0);
- const studios=(await page.locator('.studio-panel').boundingBox())!,palettes=(await page.locator('.palettes-list-container').boundingBox())!;expect(studios.y).toBeGreaterThanOrEqual(palettes.y+palettes.height);
+ const studios=(await page.locator('.studio-launchers').boundingBox())!,palettes=(await page.locator('.palettes-list-container').boundingBox())!;expect(studios.x).toBeGreaterThanOrEqual(palettes.x+palettes.width);
  const dialog=page.locator('#dialog-container');const before=(await dialog.boundingBox())!;const h=(await page.locator('.particle-heading').boundingBox())!;
  await page.mouse.move(h.x+140,h.y+15);await page.mouse.down();await page.mouse.move(h.x+175,h.y+40);await page.mouse.up();const moved=(await dialog.boundingBox())!;expect(moved.x).toBeGreaterThan(before.x+25);expect(moved.y).toBeGreaterThan(before.y+15);
  const grip=(await page.getByLabel('Resize Particle Studio',{exact:true}).boundingBox())!;await page.mouse.move(grip.x+6,grip.y+6);await page.mouse.down();await page.mouse.move(grip.x-70,grip.y-60);await page.mouse.up();const resized=(await dialog.boundingBox())!;expect(resized.width).toBeLessThan(moved.width-50);expect(resized.height).toBeLessThan(moved.height-40);
@@ -73,15 +73,15 @@ test('locked preview artwork respects nested layer visibility and opacity',async
 });
 test('particle window geometry does not leak into Puppet or import dialogs',async({page})=>{await setup(page);const grip=(await page.getByLabel('Resize Particle Studio',{exact:true}).boundingBox())!;await page.mouse.move(grip.x+5,grip.y+5);await page.mouse.down();await page.mouse.move(grip.x-200,grip.y-100);await page.mouse.up();await page.getByLabel('Close Particle Studio',{exact:true}).click();await page.waitForFunction(()=>!window.pskl.app.dialogsController.currentDialog_);await page.getByRole('button',{name:'Puppet Studio',exact:true}).click();await page.getByRole('button',{name:'Start rigging',exact:true}).click();const r=(await page.locator('#dialog-container').boundingBox())!;expect(r.width).toBeGreaterThan(900);expect(r.height).toBeGreaterThan(500);expect(await page.locator('#dialog-container').getAttribute('style')).toBe('');});
 
-test('an older workspace keeps its layout and the Studios panel can move and persist independently', async ({page}) => {
+test('saved workspaces keep their other panels while Studios moves to the action rail', async ({page}) => {
  await page.addInitScript(()=>{if(!localStorage.getItem('student-pixel.workspace.v1'))localStorage.setItem('student-pixel.workspace.v1',JSON.stringify({version:1,tools:'left',preview:'right',left:['transform'],right:['palettes','options'],top:[],bottom:['frames','layers']}));});
  await openEditorWithSettledCanvas(page);
  await expect(page.locator('[data-dock="left"] [data-workspace-panel="transform"]')).toBeVisible();
- await expect(page.locator('[data-dock="right"] .studio-panel')).toBeVisible();
- const h=(await page.getByRole('button',{name:'Move Studios panel',exact:true}).boundingBox())!,target=(await page.locator('[data-workspace-panel="transform"]').boundingBox())!;
- await page.mouse.move(h.x+h.width/2,h.y+h.height/2);await page.mouse.down();await page.mouse.move(target.x+80,target.y+target.height+30,{steps:12});await expect(page.locator('[data-drop-zone="left"]')).toHaveClass(/workspace-drop-active/);await page.mouse.up();
- await expect(page.locator('[data-dock="left"] .studio-panel')).toBeVisible();
- expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('student-pixel.workspace.v1')!).left)).toEqual(['transform','studios']);
- await page.reload();await expect(page.locator('[data-dock="left"] .studio-panel')).toBeVisible();
+ const rail=page.locator('#application-action-section .studio-launchers');
+ await expect(rail).toBeVisible();
+ await expect(page.locator('[data-workspace-panel="studios"]')).toHaveCount(0);
+ await page.reload();
+ await expect(rail).toBeVisible();
+ await expect(page.locator('[data-dock="left"] [data-workspace-panel="transform"]')).toBeVisible();
  await page.getByRole('button',{name:'Particle Studio',exact:true}).click();await expect(page.getByRole('dialog',{name:'Particle Studio',exact:true})).toBeVisible();
 });

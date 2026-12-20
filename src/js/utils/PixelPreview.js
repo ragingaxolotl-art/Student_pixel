@@ -110,5 +110,55 @@
     fit();
     return { root, canvas };
   }
-  u.PixelPreview = { notify, ready, save, newLayer, paint, init };
+  // These keys belong to the focused preview only. Use the button handlers
+  // so clicks and keys share the same undo, disabled and visibility rules.
+  function bindControls(dialog, entries) {
+    const keys = new Map();
+    for (const [key, target, description, placement = "top"] of entries) {
+      const button =
+        typeof target === "string" ? dialog.root.querySelector(target) : target;
+      keys.set(key, button);
+      const label = button.getAttribute("aria-label") || button.textContent;
+      button.setAttribute("aria-keyshortcuts", key);
+      button.setAttribute("rel", "tooltip");
+      button.removeAttribute("title");
+      button.dataset.placement = placement;
+      button.dataset.originalTitle = u.TooltipFormatter.format(
+        label,
+        {
+          getDisplayKey: () =>
+            key.replace("Meta+", "Cmd+").replace("Control+", "Ctrl+")
+        },
+        [{ description }]
+      );
+    }
+    dialog.addEventListener(dialog.root, "keydown", (e) => {
+      if (
+        e.defaultPrevented ||
+        e.isComposing ||
+        e.repeat ||
+        e.altKey ||
+        e.target.matches(
+          'input:not([type="checkbox"],[type="range"]),select,textarea'
+        ) ||
+        e.target.isContentEditable ||
+        dialog.openColor ||
+        dialog.draggingGuide
+      ) {
+        return;
+      }
+      const key =
+        (e.metaKey ? "Meta+" : "") +
+        (e.ctrlKey ? "Control+" : "") +
+        (e.shiftKey ? "Shift+" : "") +
+        e.key.toUpperCase();
+      const button = keys.get(key);
+      if (!button || button.disabled || !button.getClientRects().length) {
+        return;
+      }
+      e.preventDefault();
+      button.click();
+    });
+  }
+  u.PixelPreview = { notify, ready, save, newLayer, paint, init, bindControls };
 })();

@@ -1,73 +1,119 @@
-<section class="toolbox-container studio-panel" aria-label="Animation studios">
-  <h3 class="toolbox-title">Studios</h3>
-  <div class="studio-launchers">
-    <button
-      type="button"
-      class="studio-launcher"
-      data-open-puppet
-      aria-label="Puppet Studio"
-      title="Puppet Studio"
+<div class="studio-launchers" role="group" aria-label="Studios">
+  <button
+    type="button"
+    class="studio-launcher"
+    data-open-puppet
+    aria-label="Puppet Studio"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="4" r="2" />
+      <path d="M12 6v7M5 9l7 2 7-2M12 13l-5 7m5-7 5 7" />
+      <circle cx="5" cy="9" r="1" />
+      <circle cx="19" cy="9" r="1" />
+      <circle cx="12" cy="13" r="1" />
+    </svg>
+  </button>
+  <button
+    type="button"
+    class="studio-launcher"
+    data-open-particles
+    aria-label="Particle Studio"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 19l5-6M6 19l10-3M6 19l2-11" />
+      <path d="M16 3v5m-2.5-2.5h5M20 10v4m-2-2h4" />
+      <rect x="3" y="3" width="2" height="2" />
+      <rect x="18" y="19" width="2" height="2" />
+      <circle cx="12" cy="12" r="1.5" />
+    </svg>
+  </button>
+  <button
+    type="button"
+    class="studio-launcher"
+    data-open-tiles
+    aria-label="Tile Studio"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" />
+      <rect x="14" y="3" width="7" height="7" />
+      <rect x="3" y="14" width="7" height="7" />
+      <path d="M14 14h7v7h-7zM6 3v7M3 6h7" />
+    </svg>
+  </button>
+  <button
+    type="button"
+    class="studio-launcher"
+    data-open-assets
+    aria-label="Asset Library"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 5h7l2 3h9v12H3zM7 13h10M12 10v7" />
+    </svg>
+  </button>
+
+  <button type="button" data-open-edge-dither aria-label="Edge Dither">
+    <svg
+      class="edge-dither-icon"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      shape-rendering="crispEdges"
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="4" r="2" />
-        <path d="M12 6v7M5 9l7 2 7-2M12 13l-5 7m5-7 5 7" />
-        <circle cx="5" cy="9" r="1" />
-        <circle cx="19" cy="9" r="1" />
-        <circle cx="12" cy="13" r="1" />
-      </svg>
-    </button>
-    <button
-      type="button"
-      class="studio-launcher"
-      data-open-particles
-      aria-label="Particle Studio"
-      title="Particle Studio"
+      <defs>
+        <pattern
+          id="edge-stipple"
+          width="2"
+          height="2"
+          patternUnits="userSpaceOnUse"
+        >
+          <path fill="currentColor" d="M0 0h1v1H0zM1 1h1v1H1z" />
+        </pattern>
+        <linearGradient id="edge-fade">
+          <stop stop-color="currentColor" />
+          <stop offset="1" stop-color="currentColor" stop-opacity=".12" />
+        </linearGradient>
+        <mask id="edge-density" style="mask-type:alpha">
+          <path fill="url(#edge-stipple)" d="M0 0h16v16H0z" />
+          <path
+            fill="currentColor"
+            d="M0 0h2v16H0zM2 1h1v1H2zM2 5h1v1H2zM3 2h1v1H3zM3 6h1v1H3zM5 0h1v1H5zM5 4h1v1H5zM2 9h1v1H2zM2 13h1v1H2zM3 10h1v1H3zM3 14h1v1H3zM5 8h1v1H5zM5 12h1v1H5z"
+          />
+        </mask>
+      </defs>
+      <path
+        fill="url(#edge-fade)"
+        mask="url(#edge-density)"
+        d="M0 0h16v16H0z"
+      />
+    </svg>
+  </button>
+  <button type="button" data-quick-edge-dither aria-label="Quick Dither">
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M8 0h5L9 6h5L4 16l2-7H2z" />
+    </svg>
+  </button>
+  <button type="button" data-open-layouts aria-label="Layouts">
+    <svg
+      viewBox="0 0 28 28"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linejoin="round"
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 19l5-6M6 19l10-3M6 19l2-11" />
-        <path d="M16 3v5m-2.5-2.5h5M20 10v4m-2-2h4" />
-        <rect x="3" y="3" width="2" height="2" />
-        <rect x="18" y="19" width="2" height="2" />
-        <circle cx="12" cy="12" r="1.5" />
-      </svg>
-    </button>
-    <button
-      type="button"
-      class="studio-launcher"
-      data-open-tiles
-      aria-label="Tile Studio"
-      title="Tile Studio"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="3" y="3" width="7" height="7" />
-        <rect x="14" y="3" width="7" height="7" />
-        <rect x="3" y="14" width="7" height="7" />
-        <path d="M14 14h7v7h-7zM6 3v7M3 6h7" />
-      </svg>
-    </button>
-    <button
-      type="button"
-      class="studio-launcher"
-      data-open-assets
-      aria-label="Asset Library"
-      title="Asset Library"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3 5h7l2 3h9v12H3zM7 13h10M12 10v7" />
-      </svg>
-    </button>
-  </div>
-  <div class="pixel-launchers">
-    <button type="button" data-open-edge-dither>Edge Dither</button>
-    <button
-      type="button"
-      data-quick-edge-dither
-      aria-label="Quick Dither"
-      title="Quick Dither — apply 4×4 Bayer to all adjacent colors at 8 px"
-    >
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M8 0h5L9 6h5L4 16l2-7H2z" />
-      </svg>
-    </button>
-  </div>
-</section>
+      <path d="M2 2H26V9H9V26H2Z" />
+      <path d="M7 2v4m5-4v2.5M17 2v4m5-4v2.5M2 12h3m-3 5h4m-4 5h3" />
+      <path d="M13 13h13v13H13z" stroke-dasharray="3 2" />
+    </svg>
+  </button>
+</div>
+<button type="button" data-toggle-layouts aria-label="Toggle layout guides">
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      d="M1 8Q8 -2 15 8Q8 18 1 8Z"
+    />
+    <circle cx="8" cy="8" r="2.4" />
+  </svg>
+</button>

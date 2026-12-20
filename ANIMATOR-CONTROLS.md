@@ -1,6 +1,6 @@
 # Puppet Studio animator controls
 
-Open the figure button below Palettes and choose the starting artwork frame. The main editor keeps Frames and Layers along the bottom; no workspace panels are relocated by this update.
+Open the figure button on the far right and choose the starting artwork frame. The main editor keeps Frames and Layers along the bottom; no workspace panels are relocated by this update.
 
 - **Setup rig** fits pivots, lengths, parents and artwork bindings. Click a visible part to select its assigned joint. Unbound foreground artwork is identified separately; choose a joint and **Bind selected art** to assign it. Original layer order and source pixels stay intact.
 - **Pose / animate** edits the working pose. Clicking bound artwork highlights it and shows **Transform part** handles: center Move, circular Rotate, side/bottom Scale X/Y, corner Scale, upper corner Shear. Hover identifies each handle. Drag or focus a handle and press an arrow key; Shift makes a finer keyboard adjustment. Escape cancels a drag. Each completed gesture is one undoable edit.

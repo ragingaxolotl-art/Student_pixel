@@ -1216,9 +1216,11 @@
       this.previewWindow.classList.toggle("preview-normal", mode === "normal");
     }
     if (this.previewTabs) {
-      this.previewTabs.querySelectorAll("button").forEach(function (button) {
-        button.setAttribute("aria-selected", button.dataset.mode === mode);
-      });
+      this.previewTabs
+        .querySelectorAll("[data-mode]")
+        .forEach(function (button) {
+          button.setAttribute("aria-selected", button.dataset.mode === mode);
+        });
     }
   };
   proto.ensurePreviewWindow = function () {

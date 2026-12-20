@@ -1,0 +1,92 @@
+.action-rail {
+  width: 47px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.action-rail::-webkit-scrollbar {
+  display: none;
+}
+.action-buttons,
+.studio-launchers {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.right-sticky-section .action-rail .tool-icon {
+  float: none;
+  flex: none;
+  margin: 0;
+}
+.studio-launchers {
+  padding-top: 5px;
+  margin-top: 3px;
+  border-top: 1px solid #666;
+}
+.studio-launchers button {
+  display: grid;
+  place-items: center;
+  background: #3a3a3a;
+  color: #fff;
+  border: 0;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  cursor: pointer;
+}
+.studio-launchers button:is(:hover, :focus-visible),
+button[data-toggle-layouts]:is(:hover, :focus-visible) {
+  color: var(--highlight-color);
+  background: #484024;
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+}
+.studio-launchers svg {
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+}
+.studio-launcher svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.studio-launchers .edge-dither-icon {
+  width: 32px;
+  height: 32px;
+}
+[data-quick-edge-dither] svg,
+[data-toggle-layouts] svg {
+  fill: currentColor;
+}
+button[data-toggle-layouts] {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: #333;
+  color: #ddd;
+  border: 1px solid #666;
+  border-radius: 0 4px 4px 0;
+  padding: 0;
+  cursor: pointer;
+}
+[data-toggle-layouts] svg {
+  width: 18px;
+  height: 18px;
+}
+.student-guide-toggle {
+  position: fixed;
+  z-index: 1100;
+}
+.tooltip {
+  pointer-events: none;
+}
+.lesson-mode .studio-launchers,
+.lesson-mode [data-toggle-layouts] {
+  display: none;
+}

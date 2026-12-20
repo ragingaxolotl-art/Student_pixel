@@ -107,6 +107,7 @@
       ".cheatsheet-tool-shortcuts",
       this.getToolIconClass_
     );
+    this.initMarkupForCategory_("STUDIO", ".cheatsheet-studio-shortcuts");
     this.initMarkupForCategory_("MISC", ".cheatsheet-misc-shortcuts");
     this.initMarkupForCategory_("COLOR", ".cheatsheet-color-shortcuts");
     this.initMarkupForCategory_("SELECTION", ".cheatsheet-selection-shortcuts");
