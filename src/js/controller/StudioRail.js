@@ -49,17 +49,6 @@
     const dialogs = pskl.controller.dialogs;
     const edge = dialogs.EdgeDitherDialogController;
     const layouts = dialogs.LayoutsDialogController;
-    for (const [key, id] of Object.entries({
-      puppet: "puppet-studio",
-      particles: "particle-studio",
-      tiles: "tile-studio"
-    })) {
-      rail
-        .querySelector("[data-open-" + key + "]")
-        .addEventListener("click", () =>
-          $.publish(Events.DIALOG_SHOW, [{ dialogId: id }])
-        );
-    }
     rail
       .querySelector("[data-open-layouts]")
       .addEventListener("click", () => layouts.open());
@@ -70,9 +59,6 @@
     rail
       .querySelector("[data-quick-edge-dither]")
       .addEventListener("click", () => edge.quick(c));
-    app.assetLibraryController = new pskl.controller.AssetLibraryController(c);
-    app.assetLibraryService = app.assetLibraryController.service;
-    app.assetLibraryController.init();
     pskl.service.keyboard.bindStudioShortcuts(app.shortcutService);
   };
 })();

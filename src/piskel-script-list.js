@@ -2,6 +2,18 @@
 // At build time, the concat-scripts vite plugin reads this list to produce
 // the concatenated js/piskel-packaged-{version}.js bundle.
 
+// These preview tools also ship in Student. The Studios stay in Testing.
+exports.pixelDialogs = [
+  "js/utils/PixelPreview.js",
+  "js/utils/LayoutGuides.js",
+  "js/controller/dialogs/LayoutsDialogController.js",
+  "js/controller/dialogs/LayoutsInteraction.js",
+  "js/utils/EdgeDither.js",
+  "js/controller/dialogs/EdgeDitherDialogController.js",
+  "js/controller/dialogs/EdgeDitherColors.js",
+  "js/controller/dialogs/EdgeDitherGradient.js"
+];
+
 exports.scripts = [
   // Core libraries
   "js/lib/jquery-1.8.0.js",
@@ -205,14 +217,7 @@ exports.scripts = [
   "js/service/ParticleStudioService.js",
   "js/controller/dialogs/ParticleStudioDialogController.js",
   "js/controller/dialogs/ParticleStudioInteraction.js",
-  "js/utils/PixelPreview.js",
-  "js/utils/LayoutGuides.js",
-  "js/controller/dialogs/LayoutsDialogController.js",
-  "js/controller/dialogs/LayoutsInteraction.js",
-  "js/utils/EdgeDither.js",
-  "js/controller/dialogs/EdgeDitherDialogController.js",
-  "js/controller/dialogs/EdgeDitherColors.js",
-  "js/controller/dialogs/EdgeDitherGradient.js",
+  ...exports.pixelDialogs,
   "js/controller/dialogs/PuppetStudioHistory.js",
   "js/controller/dialogs/PuppetAnimatorControls.js",
   "js/controller/dialogs/PuppetTransformControls.js",
@@ -316,6 +321,7 @@ exports.scripts = [
   "js/utils/AssetUtils.js",
   "js/service/AssetLibraryService.js",
   "js/controller/AssetLibraryController.js",
+  "js/controller/TestingStudios.js",
   "js/controller/StudioRail.js",
 
   // Application controller and initialization

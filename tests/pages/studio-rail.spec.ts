@@ -1,15 +1,20 @@
 import {test,expect} from '@playwright/test';
 
 for(const mode of ['normal','custom']){
-  test(mode+' keeps square Studio tools on the right, clear of the preview and settings',async({page})=>{
+  test(mode+' keeps its own square tools on the right, clear of the preview and settings',async({page})=>{
     const errors:string[]=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.setDefaultTimeout(4500);
     await page.goto('./?editor='+mode);
     const root=mode==='normal'?page.frameLocator('#normal-piskel-editor'):page;
     const rail=root.locator('.action-rail');
+    await expect(root.locator('#drawing-canvas-container .drawing-canvas')).toBeVisible();
     await expect(rail).toBeVisible();
-    await expect(root.locator('[data-open-puppet]')).toHaveCount(1);
+    await expect(rail.locator('[data-quick-edge-dither]')).toBeVisible();
+    const studios=['puppet','particles','tiles'];
+    for(const id of [...studios,'assets']){
+      await expect(root.locator('[data-open-'+id+']')).toHaveCount(mode==='custom'?1:0);
+    }
     for(const height of [900,720,800]){
       await page.setViewportSize({width:1280,height});
       await expect(rail.locator('[data-open-layouts]')).toBeInViewport({ratio:.99});
@@ -25,26 +30,51 @@ for(const mode of ['normal','custom']){
       expect(eye.x).toBe(minus.x);
       expect(eye.y).toBe(minus.y+minus.height+3);
     }
-    for(const id of ['puppet','particles','tiles','edge-dither','layouts']){
+    const dialogs=mode==='custom'?[...studios,'edge-dither','layouts']:['edge-dither','layouts'];
+    for(const id of dialogs){
       await rail.locator('[data-open-'+id+']').click();
       await expect(root.locator('#dialog-container-wrapper.show')).toBeVisible();
       await root.locator('#dialog-container .dialog-close').first().evaluate((b:HTMLButtonElement)=>b.click());
       await expect(root.locator('#dialog-container-wrapper.show')).toHaveCount(0);
     }
-    await rail.locator('[data-open-assets]').click();
-    await expect(root.locator('#asset-library')).toBeVisible();
-    await root.locator('[data-asset-action="close"]').click();
+    if(mode==='custom'){
+      await rail.locator('[data-open-assets]').click();
+      await expect(root.locator('#asset-library')).toBeVisible();
+      await root.locator('[data-asset-action="close"]').click();
+    }
     await rail.locator('[data-setting="resize"]').click();
     await expect(root.locator('.right-sticky-section.expanded')).toBeVisible();
     expect(errors).toEqual([]);
   });
 }
+test('Student omits Studio windows, shortcuts and assets while keeping the shared helpers',async({page})=>{
+  await page.goto('./?editor=normal');
+  const root=page.frameLocator('#normal-piskel-editor');
+  const edge=root.locator('[data-open-edge-dither]');
+  await expect(edge).toHaveAttribute('aria-keyshortcuts','Shift+E');
+  await expect(root.locator('#asset-library,[data-save-asset],script[id$="-studio.html"]')).toHaveCount(0);
+  await expect(root.locator('.studio-launchers button')).toHaveCount(3);
+  for(const key of ['p','f','t','a','s']){
+    await edge.press('Shift+'+key);
+    await expect(root.locator('#dialog-container-wrapper.show')).toHaveCount(0);
+    await expect(page.locator('#dialog-container-wrapper.show,#asset-library:not([hidden])')).toHaveCount(0);
+  }
+  await edge.press('Shift+/');
+  const keys=root.locator('.cheatsheet-studio-shortcuts [data-shortcut-id]');
+  await expect(keys).toHaveCount(7);
+  expect(await keys.evaluateAll(els=>els.map(e=>e.getAttribute('data-shortcut-id')).sort())).toEqual([
+    'open-edge-dither','open-layouts','palette-helper','quick-edge-dither','toggle-layouts','turn-diagonal','turn-quarter'
+  ]);
+  await root.locator('#cheatsheetContainer .dialog-close').click();
+  await edge.press('Shift+l');
+  await expect(root.locator('.pixel-dialog')).toBeVisible();
+});
 test('Student previews and applies dithering and can create and hide guide layers without switching editors', async({page})=>{
   page.setDefaultTimeout(4500);
   await page.goto('./?editor=normal');
   const iframe=page.locator('#normal-piskel-editor');
   const root=(await(await iframe.elementHandle())!.contentFrame())!;
-  await expect(root.locator('[data-open-edge-dither]')).toBeVisible();
+  await expect(root.locator('[data-open-edge-dither]')).toHaveAttribute('aria-keyshortcuts','Shift+E');
   await root.evaluate(()=>{
     const c=window.pskl.app.piskelController;
     const f=c.getCurrentFrame();

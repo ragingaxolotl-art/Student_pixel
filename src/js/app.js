@@ -241,6 +241,7 @@
       this.workspaceSizeController =
         new pskl.controller.WorkspaceSizeController();
       this.workspaceSizeController.init();
+      pskl.controller.initTestingStudios(this);
 
       this.drawingLoop = new pskl.rendering.DrawingLoop();
       this.drawingLoop.addCallback(this.render, this);

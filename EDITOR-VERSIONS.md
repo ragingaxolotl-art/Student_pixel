@@ -138,27 +138,34 @@ active. Turning it off preserves stops and direction. If the editor switched
 the pen to the bucket automatically, the pen returns unless you picked a
 different drawing mode.
 
-## Shortcuts and layout previews in both versions
+## Shortcuts and layout previews
 
-Find Studios below the file controls on the far right. The square fading block opens Edge Dither. The square ruler opens Layouts. The guide visibility button sits beside Preview, directly under the minus button in Testing.
+In both versions, find Edge Dither, Quick Dither and Layouts below the file
+controls on the far right. The square fading block opens Edge Dither. The
+square ruler opens Layouts. The guide visibility button sits beside Preview,
+directly under the minus button in Testing.
 
-Hover over a button to see its controls and current key. Press **?** and look
-under **Studios and helpers** to change a shortcut.
+Hover over a button to see its controls and current key. Press **?** to change
+a shortcut under **Drawing helpers** in Student or **Studios and helpers**
+in Testing.
 
-| Hold Shift and press | Action |
+| Hold Shift and press | Both versions |
 | --- | --- |
 | E | Preview Edge Dither |
 | Q | Apply Quick Dither immediately (4×4 Bayer, 8 px) |
 | L | Open Layouts |
 | G | Hide or show the guide layers |
+| H | Open Palette Helper |
+| D | Turn the current frame 45° counterclockwise |
+| R | Turn the current frame 90° counterclockwise |
+
+| Hold Shift and press | Testing version only |
+| --- | --- |
 | P | Open Puppet Studio |
 | F | Open Particle Studio for effects |
 | T | Open Tile Studio |
 | A | Open Asset Library |
 | S | Save as asset |
-| H | Open Palette Helper |
-| D | Turn the current frame 45° counterclockwise |
-| R | Turn the current frame 90° counterclockwise |
 
 In Layouts, select a guide and drag a yellow handle or an edge. Drag a corner
 to change both dimensions. Golden Ratio keeps its proportions. Drag inside a

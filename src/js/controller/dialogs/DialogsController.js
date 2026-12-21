@@ -10,18 +10,6 @@
       template: "templates/dialogs/edge-dither.html",
       controller: ns.EdgeDitherDialogController
     },
-    "tile-studio": {
-      template: "templates/dialogs/tile-studio.html",
-      controller: ns.TileStudioDialogController
-    },
-    "particle-studio": {
-      template: "templates/dialogs/particle-studio.html",
-      controller: ns.ParticleStudioDialogController
-    },
-    "puppet-studio": {
-      template: "templates/dialogs/puppet-studio.html",
-      controller: ns.PuppetStudioDialogController
-    },
     cheatsheet: {
       template: "templates/dialogs/cheatsheet.html",
       controller: ns.CheatsheetController
@@ -56,6 +44,10 @@
     this.piskelController = piskelController;
     this.closePopupShortcut = pskl.service.keyboard.Shortcuts.MISC.CLOSE_POPUP;
     this.currentDialog_ = null;
+  };
+
+  ns.DialogsController.register = function (id, controller) {
+    dialogs[id] = { template: "templates/dialogs/" + id + ".html", controller };
   };
 
   ns.DialogsController.prototype.init = function () {

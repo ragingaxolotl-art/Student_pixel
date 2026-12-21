@@ -63,11 +63,6 @@
     },
 
     STUDIO: {
-      PUPPET: createShortcut("open-puppet", "Puppet Studio", "shift+P"),
-      PARTICLES: createShortcut("open-particles", "Particle Studio", "shift+F"),
-      TILES: createShortcut("open-tiles", "Tile Studio", "shift+T"),
-      ASSETS: createShortcut("open-assets", "Asset Library", "shift+A"),
-      SAVE_ASSET: createShortcut("save-asset", "Save as asset", "shift+S"),
       EDGE: createShortcut("open-edge-dither", "Edge Dither", "shift+E"),
       QUICK: createShortcut("quick-edge-dither", "Quick Dither", "shift+Q"),
       LAYOUTS: createShortcut("open-layouts", "Layouts", "shift+L"),
