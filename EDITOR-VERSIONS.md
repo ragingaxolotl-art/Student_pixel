@@ -183,3 +183,28 @@ Within Edge Dither, **1** and **2** arm the two eyedroppers. **G** opens the
 custom gradient, **S** adds a stop and **3** samples a color for that stop.
 **Escape** cancels sampling. **R**, **O** and **E** switch between the
 result, original artwork and edge map.
+
+
+## Record a time lapse
+
+Click **Time lapse** at the top right in Student or Testing. On a small screen,
+look for the red circle. **Take snapshot** captures the current frame with all
+visible layers, opacity and effects. For a starting picture, take one before
+you click **Start recording**. The panel closes so you can draw.
+
+By default, each edit takes a snapshot. Set the interval to 5 to capture
+every fifth edit instead. Undo and redo count as edits. Identical consecutive
+images are skipped. Switching editor tabs keeps the same recording and interval.
+Open the red **Recording** button to stop, play, scrub, or change playback speed.
+Playback speed also sets GIF speed and leaves the project's frame rate alone.
+
+Download before refreshing or closing the browser tab. The recording stays in
+memory, separate from your .piskel file and undo history. GIFs use white behind
+transparent pixels. **Download PNGs** saves a ZIP with full transparency,
+numbered images and an _index.txt file in the original Record folder layout.
+Opening a different drawing, resizing the canvas or reaching 5,000 snapshots
+or 64 MiB of pixels stops recording. Download and clear the sequence to start
+another. Clearing snapshots leaves the drawing alone.
+
+Adapted from Michael Springer's [Aseprite Record](https://github.com/sprngr/aseprite-record)
+under its [MIT license](public/aseprite-record-LICENSE.txt).

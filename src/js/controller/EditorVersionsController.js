@@ -16,6 +16,7 @@
       () => (active === "normal" && frame ? frame.contentWindow : window),
       () => switching
     );
+    const recorder = new pskl.controller.TimeLapseController(tabs);
     async function select(mode, focus) {
       if (switching || pskl.projectFileQueue.busy || mode === active) {
         return;
@@ -156,6 +157,7 @@
         frame.hidden = mode !== "normal";
       }
       active = mode;
+      recorder.observe(mode === "normal" ? frame.contentWindow : window);
       buttons.forEach(function (button) {
         const selected = button.dataset.editorVersion === mode;
         button.setAttribute("aria-selected", String(selected));

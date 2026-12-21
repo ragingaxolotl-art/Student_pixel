@@ -56,5 +56,6 @@ exports.styles = [
   "css/widgets-wizard.css",
   "css/workspace.css",
   "css/workspace-sizing.css",
-  "css/editor-versions.css"
+  "css/editor-versions.css",
+  "css/time-lapse.css"
 ];

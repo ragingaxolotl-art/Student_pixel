@@ -126,6 +126,7 @@
   proto.show = function (index) {
     const w = this.getWindow();
     const state = this.entries[index].state;
+    this.element.dispatchEvent(new Event("project-changing"));
     w.pskl.utils.SharedProjectState.apply(state);
     this.resetHistory(w, state);
     this.index = index;

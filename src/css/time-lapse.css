@@ -1,0 +1,181 @@
+.editor-version-tabs .lapse-launch {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  margin-left: auto;
+  border: 0;
+  color: #eee;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.lapse-launch svg {
+  color: #ff786c;
+}
+.editor-version-tabs .lapse-launch.recording {
+  background: #952d27;
+  color: white;
+}
+.lapse-launch.recording svg {
+  color: white;
+}
+.editor-version-tabs .lapse-launch.paused {
+  color: gold;
+}
+.lapse {
+  box-sizing: border-box;
+  width: min(408px, calc(100vw - 16px));
+  max-height: calc(100dvh - 20px);
+  overflow: auto;
+  margin: auto;
+  padding: 16px;
+  border: 1px solid #666;
+  border-radius: 6px;
+  color: #eee;
+  background: #252525;
+  box-shadow: 0 14px 50px #000a;
+  font:
+    13px / 1.4 Arial,
+    sans-serif;
+  color-scheme: dark;
+}
+.lapse::backdrop {
+  background: #0008;
+}
+.lapse h2,
+.lapse p {
+  margin: 0;
+  line-height: 1.4;
+}
+.lapse h2 {
+  font-size: 17px;
+}
+.lapse-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lapse button,
+.lapse select,
+.lapse input[type="number"] {
+  box-sizing: border-box;
+  border-radius: 3px;
+  background: #414141;
+  border: 1px solid #646464;
+  color: #eee;
+  min-height: 32px;
+  font:
+    bold 12px Arial,
+    sans-serif;
+  padding: 4px 8px;
+}
+.lapse button:not(:disabled):hover {
+  background: #555;
+}
+.lapse button:disabled,
+.lapse select:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.lapse button[data-toggle],
+.lapse button[data-snap] {
+  flex: 1;
+}
+.lapse button[data-toggle] {
+  color: #151515;
+  background: gold;
+  border-color: gold;
+}
+.lapse button[data-toggle]:not(:disabled):hover {
+  background: #ffe964;
+}
+.lapse button[data-close] {
+  margin-left: auto;
+  font-size: 20px;
+  line-height: 1;
+  border: none;
+  background: transparent;
+}
+.lapse-stage {
+  display: grid;
+  place-items: center;
+  height: clamp(108px, 32vh, 256px);
+  margin-top: 10px;
+  border: 1px solid #555;
+  background: #181818;
+  color: #bbb;
+  text-align: center;
+}
+.lapse-stage canvas {
+  image-rendering: pixelated;
+  background: repeating-conic-gradient(#bbb 0 25%, #eee 0 50%) 0 0 / 16px 16px;
+  max-width: 100%;
+  max-height: 100%;
+}
+.lapse-playback {
+  margin: 10px 0 16px;
+}
+.lapse-playback input {
+  accent-color: gold;
+  flex: 1;
+  width: 0;
+  min-width: 0;
+}
+.lapse-playback output {
+  white-space: nowrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.lapse-interval {
+  margin: 10px 0;
+  color: #ccc;
+}
+.lapse-interval input {
+  width: 64px;
+}
+.lapse [role="status"] {
+  color: #ffdf69;
+  overflow-wrap: anywhere;
+}
+.lapse-files {
+  border-top: 1px solid #555;
+  margin: 12px 0 8px;
+  padding-top: 14px;
+}
+.lapse button[data-clear] {
+  margin-left: auto;
+  color: #ffb9b4;
+}
+.lapse-note {
+  color: #bbb;
+  font-size: 12px;
+}
+@media (max-width: 590px) {
+  .lapse-launch span {
+    display: none;
+  }
+  .editor-version-tabs .lapse-launch {
+    padding: 0 5px;
+  }
+}
+@media (max-width: 440px) {
+  .editor-version-tabs [role="tab"] {
+    max-width: 62px;
+    font-size: 11px;
+    line-height: 12px;
+  }
+  .project-file-picker select {
+    min-width: 0;
+  }
+  .lapse {
+    padding: 10px;
+  }
+  .lapse-row {
+    gap: 4px;
+  }
+  .lapse button,
+  .lapse select {
+    padding: 4px;
+  }
+}

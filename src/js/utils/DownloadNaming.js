@@ -23,11 +23,15 @@
       .replace(/-(?:\d{8}-\d{6}(?: - .+)?|v\d+(?:\.\d+)*)$/i, "");
     return /^(new\s+piskel|untitled(?:\s+piskel)?)?$/i.test(base);
   }
-  function filename(name, version, extension) {
+  function basename(name) {
     let base = clean(projectName(name)).slice(0, 80);
     if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(base)) {
       base = "_" + base;
     }
+    return base;
+  }
+  function filename(name, version, extension) {
+    const base = basename(name);
     const revision = clean(version)
       .replace(/^v(?=\d)/i, "")
       .slice(0, 40);
@@ -42,6 +46,7 @@
       }
     },
     isUnnamed,
+    basename,
     filename,
     isOpen: () => !!pending,
     request: function (piskel, extension, details) {
