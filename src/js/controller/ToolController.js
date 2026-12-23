@@ -17,7 +17,8 @@
       new pskl.tools.drawing.selection.LassoSelect(),
       new pskl.tools.drawing.Lighten(),
       new pskl.tools.drawing.DitheringTool(),
-      new pskl.tools.drawing.ColorPicker()
+      new pskl.tools.drawing.ColorPicker(),
+      new pskl.tools.drawing.AnimationHelper()
     ];
 
     this.toolIconBuilder = new pskl.tools.ToolIconBuilder();
@@ -131,6 +132,9 @@
   ns.ToolController.prototype.addKeyboardShortcuts_ = function () {
     for (var i = 0; i < this.tools.length; i++) {
       var tool = this.tools[i];
+      if (!tool.shortcut) {
+        continue;
+      }
       pskl.app.shortcutService.registerShortcut(
         tool.shortcut,
         this.onKeyboardShortcut_.bind(this, tool.toolId)

@@ -295,6 +295,8 @@ exports.scripts = [
   "js/tools/drawing/selection/BaseSelect.js",
   "js/tools/drawing/selection/AbstractDragSelect.js",
   "js/tools/drawing/selection/LassoSelect.js",
+  "js/tools/drawing/AnimationEffects.js",
+  "js/tools/drawing/AnimationHelper.js",
   "js/tools/drawing/selection/RectangleSelect.js",
   "js/tools/drawing/selection/ShapeSelect.js",
   "js/tools/drawing/ColorPicker.js",

@@ -1,0 +1,82 @@
+<div id="animation-options" hidden role="group" aria-label="Animation Helper">
+  <button
+    type="button"
+    data-action="select"
+    title="Brush over parts to select them. Ctrl or Command removes pixels."
+  >
+    Select
+  </button>
+  <button
+    type="button"
+    data-action="subtract"
+    title="Brush to remove parts from the selection"
+  >
+    Deselect
+  </button>
+  <label data-setting-for="brush"
+    >Brush
+    <select aria-label="Selection brush size" data-brush>
+      <option>1</option>
+      <option selected>3</option>
+      <option>5</option>
+      <option>7</option>
+      <option>9</option>
+    </select>
+  </label>
+  <button type="button" data-action="clear" title="Clear the selection">
+    Clear
+  </button>
+  <div class="animation-modes">
+    <button
+      type="button"
+      data-effect="squish"
+      title="Drag down to flatten and widen the selected pixels"
+    >
+      Squish
+    </button>
+    <button
+      type="button"
+      data-effect="stretch"
+      title="Drag in any direction to stretch the selection"
+    >
+      Stretch
+    </button>
+    <button
+      type="button"
+      data-effect="smear"
+      title="Drag from the selection to pull streaks of its colors"
+    >
+      Smear
+    </button>
+    <button
+      type="button"
+      data-effect="afterimage"
+      title="Drag to aim fading copies of the selection"
+    >
+      Afterimage
+    </button>
+  </div>
+  <label data-setting-for="smear"
+    >Variation
+    <input type="range" min="0" max="100" value="65" data-variation></label
+  >
+  <div data-setting-for="afterimage">
+    <label
+      >Distance
+      <input type="number" min="1" max="999" value="4" data-distance>
+      px</label
+    >
+    <label
+      >Copies
+      <select data-count>
+        <option>1</option>
+        <option>2</option>
+        <option selected>3</option>
+        <option>4</option>
+        <option>5</option>
+      </select></label
+    >
+    <span data-inks></span>
+  </div>
+  <span data-hint role="status"></span>
+</div>

@@ -208,3 +208,27 @@ another. Clearing snapshots leaves the drawing alone.
 
 Adapted from Michael Springer's [Aseprite Record](https://github.com/sprngr/aseprite-record)
 under its [MIT license](public/aseprite-record-LICENSE.txt).
+
+## Animation Helper in Testing
+
+Click the squished gold ball in **Tools**. Use **Select** in the top bar to
+brush over one or more parts of your drawing. **Deselect** removes pixels
+from the selection. **Clear** clears the selection and keeps the artwork.
+You can also start with a rectangle, lasso or connected selection before
+clicking the ball.
+
+Choose an effect in the top bar, then drag from the selection.
+
+- **Squish** compresses the selection vertically and spreads it sideways
+  while keeping its bottom edge in place.
+- **Stretch** lengthens the selection along the drag and narrows it across
+  that direction.
+- **Smear** pulls streaks of the selected colors behind the artwork. The
+  drag sets the length and direction. Variation changes the relative lengths.
+- **Afterimage** makes one to five fading copies. Set the spacing in pixels
+  and choose each copy's color, nearest first. Drag to aim the copies.
+
+Release to apply or press Escape during an effect drag to cancel. Undo
+reverses one effect at a time. Effects edit only the current frame and layer.
+They preserve other painted pixels and clip at the canvas edges. For the
+most room, keep your character on a separate layer above the background.

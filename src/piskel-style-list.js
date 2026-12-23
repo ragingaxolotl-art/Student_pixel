@@ -10,6 +10,7 @@ exports.styles = [
   "css/layout.css",
   "css/dither-options.css",
   "css/shape-options.css",
+  "css/animation-options.css",
   "css/paint-options.css",
   "css/asset-library.css",
   "css/palette-helper.css",

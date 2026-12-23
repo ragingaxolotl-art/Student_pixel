@@ -587,7 +587,24 @@
     }
 
     var layers = this.piskelController.getLayers();
+    // Preview a gesture without writing transient pixels to the project.
+    const preview = this.currentToolBehavior?.previewFor?.(currentFrame);
+    if (preview) {
+      currentFrame = preview;
+    }
     if (pskl.utils.LayerEffects.has(layers)) {
+      if (preview) {
+        const index = this.piskelController.getCurrentFrameIndex();
+        const active = this.piskelController.getCurrentLayer();
+        layers = layers.map((layer) => {
+          const copy = Object.create(layer);
+          if (layer === active) {
+            copy.frames = layer.frames.slice();
+            copy.frames[index] = preview;
+          }
+          return copy;
+        });
+      }
       this.layersRenderer.clear();
       this.layersRenderer.flush();
       this.renderer.displayCanvas.style.opacity = 1;

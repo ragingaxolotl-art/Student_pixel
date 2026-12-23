@@ -1,0 +1,121 @@
+#tools-container .icon-tool-animation {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' shape-rendering='crispEdges'%3E%3Cpath fill='%23eee' d='M15 2h2v5h4v2h-2v2h-2v2h-2v-2h-2V9h-2V7h4zM3 9h2v2h2v2H5v-2H3zm26 0h-2v2h-2v2h2v-2h2zM2 27h28v2H2z'/%3E%3Cpath fill='%23f5b526' d='M10 15h12v1h4v2h2v2h1v3h-2v2H5v-2H3v-3h1v-2h2v-2h4z'/%3E%3Cpath fill='%23ffe27a' d='M10 15h12v1h3v2h1v3h-3v1H4v-3h2v-2h4z'/%3E%3Cpath fill='white' d='M10 17h6v1h-4v1H9v1H7v-2h3z'/%3E%3C/svg%3E");
+  background-size: 32px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.tool-animation .drawing-canvas-container {
+  cursor: crosshair;
+}
+#animation-options,
+#animation-options [data-setting-for],
+#animation-options label,
+#animation-options .animation-modes,
+#animation-options [data-inks] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+#animation-options[hidden],
+#animation-options [hidden] {
+  display: none;
+}
+#animation-options {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  max-height: 40px;
+  color: #ddd;
+  font:
+    12px Arial,
+    sans-serif;
+}
+#animation-options button,
+#animation-options select,
+#animation-options input {
+  font:
+    12px Arial,
+    sans-serif;
+  background: #383838;
+  border: 1px solid #666;
+  border-radius: 2px;
+  box-sizing: border-box;
+  color: #eee;
+  padding: 2px 5px;
+  cursor: pointer;
+  height: 27px;
+  margin: 0;
+  accent-color: gold;
+}
+#animation-options button:hover {
+  background: #505050;
+}
+#animation-options button[aria-pressed="true"] {
+  background: #514b2a;
+  border-color: gold;
+  color: gold;
+}
+#animation-options .animation-modes {
+  border-left: 1px solid #777;
+  padding-left: 6px;
+  gap: 2px;
+}
+#animation-options input[type="color"] {
+  width: 25px;
+  padding: 0 1px;
+}
+#animation-options input[type="range"] {
+  width: 70px;
+}
+#animation-options input[type="number"] {
+  width: 49px;
+  padding: 0 1px;
+}
+#animation-options [data-hint] {
+  color: #ddd;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1190px) {
+  body.tool-animation .fake-piskelapp-header .piskel-name {
+    display: none;
+  }
+}
+@media (max-width: 980px) {
+  #animation-options button {
+    padding: 2px 3px;
+    font-size: 11px;
+  }
+  #animation-options {
+    gap: 2px;
+  }
+}
+/* Keep the color pickers in reach when the added row makes Tools taller. */
+.workspace-side #tool-section .sticky-section-wrap {
+  container: animation-tools / size;
+}
+@container animation-tools (min-width: 96px) and (max-width: 137px) and (
+  max-height: 525px
+) {
+  #tools-container {
+    zoom: 0.84;
+    justify-content: space-evenly;
+  }
+  #tool-section .palette-wrapper {
+    margin-top: 5px;
+  }
+}
+@media (max-width: 870px) {
+  #animation-options:has([data-effect="afterimage"][aria-pressed="true"])
+    [data-action="subtract"] {
+    display: none;
+  }
+  #animation-options input[type="color"] {
+    width: 22px;
+  }
+  #animation-options [data-inks] {
+    gap: 2px;
+  }
+}
